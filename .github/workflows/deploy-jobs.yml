@@ -1,5 +1,6 @@
 name: Deploy jobs
 
+# 2026-12-17: first image built by this repository after the move to a new repository (release step 12); comment-only change.
 # Builds the image of the two Container Apps Jobs (database/jobs/Dockerfile), pushes it to GHCR and moves the jobs to the new tag.
 #   pull request           : build and inspect only (proves the Dockerfile builds and the image holds only what the jobs need).
 #                            Nothing is pushed.
