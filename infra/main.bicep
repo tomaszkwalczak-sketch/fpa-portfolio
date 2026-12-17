@@ -27,6 +27,9 @@ param deployBranches array = [
   'main'
 ]
 
+@description('Browser origins of custom domains that may call the API (CORS), in addition to the Static Web App default host. No trailing slash.')
+param corsExtraOrigins array = []
+
 @description('Image of both jobs on GHCR with its tag. The deploy workflow moves the jobs to a new tag on every merge; pass the tag that is running when this template is deployed again.')
 param jobImage string = 'ghcr.io/tomaszkwalczak-sketch/fpa-jobs:latest'
 
@@ -71,6 +74,7 @@ module hosting 'hosting.bicep' = {
     location: location
     suffix: suffix
     swaLocation: swaLocation
+    corsExtraOrigins: corsExtraOrigins
     jobImage: jobImage
     forecastImage: forecastImage
     baselineImage: baselineImage

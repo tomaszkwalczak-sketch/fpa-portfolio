@@ -11,6 +11,9 @@ param suffix string
 @description('Where the Static Web App resource lives. The Free plan is only offered in five regions (not Sweden Central). West Europe was refused for this subscription (locationineligible, 2026-12-02), Central US was accepted. The site is served from a global network, so this only places its settings.')
 param swaLocation string = 'centralus'
 
+@description('Browser origins of custom domains that may call the API (CORS), in addition to the Static Web App default host. No trailing slash.')
+param corsExtraOrigins array = []
+
 @description('Image of both jobs on GHCR, including the tag, for example ghcr.io/<owner>/fpa-jobs:<commit>. The deploy workflow moves the jobs to a new tag on every merge.')
 param jobImage string
 
@@ -324,7 +327,7 @@ resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
 // The Turnstile secret is a Container App secret that points at the Key Vault secret and is read with id-forecast's own identity.
 // The Claude API key arrives the same way (milestone 4.8). Without it the app still runs: the AI is off and pages show template text.
 // Only this app gets the key; job-official runs the same image without it.
-// CORS: only the Static Web App's own origin (FastAPI reads CORS_ORIGINS). A custom domain is added in Phase 8.
+// CORS: the Static Web App's default origin plus the custom domains of the corsExtraOrigins parameter, comma separated (FastAPI reads CORS_ORIGINS).
 resource forecastApi 'Microsoft.App/containerApps@2025-01-01' = {
   name: 'ca-forecast-api'
   location: location
@@ -383,7 +386,7 @@ resource forecastApi 'Microsoft.App/containerApps@2025-01-01' = {
             }
             {
               name: 'CORS_ORIGINS'
-              value: 'https://${staticWebApp.properties.defaultHostname}'
+              value: join(concat(['https://${staticWebApp.properties.defaultHostname}'], corsExtraOrigins), ',')
             }
             {
               name: 'TURNSTILE_SECRET'
