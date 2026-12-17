@@ -15,7 +15,8 @@ Site checks (--site):  /forecast/ serves the app root
                        with assets under /forecast/assets/; /forecast/pl (a deep link) serves it too; the Content-Security-Policy header
                        has every directive and this API's address; the bundle holds the address of this API; / still shows the landing page
                        and its pre-warm script calls this API;
-                       robots.txt, the noindex meta tags and the X-Robots-Tag header keep search engines out (removed at launch, Phase 8).
+                       robots.txt allows indexing, the pages carry no noindex meta tag, no X-Robots-Tag header is sent,
+                       and / and /forecast/ name their canonical link.
 The whole run is limited to --max-seconds (owner rule: no waiting step longer than 5 minutes). Exit code 0 = all passed.
 """
 
@@ -274,7 +275,9 @@ def site_checks(api: str, site: str, max_seconds: float) -> None:
             assert 'id="root"' in html, "no app root element"
             scripts = re.findall(r'src="(/forecast/assets/[^"]+\.js)"', html)
             assert scripts, "no script under /forecast/assets/"
-            assert 'name="robots" content="noindex"' in html, "the noindex meta tag is missing on /forecast/"
+            assert 'name="robots"' not in html, "a robots meta tag is still on /forecast/"
+            canonical = '<link rel="canonical" href="https://www.fpa-portfolio.com/forecast/"'
+            assert canonical in html, "the canonical link is missing on /forecast/"
             return scripts[0], headers
 
         return retry("/forecast/", probe, max_seconds, wait=10)
@@ -294,7 +297,7 @@ def site_checks(api: str, site: str, max_seconds: float) -> None:
         assert page_headers, "the page check failed"
         assert page_headers[0].get("x-content-type-options") == "nosniff", "X-Content-Type-Options is missing"
         assert page_headers[0].get("x-frame-options") == "DENY", "X-Frame-Options is missing"
-        assert "noindex" in page_headers[0].get("x-robots-tag", ""), "X-Robots-Tag: noindex is missing"
+        assert "noindex" not in page_headers[0].get("x-robots-tag", ""), "X-Robots-Tag: noindex is still sent"
 
     check("the site sends its security headers", security_headers)
 
@@ -344,7 +347,8 @@ def site_checks(api: str, site: str, max_seconds: float) -> None:
             status, _, body = request(f"{site}/")
             assert status == 200, f"HTTP {status}"
             assert b"FP&amp;A Portfolio" in body, "the landing page is not at /"
-            assert b'name="robots" content="noindex"' in body, "the noindex meta tag is missing on /"
+            assert b'name="robots"' not in body, "a robots meta tag is still on /"
+            assert b'<link rel="canonical" href="https://www.fpa-portfolio.com/">' in body, "the canonical link is missing on /"
             # the built page (Phase 7) loads its script, styles and fonts from /assets/ on this site: each must be a real file, not the app
             page = body.decode("utf-8", "replace")
             assets = re.findall(r'(?:src|href)="(/assets/[^"]+\.(?:js|css))"', page)
@@ -356,7 +360,7 @@ def site_checks(api: str, site: str, max_seconds: float) -> None:
 
         retry("/", probe, max_seconds, wait=10)
 
-    check("/ serves the landing page (with noindex) and its script and styles", landing)
+    check("/ serves the landing page (indexable, with its canonical link) and its script and styles", landing)
 
     def prewarm():
         def probe():
@@ -372,11 +376,11 @@ def site_checks(api: str, site: str, max_seconds: float) -> None:
         def probe():
             status, _, body = request(f"{site}/robots.txt")
             assert status == 200, f"HTTP {status}"
-            assert b"Disallow: /" in body, "robots.txt does not disallow everything"
+            assert not re.search(rb"(?im)^\s*disallow:\s*/\s*$", body), "robots.txt still disallows everything"
 
         retry("/robots.txt", probe, max_seconds, wait=10)
 
-    check("/robots.txt returns 200 and disallows everything (until launch, Phase 8)", robots)
+    check("/robots.txt returns 200 and does not disallow the site", robots)
 
 
 def main() -> int:

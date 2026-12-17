@@ -1,4 +1,4 @@
-// Guards for the site's rules (docs/DEPLOYMENT.md, Content-Security-Policy): nothing inline, nothing from a CDN, search engines kept out.
+// Guards for the site's rules (docs/DEPLOYMENT.md, Content-Security-Policy): nothing inline, nothing from a CDN, search engines let in, one canonical address.
 import { describe, expect, it } from 'vitest'
 import config from '../public/staticwebapp.config.json'
 import html from '../index.html?raw'
@@ -10,12 +10,13 @@ const code = Object.values(import.meta.glob<string>(['./*.ts', '!./*.test.ts'], 
 const sources = [html, reportHtml, ...css, ...code]
 
 describe('powerbi/index.html', () => {
-  it('has no inline style, style attribute, inline script or handler, and keeps the search engines out', () => {
+  it('has no inline style, style attribute, inline script or handler, and has its canonical link and no noindex', () => {
     expect(reportHtml).not.toMatch(/<style/i)
     expect(reportHtml).not.toMatch(/\sstyle\s*=/i)
     for (const script of reportHtml.match(/<script[^>]*>/gi) ?? []) expect(script).toMatch(/\ssrc=/)
     expect(reportHtml).not.toMatch(/\son[a-z]+\s*=/i)
-    expect(reportHtml).toContain('<meta name="robots" content="noindex">')
+    expect(reportHtml).not.toContain('noindex')
+    expect(reportHtml).toContain('<link rel="canonical" href="https://www.fpa-portfolio.com/powerbi/">')
   })
   it('has a frame with no address in the HTML (it is set in code, and only where the frame is shown)', () => {
     expect(reportHtml).toMatch(/<iframe[^>]*id="report-frame"/)
@@ -34,8 +35,9 @@ describe('index.html', () => {
     for (const script of html.match(/<script[^>]*>/gi) ?? []) expect(script).toMatch(/\ssrc=/)
     expect(html).not.toMatch(/\son[a-z]+\s*=/i) // no inline event handlers
   })
-  it('keeps the search engines out and the title the smoke test looks for', () => {
-    expect(html).toContain('<meta name="robots" content="noindex">')
+  it('lets the search engines in, names one canonical address, and has the title the smoke test looks for', () => {
+    expect(html).not.toContain('noindex')
+    expect(html).toContain('<link rel="canonical" href="https://www.fpa-portfolio.com/">')
     expect(html).toContain('FP&amp;A Portfolio')
   })
   it('loads the pre-warm script and the page script from this site', () => {
@@ -56,8 +58,9 @@ describe('index.html', () => {
 
 describe('no outside resources', () => {
   it('mentions no web address that the page would load from', () => {
-    // the one exception is the Power BI report's public address, which is only ever a link the visitor follows (src/content/tools.ts)
-    for (const text of sources) expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org|app\.powerbi\.com\/view\?r=)/)
+    // the exceptions: the Power BI report's public address, which is only ever a link the visitor follows (src/content/tools.ts),
+    // and the site's own canonical address
+    for (const text of sources) expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org|www\.fpa-portfolio\.com\/|app\.powerbi\.com\/view\?r=)/)
   })
   it('imports no stylesheet by address', () => {
     for (const text of css) expect(text).not.toMatch(/@import|url\(\s*['"]?https?:/)
@@ -120,8 +123,8 @@ describe('static web app settings', () => {
     expect(policy['media-src'] ?? policy['default-src']).toBe("'self'") // media-src is not set, so default-src 'self' applies
     expect(policy['img-src']).toBe("'self' data:")
   })
-  it('keeps the header that keeps search engines out, and the /forecast/ fallback', () => {
-    expect(config.globalHeaders['X-Robots-Tag']).toBe('noindex')
+  it('sends no header that keeps search engines out, and keeps the /forecast/ fallback', () => {
+    expect(Object.keys(config.globalHeaders)).not.toContain('X-Robots-Tag')
     expect(config.navigationFallback.rewrite).toBe('/forecast/index.html')
   })
 })

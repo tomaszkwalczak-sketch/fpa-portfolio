@@ -27,7 +27,7 @@ Everything runs **locally** in Phases 1–2: SQL Server `localhost` (Windows aut
 ---
 
 ## Milestone 1.1: Repository, GitHub and the empty database
-**Objective:** the code is on GitHub (private), and an empty `FinanceHub` database exists with migrations working.
+**Objective:** the code is on GitHub (it was created private while the project was built; the public repository is made at release, see `docs/RELEASE.md`), and an empty `FinanceHub` database exists with migrations working.
 
 **Prompt:**
 ```
@@ -41,7 +41,7 @@ Show me your plan before running anything. At the end update PROGRESS.md, commit
    - name from `gh api user --jq .name` (or the login);
    - e-mail `<id>+<login>@users.noreply.github.com`, built from `gh api user --jq .id` and `.login`.
 3. Make the first commit of the existing files (docs, mockup, `powerbi/` copy, `database/legacy`). Then run
-   `gh repo create fpa-portfolio --private --source . --push`.
+   `gh repo create fpa-portfolio --private --source . --push` (this was the build repository; the public one is created as described in `docs/RELEASE.md`).
 4. Create the database `FinanceHub` on `localhost` with compatibility level 160.
 5. Create `database/tools/migrate.py`:
    - It applies `database/migrations/V###__*.sql` in order and records them in `dbo.SchemaVersion`.
@@ -59,7 +59,7 @@ Show me your plan before running anything. At the end update PROGRESS.md, commit
 - ODBC Driver 18 is missing: ask the owner to install "Microsoft ODBC Driver 18 for SQL Server".
 - `gh` is not on PATH: the owner installs it (`winget install GitHub.cli`) and restarts VS Code.
 
-**Done when:** DB-01, DB-02 pass, and the repository is visible on GitHub as private.
+**Done when:** DB-01, DB-02 pass, and the repository is visible on GitHub (it was private during the build).
 
 ---
 

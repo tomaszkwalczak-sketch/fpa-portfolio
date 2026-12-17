@@ -133,8 +133,8 @@ only. What visitors create is shared with all visitors:
    - Visitors are anonymous; there are no sign-ins and no e-mails.
    - IP addresses are stored only as salted hashes, for rate limiting.
 5. **Retention:** visitor data is kept for 30 days, and the published versions are capped (section 2.3).
-6. **Repository:** private until release, with secret scanning and `.gitignore` for `.env` files. It may be made
-   public at release after a final secret scan.
+6. **Repository:** public since release (one clean snapshot of the code, with no earlier history), with secret scanning, push
+   protection and `.gitignore` for `.env` files. The private repository in which it was built is kept only as an archive.
 
 ## 7. Repository structure
 

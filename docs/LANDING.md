@@ -20,7 +20,7 @@ is assembled next to it at `/forecast/`.
   `<style>`, no `style="..."` attribute, no inline script. Fonts (Inter 300 to 700, JetBrains Mono 400 and 500, `@fontsource`) and Lenis are
   bundled by Vite into `/assets/`; font files are never inlined as `data:` (`assetsInlineLimit: 0`). Values that depend on data are
   CSS variables set from JavaScript (`element.style.setProperty`), which the policy allows. `src/site.test.ts` fails the build if any of this breaks.
-- **Kept as they were:** `noindex` meta tag, `robots.txt`, the `X-Robots-Tag` header, all other headers, `prewarm.js` (the deploy workflow
+- **Kept as they were:** all headers except the removed `X-Robots-Tag` (search engines are let in since release; each page has a canonical link to `https://www.fpa-portfolio.com/`), an allow-all `robots.txt`, `prewarm.js` (the deploy workflow
   still puts the API address into it and into the policy), the `/forecast/` navigation fallback. They live in `apps/landing/public/`.
 - **`prefers-reduced-motion`:** no smooth scrolling (Lenis is not started), no reveal animation, the hero text fades but does not move or scale,
   the fan stays where it rests, the diagram's dashes stand still.
