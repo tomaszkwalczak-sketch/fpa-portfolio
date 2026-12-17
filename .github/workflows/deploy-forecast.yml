@@ -1,5 +1,6 @@
 name: Deploy Forecast Studio API
 
+# 2026-12-17: first image built by this repository after the move to a new repository (release step 12); comment-only change.
 # Builds the image of the Forecast Studio API (apps/forecast-studio/api/Dockerfile), pushes it to GHCR and moves ca-forecast-api to it.
 #   pull request           : build and inspect only (proves the Dockerfile builds and the image holds only what the API needs).
 #                            Nothing is pushed, nothing touches Azure.
