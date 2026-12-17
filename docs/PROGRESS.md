@@ -22,7 +22,7 @@ Every session reads this first and updates it at the end. Newest entries on top.
   `https://app.powerbi.com/view?r=eyJrIjoiNTE2NmFiMTMtMGM2OC00ZDAyLWI4ZmItNjRmYTEzY2ViZWU3IiwidCI6IjIyY2Q1ZTVmLTU1MWEtNGRkMC04NTY1LWQ3ODVjYzQyMjJiMyJ9&language=en-US`
   Workspace `FP&A Portfolio`, refreshed 8 times a day from Azure SQL. After a publish from Desktop run `powerbi/scripts/post_publish.ps1` (and `-Verify`); see `docs/DEPLOYMENT.md` sections 6 and 11.
 - **Git / GitHub:** the repository lives on the new account `tomaszkwalczak-sketch`
-  (https://github.com/tomaszkwalczak-sketch/fpa-portfolio, private). GitHub Actions is enabled and **CI is green** (workflow `CI`,
+  (https://github.com/tomaszkwalczak-sketch/fpa-portfolio, public since release; it was private while the project was built). GitHub Actions is enabled and **CI is green** (workflow `CI`,
   job `database-python`, on pull requests and on `main`). PR 1 (milestones 1.2 + 1.3) is **merged** into `main`.
 - **Git identity** (repository-local; the GitHub no-reply e-mail, never a private address): `user.name` = `tomaszkwalczak-sketch`,
   `user.email` = `348963220+tomaszkwalczak-sketch@users.noreply.github.com`. Commits made before 2026-11-30 keep the old identity

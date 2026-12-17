@@ -4,7 +4,7 @@ This file lists, in order, what changes when the portfolio goes public, who does
 decides and runs anything that cannot be undone (a repository visibility change, buying a domain, entering secrets).
 **Nothing from section 1.3 onwards has been started. Do not start the release until the owner says "go".**
 
-Status of the site today: private repository, search engines blocked. The domain **fpa-portfolio.com** is bought and attached to
+Status of the site today: the search-engine block is removed only when the step 14 pull request is merged (after step 17); until then search engines are still blocked. The domain **fpa-portfolio.com** is bought and attached to
 the Static Web App (`www` and the apex both Ready, managed certificates), but **no default custom domain is set**, so the visitor
 still lands on the default Azure host until step 13. Canonical address at launch: `https://www.fpa-portfolio.com/`.
 
