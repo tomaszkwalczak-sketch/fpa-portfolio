@@ -47,15 +47,24 @@ def test_fx_rate_covers_every_month_end_in_date_for_usd_and_gbp(conn):
     assert count(conn, sql) == 0
 
 
-def test_open_deals_close_after_as_of_and_weigh_close_to_base_forecast(conn):
+def test_open_deals_close_after_as_of(conn):
     assert count(conn, "SELECT COUNT(*) FROM demo.PipelineDeal d CROSS JOIN demo.SyntheticDataNotice n "
                        "JOIN demo.[Date] x ON x.DateKey = d.ExpectedCloseDateKey WHERE x.[Date] <= n.ActualsThrough") == 0
-    rows = fetch_all(conn, "SELECT d.ExpectedCloseDateKey, SUM(d.Probability * d.ARR) FROM demo.PipelineDeal d "
-                           "GROUP BY d.ExpectedCloseDateKey")
-    assert rows
-    for month, weighted in rows:
-        target = fetch_all(
-            conn,
-            "SELECT SUM(r.NewBusinessARR) FROM demo.RecurringRevenue r JOIN demo.Scenario s ON s.ScenarioKey = r.ScenarioKey "
-            "WHERE s.ScenarioType = 'Forecast' AND s.ScenarioCase = 'Base' AND r.DateKey = ?", month)[0][0]
-        assert abs(weighted / target - 1) <= 0.08, month
+
+
+def test_open_deals_are_well_formed_and_inside_the_forecast_window(conn):
+    """What the engine needs from the open deals (engine/core.py): a weight between 0 and 1, a positive ARR, and an expected close month
+    inside the 12-month window after the as-of month (a deal outside it is ignored by the pipeline method).
+
+    This replaces the older check that the weighted pipeline (probability x ARR) is within 8% of the Base forecast's new business. That
+    was true of the sample forecast the file was written for. Since milestone 5.0 Base is the engine's own case, and the engine's default
+    method for new business is the run-rate (last 12 months x seasonality), not the pipeline, so the two differ by design (Dec-26: pipeline
+    512k against Base 440k). The engine's pipeline rule itself (open deals until the sales cycle has passed, then created x win rate) is
+    tested in apps/forecast-studio/tests/test_engine.py (FS-18)."""
+    assert count(conn, "SELECT COUNT(*) FROM demo.PipelineDeal WHERE Probability <= 0 OR Probability > 1 OR ARR <= 0") == 0
+    window = [r[0] for r in fetch_all(conn, "SELECT TOP 12 d.DateKey FROM demo.[Date] d CROSS JOIN demo.SyntheticDataNotice n "
+                                            "WHERE d.IsMonthEnd = 1 AND d.[Date] > n.ActualsThrough ORDER BY d.DateKey")]
+    assert len(window) == 12
+    deals = [r[0] for r in fetch_all(conn, "SELECT DISTINCT ExpectedCloseDateKey FROM demo.PipelineDeal")]
+    assert deals
+    assert all(month in window for month in deals), sorted(set(deals) - set(window))
