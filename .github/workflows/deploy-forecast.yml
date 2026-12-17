@@ -1,0 +1,141 @@
+name: Deploy Forecast Studio API
+
+# Builds the image of the Forecast Studio API (apps/forecast-studio/api/Dockerfile), pushes it to GHCR and moves ca-forecast-api to it.
+#   pull request           : build and inspect only (proves the Dockerfile builds and the image holds only what the API needs).
+#                            Nothing is pushed, nothing touches Azure.
+#   push to main           : build, inspect, push (tag = commit SHA, and "latest"), update ca-forecast-api, wait for the new revision,
+#                            run the smoke test (docs/DEPLOYMENT.md section 7).
+#   (During milestones 4.0 to 4.2a a temporary branch trigger and credential existed; all were removed after the merges,
+#   docs/DEPLOYMENT.md sections 13 to 15 and 18.)
+#   manual (main only)     : "image_tag" re-deploys an older tag (rollback), no build.
+# ca-forecast-api itself was created by the owner with infra/hosting.bicep (milestone 4.0); this workflow only moves it to a new image.
+# job-official (milestone 4.7) runs the same image (python -m app.official_job) and is moved with it, once the owner has created it.
+# The web app is deployed by deploy-site.yml (a Static Web App takes one upload for / and /forecast/ together).
+
+on:
+  pull_request:
+    paths:
+      - "apps/forecast-studio/api/**"
+      - "database/tools/azure_auth.py"
+      - "apps/forecast-studio/tests/smoke/**"
+      - ".github/scripts/inspect_job_image.sh"
+      - ".github/workflows/deploy-forecast.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/forecast-studio/api/**"
+      - "database/tools/azure_auth.py"
+      - "apps/forecast-studio/tests/smoke/**"
+      - ".github/scripts/inspect_job_image.sh"
+      - ".github/workflows/deploy-forecast.yml"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Existing tag of ghcr.io/<owner>/fpa-forecast-api to deploy (a 40-character commit SHA)"
+        required: true
+
+concurrency:
+  group: azure-forecast
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-fpa-portfolio
+  APP_NAME: ca-forecast-api
+  SWA_NAME: swa-fpa-portfolio
+  # Files allowed under /app in the image (everything else fails the inspection).
+  ALLOWED_FILES: '^\./apps/forecast-studio/api/(requirements\.txt|(app|engine)/[a-z_]+\.py|(app|engine)/__pycache__/[a-z_]+\.cpython-312\.pyc)$|^\./database/tools/azure_auth\.py$|^\./database/tools/__pycache__/azure_auth\.cpython-312\.pyc$'
+
+jobs:
+  image:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.names.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Image name and tag
+        id: names
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${OWNER}/fpa-forecast-api" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: docker build -f apps/forecast-studio/api/Dockerfile -t "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" .
+      - name: Inspect the image (file list; fails if anything unexpected is inside)
+        run: bash .github/scripts/inspect_job_image.sh "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" api-image-files.txt "$ALLOWED_FILES"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-image-files
+          path: api-image-files.txt
+      - name: Push to GHCR (not on pull requests)
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          docker push "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}"
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            docker tag "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" "${{ steps.names.outputs.image }}:latest"
+            docker push "${{ steps.names.outputs.image }}:latest"
+          fi
+
+  deploy:
+    needs: image
+    if: >-
+      always() && (needs.image.result == 'success' || github.event_name == 'workflow_dispatch') && (
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write # OIDC login to Azure, no stored secret
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Which image
+        id: which
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.image_tag || needs.image.outputs.tag }}"
+          if ! echo "$TAG" | grep -qE '^[0-9a-f]{40}$'; then echo "::error::The tag must be a 40-character commit SHA"; exit 1; fi
+          echo "image=ghcr.io/${OWNER}/fpa-forecast-api:${TAG}" >> "$GITHUB_OUTPUT"
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Move ca-forecast-api to the new image
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt extension.dynamic_install_allow_preview=false
+          az containerapp update --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --image "${{ steps.which.outputs.image }}" --output none
+          echo "$APP_NAME runs: $(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --query 'properties.template.containers[0].image' -o tsv)"
+      - name: Move job-official to the same image
+        run: |
+          if az containerapp job show --name job-official --resource-group "$RESOURCE_GROUP" --output none 2>job-error.txt; then
+            az containerapp job update --name job-official --resource-group "$RESOURCE_GROUP" --image "${{ steps.which.outputs.image }}" --output none
+            echo "job-official runs: $(az containerapp job show --name job-official --resource-group "$RESOURCE_GROUP" --query 'properties.template.containers[0].image' -o tsv)"
+          elif grep -qiE "ResourceNotFound|was not found|does not exist" job-error.txt; then
+            echo "::warning::job-official does not exist yet: create it with infra/hosting.bicep (infra/README.md, milestone 4.7)"
+          else
+            cat job-error.txt; exit 1
+          fi
+      - name: Wait for the new revision (at most 4 minutes)
+        run: |
+          for i in $(seq 1 24); do
+            LATEST=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --query properties.latestRevisionName -o tsv | tr -d '\r')
+            READY=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --query properties.latestReadyRevisionName -o tsv | tr -d '\r')
+            echo "latest=$LATEST ready=$READY"
+            if [ -n "$LATEST" ] && [ "$LATEST" = "$READY" ]; then echo "The new revision is ready."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The new revision was not ready within 4 minutes"; exit 1
+      - name: Smoke test (API, sessions, Turnstile, CORS from the Static Web App origin), at most 4 minutes
+        env:
+          # Which Turnstile secret is in Key Vault: "test" (Cloudflare's test secret, until 4.1b) or "real". The owner switches it with
+          # `gh variable set TURNSTILE_SMOKE --body real` when the real secret is in place (infra/README.md, 4.1a step 3).
+          TURNSTILE_SMOKE: ${{ vars.TURNSTILE_SMOKE || 'test' }}
+        run: |
+          API=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --query properties.configuration.ingress.fqdn -o tsv | tr -d '\r')
+          SWA=$(az staticwebapp show --name "$SWA_NAME" --resource-group "$RESOURCE_GROUP" --query defaultHostname -o tsv | tr -d '\r')
+          python3 apps/forecast-studio/tests/smoke/smoke.py --api "https://${API}" --origin "https://${SWA}" --turnstile "$TURNSTILE_SMOKE" --max-seconds 240

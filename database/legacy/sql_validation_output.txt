@@ -1,0 +1,31 @@
+Changed database context to 'FinanceAnalytics'.
+CheckName Failures Result Detail
+--------- -------- ------ ------
+Actuals: 24 month-ends Oct-2024..Sep-2026 0 PASS 
+All fact dates are month-ends 0 PASS 
+ARR bridge closes within every row 0 PASS rows where bridge does not reconcile
+ARR opening = prior closing 0 PASS cells with a gap in the ARR roll
+Budget: 24 month-ends Oct-2024..Sep-2026 0 PASS 
+Closing cash = opening cash + free cash flow 0 PASS 
+Customer bridge closes 0 PASS 
+Customers opening = prior closing 0 PASS cells with a gap in the customer roll
+EBITDA = Revenue - COGS - Opex equals cash-flow EBITDA 0 PASS month x scenario mismatches
+Existing dbo.FinancialActuals untouched (3 rows, 275000.00 total) 0 PASS 
+Forecast Forecast - Base: 12 month-ends Oct-2026..Sep-2027 0 PASS 
+Forecast Forecast - Downside: 12 month-ends Oct-2026..Sep-2027 0 PASS 
+Forecast Forecast - Upside: 12 month-ends Oct-2026..Sep-2027 0 PASS 
+Forecast opening ARR = last actual closing ARR (Forecast - Base) 0 PASS 
+Forecast opening ARR = last actual closing ARR (Forecast - Downside) 0 PASS 
+Forecast opening ARR = last actual closing ARR (Forecast - Upside) 0 PASS 
+Free cash flow = operating cash flow - capex 0 PASS 
+No negative ARR or customers 0 PASS 
+Opening cash = prior closing cash 0 PASS 
+Operating cash flow = EBITDA + taxes + interest + working capital 0 PASS 
+Subscription revenue = average ARR / 12 0 PASS month x scenario deviating by more than EUR 0.50 x 36 cells
+TableName Rows
+--------- ----
+Date 1095
+Financials 54432
+RecurringRevenue 3024
+Headcount 504
+CashFlow 84

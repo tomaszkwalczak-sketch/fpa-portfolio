@@ -1,0 +1,4 @@
+// keys: 1
+// Revenue and EBITDA by quarter
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Quarter], "Revenue", [Revenue], "Revenue (budget)", [Revenue (budget)], "Revenue (forecast)", [Revenue (forecast)], "EBITDA", [EBITDA], "EBITDA (budget)", [EBITDA (budget)], "EBITDA (forecast)", [EBITDA (forecast)])

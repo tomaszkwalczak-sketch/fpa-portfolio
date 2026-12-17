@@ -1,0 +1,21 @@
+/* The /powerbi/ page: the report in a dark frame (laptop), or four pictures and one button (phone, see phone.css). */
+body{min-height:100vh;background:var(--bg)}
+nav .home{justify-self:start;font-size:.88rem;color:var(--muted)}
+nav .home:hover,nav .home:focus-visible{color:var(--text)}
+.report-page{padding:clamp(4.4rem,9vh,5.6rem) 0 1.2rem}
+.report-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin-bottom:.9rem}
+.report-head h1{font-size:clamp(1.7rem,2.8vw,2.3rem);margin:.4rem 0 .3rem}
+.report-head p{color:var(--muted);max-width:90ch}
+/* the frame is as wide as the screen allows but no taller than the screen: width = (height left) x the report's shape (1920 x 1160 with its bottom bar) */
+.report-frame{position:relative;width:min(1380px,100% - 3rem,max(960px,(100vh - 12.6rem) * 1.655));aspect-ratio:1920/1160;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a1330;box-shadow:0 40px 90px -40px rgba(122,176,255,.35)}
+.report-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.report-wait{position:absolute;inset:0;display:grid;place-items:center;z-index:-1}
+.shots{display:none}
+.shot{margin-bottom:1.6rem}
+.shot figcaption{display:flex;align-items:baseline;gap:.8rem;margin-bottom:.6rem}
+.shot h3{font-size:1.15rem}
+.shot a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#EEF1F6;box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
+.shot img{display:block;width:100%;height:auto}
+#shots-note{margin:.2rem 0 1.4rem;font-size:.68rem;line-height:1.7;text-transform:none;letter-spacing:.02em}
+.open-big{display:flex;justify-content:center;text-align:center;min-height:56px;padding:.9rem 1.2rem;line-height:1.35}
+.report-page .closing{margin-top:1.8rem}

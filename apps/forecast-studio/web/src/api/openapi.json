@@ -1,0 +1,7431 @@
+{
+  "components": {
+    "schemas": {
+      "AccountOut": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "function": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Function"
+          },
+          "kind": {
+            "enum": [
+              "rev",
+              "pay",
+              "np"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "function"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
+      "AccuracyMetricOut": {
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AccuracyStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "steps",
+          "summary"
+        ],
+        "title": "AccuracyMetricOut",
+        "type": "object"
+      },
+      "AccuracyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/AccuracyMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "monthsScored": {
+            "title": "Monthsscored",
+            "type": "integer"
+          },
+          "sampleEngine": {
+            "title": "Sampleengine",
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "version",
+          "months",
+          "monthsScored",
+          "sampleEngine",
+          "metrics"
+        ],
+        "title": "AccuracyOut",
+        "type": "object"
+      },
+      "AccuracyStepOut": {
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "id": {
+            "enum": [
+              "naive",
+              "statistical",
+              "driversOnly",
+              "final"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "wape": {
+            "title": "Wape",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "wape",
+          "change"
+        ],
+        "title": "AccuracyStepOut",
+        "type": "object"
+      },
+      "AckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          },
+          "noteId": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Noteid",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId",
+          "text",
+          "comment"
+        ],
+        "title": "AckIn",
+        "type": "object"
+      },
+      "ActualOut": {
+        "additionalProperties": false,
+        "properties": {
+          "headcount": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Headcount",
+            "type": "array"
+          },
+          "pl": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Pl",
+            "type": "object"
+          },
+          "series": {
+            "$ref": "#/components/schemas/MetricSeries"
+          },
+          "subscriptionByProduct": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Subscriptionbyproduct",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pl",
+          "subscriptionByProduct",
+          "headcount",
+          "series"
+        ],
+        "title": "ActualOut",
+        "type": "object"
+      },
+      "Adjustment": {
+        "additionalProperties": false,
+        "description": "One management adjustment (section 4.5). Applied to every scenario, after the drivers.",
+        "properties": {
+          "acc": {
+            "maxLength": 8,
+            "title": "Acc",
+            "type": "string"
+          },
+          "amount": {
+            "maximum": 10000000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "comment": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          },
+          "id": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "months": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Months",
+            "type": "array"
+          },
+          "on": {
+            "default": true,
+            "title": "On",
+            "type": "boolean"
+          },
+          "source": {
+            "default": "Manual",
+            "enum": [
+              "Manual",
+              "AI"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "spread": {
+            "default": "perMonth",
+            "enum": [
+              "perMonth",
+              "total"
+            ],
+            "title": "Spread",
+            "type": "string"
+          },
+          "target": {
+            "default": 0,
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Target",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "increase",
+              "decrease",
+              "replace",
+              "shift"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "default": "eur",
+            "enum": [
+              "eur",
+              "pct"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "where": {
+            "default": "All",
+            "maxLength": 40,
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "acc",
+          "months",
+          "type",
+          "amount",
+          "comment"
+        ],
+        "title": "Adjustment",
+        "type": "object"
+      },
+      "AdjustmentEffect": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "amount"
+        ],
+        "title": "AdjustmentEffect",
+        "type": "object"
+      },
+      "AiAnswerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "says": {
+            "title": "Says",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "says"
+        ],
+        "title": "AiAnswerOut",
+        "type": "object"
+      },
+      "AiChangeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "read": {
+            "title": "Read",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "label",
+          "before",
+          "after",
+          "months",
+          "reason",
+          "read"
+        ],
+        "title": "AiChangeOut",
+        "type": "object"
+      },
+      "AiEffectOut": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "title": "Base",
+            "type": "number"
+          },
+          "id": {
+            "enum": [
+              "revenue",
+              "ebitda",
+              "arrEnd",
+              "lowestCash",
+              "cashEnd"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "proposed": {
+            "title": "Proposed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "base",
+          "proposed"
+        ],
+        "title": "AiEffectOut",
+        "type": "object"
+      },
+      "AiIgnoredOut": {
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "title": "What",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "why"
+        ],
+        "title": "AiIgnoredOut",
+        "type": "object"
+      },
+      "AiQuestionOut": {
+        "additionalProperties": false,
+        "description": "One question about an ambiguous request, with the answers to click. Nothing is proposed until it is answered.",
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AiAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "answers"
+        ],
+        "title": "AiQuestionOut",
+        "type": "object"
+      },
+      "AiScenarioOut": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AiChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effect": {
+            "items": {
+              "$ref": "#/components/schemas/AiEffectOut"
+            },
+            "title": "Effect",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ignored": {
+            "items": {
+              "$ref": "#/components/schemas/AiIgnoredOut"
+            },
+            "title": "Ignored",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiQuestionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "off",
+              "session_limit",
+              "network_limit",
+              "resting",
+              "too_long",
+              "refused",
+              "rejected",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "id",
+          "name"
+        ],
+        "title": "AiScenarioOut",
+        "type": "object"
+      },
+      "AiScenarioRequest": {
+        "additionalProperties": false,
+        "description": "The draft state and what the visitor wrote. The text goes to Claude; it is never stored or logged.",
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "clarification": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Clarification",
+            "type": "string"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AiScenarioRequest",
+        "type": "object"
+      },
+      "AiStatus": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "runsLeft": {
+            "title": "Runsleft",
+            "type": "integer"
+          },
+          "runsPerHour": {
+            "title": "Runsperhour",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "reason",
+          "message",
+          "runsLeft",
+          "runsPerHour"
+        ],
+        "title": "AiStatus",
+        "type": "object"
+      },
+      "AiTextOut": {
+        "additionalProperties": false,
+        "description": "The commentary or the bridge summary. `lines` is the AI's text when status is \"ok\", otherwise the text written by code.",
+        "properties": {
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "off",
+              "session_limit",
+              "network_limit",
+              "resting",
+              "too_long",
+              "refused",
+              "rejected",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "lines"
+        ],
+        "title": "AiTextOut",
+        "type": "object"
+      },
+      "AlignRecord": {
+        "additionalProperties": false,
+        "description": "Legacy: the \"Align drivers\" button was removed in 4.10e2, but an old draft may still carry a record and still loads. It once\nkept what was needed to undo an alignment. `previous` is what the draft stored for that scenario before.",
+        "properties": {
+          "appliedAt": {
+            "maxLength": 30,
+            "title": "Appliedat",
+            "type": "string"
+          },
+          "factor": {
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Factor",
+            "type": "number"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replaced": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "factor",
+          "appliedAt"
+        ],
+        "title": "AlignRecord",
+        "type": "object"
+      },
+      "AttentionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "red",
+              "amber",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "target": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Target",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "text",
+          "target"
+        ],
+        "title": "AttentionOut",
+        "type": "object"
+      },
+      "BaselineMethodOut": {
+        "additionalProperties": false,
+        "properties": {
+          "backtest": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Backtest",
+            "type": "array"
+          },
+          "benchmarkText": {
+            "title": "Benchmarktext",
+            "type": "string"
+          },
+          "best": {
+            "title": "Best",
+            "type": "boolean"
+          },
+          "bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bias"
+          },
+          "biasText": {
+            "title": "Biastext",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "fallbackSeries": {
+            "title": "Fallbackseries",
+            "type": "integer"
+          },
+          "fallbackText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallbacktext"
+          },
+          "forecast": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Forecast",
+            "type": "array"
+          },
+          "high": {
+            "items": {
+              "type": "number"
+            },
+            "title": "High",
+            "type": "array"
+          },
+          "low": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Low",
+            "type": "array"
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mase"
+          },
+          "method": {
+            "enum": [
+              "AutoETS",
+              "Ensemble",
+              "Theta",
+              "AutoARIMA",
+              "SeasonalNaive"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "wape": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wape"
+          }
+        },
+        "required": [
+          "method",
+          "name",
+          "description",
+          "wape",
+          "bias",
+          "mase",
+          "biasText",
+          "benchmarkText",
+          "fallbackText",
+          "fallbackSeries",
+          "best",
+          "summary",
+          "backtest",
+          "forecast",
+          "low",
+          "high"
+        ],
+        "title": "BaselineMethodOut",
+        "type": "object"
+      },
+      "BaselineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "runAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runat"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BaselineSeriesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/BaselineSeriesItem"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "seriesCount": {
+            "default": 0,
+            "title": "Seriescount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "BaselineOut",
+        "type": "object"
+      },
+      "BaselineSeriesItem": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "accountName": {
+            "title": "Accountname",
+            "type": "string"
+          },
+          "best": {
+            "enum": [
+              "AutoETS",
+              "Ensemble",
+              "Theta",
+              "AutoARIMA",
+              "SeasonalNaive"
+            ],
+            "title": "Best",
+            "type": "string"
+          },
+          "fallbacks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fallbacks",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "account",
+          "accountName",
+          "region",
+          "label",
+          "best",
+          "fallbacks"
+        ],
+        "title": "BaselineSeriesItem",
+        "type": "object"
+      },
+      "BaselineSeriesOut": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "items": {
+              "type": "number"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "historyLength": {
+            "title": "Historylength",
+            "type": "integer"
+          },
+          "historyMonths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Historymonths",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lumpyNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lumpynote"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/BaselineMethodOut"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "shortHistory": {
+            "title": "Shorthistory",
+            "type": "boolean"
+          },
+          "testMonths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Testmonths",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "historyMonths",
+          "history",
+          "testMonths",
+          "months",
+          "historyLength",
+          "shortHistory",
+          "lumpyNote",
+          "methods"
+        ],
+        "title": "BaselineSeriesOut",
+        "type": "object"
+      },
+      "Bootstrap": {
+        "properties": {
+          "asOfDate": {
+            "title": "Asofdate",
+            "type": "string"
+          },
+          "asOfMonth": {
+            "title": "Asofmonth",
+            "type": "string"
+          },
+          "currency": {
+            "default": "EUR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "lastActualRevenue": {
+            "title": "Lastactualrevenue",
+            "type": "number"
+          },
+          "syntheticData": {
+            "default": true,
+            "title": "Syntheticdata",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "asOfMonth",
+          "asOfDate",
+          "lastActualRevenue"
+        ],
+        "title": "Bootstrap",
+        "type": "object"
+      },
+      "BridgeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "fromId": {
+            "title": "Fromid",
+            "type": "string"
+          },
+          "fromName": {
+            "title": "Fromname",
+            "type": "string"
+          },
+          "fromValue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fromvalue"
+          },
+          "months": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "monthsLabel": {
+            "title": "Monthslabel",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "toId": {
+            "title": "Toid",
+            "type": "string"
+          },
+          "toName": {
+            "title": "Toname",
+            "type": "string"
+          },
+          "toValue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tovalue"
+          }
+        },
+        "required": [
+          "fromId",
+          "toId",
+          "fromName",
+          "toName",
+          "months",
+          "monthsLabel",
+          "fromValue",
+          "toValue",
+          "steps",
+          "sentence"
+        ],
+        "title": "BridgeOut",
+        "type": "object"
+      },
+      "BridgeStepOut": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "amount"
+        ],
+        "title": "BridgeStepOut",
+        "type": "object"
+      },
+      "BudgetOut": {
+        "additionalProperties": false,
+        "properties": {
+          "headcount": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Headcount",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pl": {
+            "additionalProperties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Pl",
+            "type": "object"
+          },
+          "series": {
+            "$ref": "#/components/schemas/MetricSeries"
+          }
+        },
+        "required": [
+          "name",
+          "pl",
+          "headcount",
+          "series"
+        ],
+        "title": "BudgetOut",
+        "type": "object"
+      },
+      "CalculateRequest": {
+        "additionalProperties": false,
+        "description": "The draft state. `drivers` null means the defaults derived from the database. `overrides` holds drivers a visitor has\nset for Upside or Downside; without them those scenarios are presets of the base drivers.",
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          }
+        },
+        "title": "CalculateRequest",
+        "type": "object"
+      },
+      "CalculateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionOut"
+            },
+            "title": "Attention",
+            "type": "array"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/DetailOut"
+          },
+          "drivers": {
+            "$ref": "#/components/schemas/Drivers"
+          },
+          "engineVersion": {
+            "title": "Engineversion",
+            "type": "string"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "negatives": {
+            "items": {
+              "$ref": "#/components/schemas/NegativeOut"
+            },
+            "title": "Negatives",
+            "type": "array"
+          },
+          "plConstantCurrency": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Plconstantcurrency",
+            "type": "object"
+          },
+          "presetText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presettext"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/KpisOut"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "string"
+          },
+          "worstCase": {
+            "items": {
+              "$ref": "#/components/schemas/WorstCaseOut"
+            },
+            "title": "Worstcase",
+            "type": "array"
+          }
+        },
+        "required": [
+          "engineVersion",
+          "asOf",
+          "months",
+          "selected",
+          "scenarios",
+          "worstCase",
+          "detail",
+          "attention",
+          "drivers",
+          "reference",
+          "plConstantCurrency"
+        ],
+        "title": "CalculateResponse",
+        "type": "object"
+      },
+      "Capex": {
+        "additionalProperties": false,
+        "properties": {
+          "oneoffs": {
+            "items": {
+              "$ref": "#/components/schemas/CapexOneOff"
+            },
+            "maxItems": 50,
+            "title": "Oneoffs",
+            "type": "array"
+          },
+          "pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Pct",
+            "type": "number"
+          },
+          "perHire": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Perhire",
+            "type": "number"
+          }
+        },
+        "required": [
+          "pct",
+          "perHire"
+        ],
+        "title": "Capex",
+        "type": "object"
+      },
+      "CapexOneOff": {
+        "additionalProperties": false,
+        "properties": {
+          "amt": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Amt",
+            "type": "number"
+          },
+          "desc": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Desc",
+            "type": "string"
+          },
+          "month": {
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Month",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "amt"
+        ],
+        "title": "CapexOneOff",
+        "type": "object"
+      },
+      "CashKpisOut": {
+        "additionalProperties": false,
+        "properties": {
+          "conversion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversion"
+          },
+          "ebitda": {
+            "title": "Ebitda",
+            "type": "number"
+          },
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "fcf": {
+            "title": "Fcf",
+            "type": "number"
+          },
+          "headroom": {
+            "title": "Headroom",
+            "type": "number"
+          },
+          "headroomMonth": {
+            "title": "Headroommonth",
+            "type": "integer"
+          },
+          "headroomTested": {
+            "title": "Headroomtested",
+            "type": "boolean"
+          },
+          "headroomText": {
+            "title": "Headroomtext",
+            "type": "string"
+          },
+          "lowest": {
+            "title": "Lowest",
+            "type": "number"
+          },
+          "lowestMonth": {
+            "title": "Lowestmonth",
+            "type": "integer"
+          },
+          "publishedEnd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedend"
+          },
+          "publishedFcf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedfcf"
+          },
+          "publishedName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedname"
+          },
+          "today": {
+            "title": "Today",
+            "type": "number"
+          }
+        },
+        "required": [
+          "today",
+          "lowest",
+          "lowestMonth",
+          "end",
+          "publishedName",
+          "publishedEnd",
+          "fcf",
+          "publishedFcf",
+          "ebitda",
+          "conversion",
+          "headroom",
+          "headroomText",
+          "headroomMonth",
+          "headroomTested"
+        ],
+        "title": "CashKpisOut",
+        "type": "object"
+      },
+      "CashOut": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustmentCount": {
+            "title": "Adjustmentcount",
+            "type": "integer"
+          },
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "covenants": {
+            "items": {
+              "$ref": "#/components/schemas/CovenantViewOut"
+            },
+            "title": "Covenants",
+            "type": "array"
+          },
+          "facility": {
+            "title": "Facility",
+            "type": "number"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/CashKpisOut"
+          },
+          "minLiquidity": {
+            "title": "Minliquidity",
+            "type": "number"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "quarters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quarters",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CashRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/CashTagOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "waterfall": {
+            "$ref": "#/components/schemas/CashWaterfallOut"
+          }
+        },
+        "required": [
+          "asOf",
+          "months",
+          "scenario",
+          "scenarioName",
+          "adjustmentCount",
+          "minLiquidity",
+          "facility",
+          "kpis",
+          "tags",
+          "rows",
+          "waterfall",
+          "quarters",
+          "covenants"
+        ],
+        "title": "CashOut",
+        "type": "object"
+      },
+      "CashRowOut": {
+        "additionalProperties": false,
+        "properties": {
+          "bold": {
+            "title": "Bold",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "head",
+              "money"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "level",
+          "kind",
+          "bold",
+          "values",
+          "total"
+        ],
+        "title": "CashRowOut",
+        "type": "object"
+      },
+      "CashTagOut": {
+        "additionalProperties": false,
+        "description": "One derived assumption: read-only, written by the server from the settings the engine uses.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tip": {
+            "title": "Tip",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "tip"
+        ],
+        "title": "CashTagOut",
+        "type": "object"
+      },
+      "CashWaterfallOut": {
+        "additionalProperties": false,
+        "properties": {
+          "fromValue": {
+            "title": "Fromvalue",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "toValue": {
+            "title": "Tovalue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fromValue",
+          "toValue",
+          "steps"
+        ],
+        "title": "CashWaterfallOut",
+        "type": "object"
+      },
+      "CheckOut": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "title": "Blocks",
+            "type": "boolean"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "noteId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noteid"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "warning",
+              "fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "blocks"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "CommentaryOut": {
+        "additionalProperties": false,
+        "description": "The text under the P&L, written by code (section 6.2). The AI writes it only when asked (POST /ai/commentary).",
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "basis",
+          "lines"
+        ],
+        "title": "CommentaryOut",
+        "type": "object"
+      },
+      "CompareColumnOut": {
+        "additionalProperties": false,
+        "properties": {
+          "covenant": {
+            "$ref": "#/components/schemas/CovenantStatusOut"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "scenario",
+              "budget",
+              "published"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "months": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "months",
+          "note",
+          "covenant"
+        ],
+        "title": "CompareColumnOut",
+        "type": "object"
+      },
+      "CompareOut": {
+        "additionalProperties": false,
+        "description": "One baseline series against the drivers behind it, for the selected scenario. Nothing here is saved.",
+        "properties": {
+          "adjustmentsNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustmentsnote"
+          },
+          "biasText": {
+            "title": "Biastext",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "drivers": {
+            "title": "Drivers",
+            "type": "number"
+          },
+          "gapPct": {
+            "title": "Gappct",
+            "type": "number"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lever": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "statistics": {
+            "title": "Statistics",
+            "type": "number"
+          },
+          "verdict": {
+            "enum": [
+              "agree",
+              "plausible",
+              "high",
+              "low"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series",
+          "label",
+          "scenario",
+          "scenarioName",
+          "statistics",
+          "low",
+          "high",
+          "drivers",
+          "gapPct",
+          "verdict",
+          "headline",
+          "detail",
+          "biasText",
+          "adjustmentsNote",
+          "lever"
+        ],
+        "title": "CompareOut",
+        "type": "object"
+      },
+      "CompareRequest": {
+        "additionalProperties": false,
+        "description": "The draft, and the baseline series to hold against the drivers (`selected` is the scenario).",
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          },
+          "series": {
+            "maxLength": 60,
+            "title": "Series",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "CompareRowOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "head",
+              "money",
+              "pct",
+              "count"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "level",
+          "kind",
+          "values",
+          "notes"
+        ],
+        "title": "CompareRowOut",
+        "type": "object"
+      },
+      "CompareViewOut": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CompareColumnOut"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "id": {
+            "enum": [
+              "next12",
+              "budgetMonths"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "columns",
+          "rows"
+        ],
+        "title": "CompareViewOut",
+        "type": "object"
+      },
+      "ContextOut": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "$ref": "#/components/schemas/ActualOut"
+          },
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/BudgetOut"
+          },
+          "costHistory": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/CostRefOut"
+              },
+              "propertyNames": {
+                "enum": [
+                  "pctRev",
+                  "perHead",
+                  "fixed"
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Costhistory",
+            "type": "object"
+          },
+          "dims": {
+            "$ref": "#/components/schemas/DimsOut"
+          },
+          "draftLabel": {
+            "title": "Draftlabel",
+            "type": "string"
+          },
+          "draftName": {
+            "title": "Draftname",
+            "type": "string"
+          },
+          "engineVersion": {
+            "title": "Engineversion",
+            "type": "string"
+          },
+          "fxActualRate": {
+            "title": "Fxactualrate",
+            "type": "number"
+          },
+          "fxBudgetRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fxbudgetrate"
+          },
+          "fyLead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FyLeadOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "histMonths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Histmonths",
+            "type": "array"
+          },
+          "lastPublished": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishedOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "openDeals": {
+            "items": {
+              "$ref": "#/components/schemas/OpenDealOut"
+            },
+            "title": "Opendeals",
+            "type": "array"
+          },
+          "refreshTimes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refreshtimes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "engineVersion",
+          "asOf",
+          "months",
+          "histMonths",
+          "draftName",
+          "draftLabel",
+          "dims",
+          "actual",
+          "fyLead",
+          "budget",
+          "lastPublished",
+          "refreshTimes",
+          "openDeals",
+          "costHistory",
+          "fxActualRate",
+          "fxBudgetRate"
+        ],
+        "title": "ContextOut",
+        "type": "object"
+      },
+      "CostAccount": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "pctRev",
+              "perHead",
+              "fixed"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "py": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Py",
+            "type": "array"
+          },
+          "seas": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Seas",
+            "type": "array"
+          },
+          "val": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Val",
+            "type": "number"
+          }
+        },
+        "required": [
+          "method",
+          "val",
+          "seas",
+          "py"
+        ],
+        "title": "CostAccount",
+        "type": "object"
+      },
+      "CostOneOff": {
+        "additionalProperties": false,
+        "properties": {
+          "acc": {
+            "maxLength": 8,
+            "title": "Acc",
+            "type": "string"
+          },
+          "amt": {
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Amt",
+            "type": "number"
+          },
+          "desc": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Desc",
+            "type": "string"
+          },
+          "month": {
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Month",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "acc",
+          "month",
+          "amt"
+        ],
+        "title": "CostOneOff",
+        "type": "object"
+      },
+      "CostRefOut": {
+        "additionalProperties": false,
+        "description": "What the last 12 actual months say about a cost account under one method: the value and its monthly pattern.",
+        "properties": {
+          "seas": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Seas",
+            "type": "array"
+          },
+          "val": {
+            "title": "Val",
+            "type": "number"
+          }
+        },
+        "required": [
+          "val",
+          "seas"
+        ],
+        "title": "CostRefOut",
+        "type": "object"
+      },
+      "Costs": {
+        "additionalProperties": false,
+        "properties": {
+          "acc": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CostAccount"
+            },
+            "title": "Acc",
+            "type": "object"
+          },
+          "oneoffs": {
+            "items": {
+              "$ref": "#/components/schemas/CostOneOff"
+            },
+            "maxItems": 50,
+            "title": "Oneoffs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "acc"
+        ],
+        "title": "Costs",
+        "type": "object"
+      },
+      "CovenantCellOut": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ok"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "note",
+          "ok"
+        ],
+        "title": "CovenantCellOut",
+        "type": "object"
+      },
+      "CovenantOut": {
+        "additionalProperties": false,
+        "properties": {
+          "leverageOk": {
+            "title": "Leverageok",
+            "type": "boolean"
+          },
+          "liquidityOk": {
+            "title": "Liquidityok",
+            "type": "boolean"
+          },
+          "ltmEbitda": {
+            "title": "Ltmebitda",
+            "type": "number"
+          },
+          "ltmOk": {
+            "title": "Ltmok",
+            "type": "boolean"
+          },
+          "maxNetLeverage": {
+            "title": "Maxnetleverage",
+            "type": "number"
+          },
+          "minCash": {
+            "title": "Mincash",
+            "type": "number"
+          },
+          "minLiquidity": {
+            "title": "Minliquidity",
+            "type": "number"
+          },
+          "minLtmEbitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minltmebitda"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "netLeverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Netleverage"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "testDate": {
+            "title": "Testdate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "testDate",
+          "month",
+          "ltmEbitda",
+          "minLtmEbitda",
+          "ltmOk",
+          "minCash",
+          "minLiquidity",
+          "liquidityOk",
+          "netLeverage",
+          "maxNetLeverage",
+          "leverageOk",
+          "ok"
+        ],
+        "title": "CovenantOut",
+        "type": "object"
+      },
+      "CovenantRowOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/CovenantCellOut"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "cells"
+        ],
+        "title": "CovenantRowOut",
+        "type": "object"
+      },
+      "CovenantStatusOut": {
+        "additionalProperties": false,
+        "description": "Pass or breach by the same tests as Home, and the test with the least room as a share of its limit.",
+        "properties": {
+          "firstBreach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstbreach"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "breach",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tightestDetail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tightestdetail"
+          },
+          "tightestTest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tightesttest"
+          }
+        },
+        "required": [
+          "status",
+          "firstBreach",
+          "tightestTest",
+          "tightestDetail"
+        ],
+        "title": "CovenantStatusOut",
+        "type": "object"
+      },
+      "CovenantViewOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CovenantRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rows"
+        ],
+        "title": "CovenantViewOut",
+        "type": "object"
+      },
+      "CustomScenario": {
+        "additionalProperties": false,
+        "properties": {
+          "drivers": {
+            "$ref": "#/components/schemas/Drivers"
+          },
+          "id": {
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "drivers"
+        ],
+        "title": "CustomScenario",
+        "type": "object"
+      },
+      "Deal": {
+        "additionalProperties": false,
+        "properties": {
+          "arr": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Arr",
+            "type": "number"
+          },
+          "month": {
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Month",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "prob": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Prob",
+            "type": "number"
+          },
+          "product": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Product",
+            "type": "integer"
+          },
+          "region": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Region",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "region",
+          "product",
+          "arr",
+          "month",
+          "prob"
+        ],
+        "title": "Deal",
+        "type": "object"
+      },
+      "DepartmentOut": {
+        "additionalProperties": false,
+        "properties": {
+          "headcountNow": {
+            "title": "Headcountnow",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payrollAccount": {
+            "title": "Payrollaccount",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "headcountNow",
+          "payrollAccount"
+        ],
+        "title": "DepartmentOut",
+        "type": "object"
+      },
+      "DeptDrivers": {
+        "additionalProperties": false,
+        "properties": {
+          "attrA": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Attra",
+            "type": "number"
+          },
+          "cph": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Cph",
+            "type": "number"
+          },
+          "hires": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Hires",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hires",
+          "attrA",
+          "cph"
+        ],
+        "title": "DeptDrivers",
+        "type": "object"
+      },
+      "DeptOut": {
+        "additionalProperties": false,
+        "properties": {
+          "close": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Close",
+            "type": "array"
+          },
+          "costPerHead": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Costperhead",
+            "type": "array"
+          },
+          "hires": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Hires",
+            "type": "array"
+          },
+          "leavers": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Leavers",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payroll": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Payroll",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "close",
+          "hires",
+          "leavers",
+          "costPerHead",
+          "payroll"
+        ],
+        "title": "DeptOut",
+        "type": "object"
+      },
+      "DetailOut": {
+        "additionalProperties": false,
+        "description": "Full results of the selected scenario.",
+        "properties": {
+          "adjustmentCells": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/AdjustmentEffect"
+              },
+              "type": "array"
+            },
+            "title": "Adjustmentcells",
+            "type": "object"
+          },
+          "arrBridge": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Arrbridge",
+            "type": "object"
+          },
+          "arrBridgeByRegion": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "title": "Arrbridgebyregion",
+            "type": "array"
+          },
+          "capex": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Capex",
+            "type": "object"
+          },
+          "cash": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Cash",
+            "type": "object"
+          },
+          "cashSuppliersByFunction": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Cashsuppliersbyfunction",
+            "type": "object"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/DeptOut"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "fx": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Fx",
+            "type": "object"
+          },
+          "headcountTotal": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Headcounttotal",
+            "type": "array"
+          },
+          "pl": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Pl",
+            "type": "object"
+          },
+          "plBeforeAdjustments": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Plbeforeadjustments",
+            "type": "object"
+          },
+          "subscriptionByProduct": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Subscriptionbyproduct",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pl",
+          "plBeforeAdjustments",
+          "arrBridge",
+          "arrBridgeByRegion",
+          "subscriptionByProduct",
+          "departments",
+          "headcountTotal",
+          "cash",
+          "cashSuppliersByFunction",
+          "capex",
+          "fx",
+          "adjustmentCells"
+        ],
+        "title": "DetailOut",
+        "type": "object"
+      },
+      "DimsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentOut"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "regions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Regions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "regions",
+          "products",
+          "accounts",
+          "departments"
+        ],
+        "title": "DimsOut",
+        "type": "object"
+      },
+      "DraftOut": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledgements": {
+            "items": {
+              "$ref": "#/components/schemas/AckIn"
+            },
+            "maxItems": 60,
+            "title": "Acknowledgements",
+            "type": "array"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "align": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AlignRecord"
+            },
+            "maxProperties": 8,
+            "propertyNames": {
+              "maxLength": 10
+            },
+            "title": "Align",
+            "type": "object"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exists": {
+            "title": "Exists",
+            "type": "boolean"
+          },
+          "hasPublished": {
+            "default": false,
+            "title": "Haspublished",
+            "type": "boolean"
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "publishedName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedname"
+          },
+          "status": {
+            "default": "Draft",
+            "enum": [
+              "Draft",
+              "Submitted",
+              "Approved",
+              "Published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "ui": {
+            "$ref": "#/components/schemas/UiState"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "versionId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versionid"
+          },
+          "versionName": {
+            "title": "Versionname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exists",
+          "versionName",
+          "updatedAt"
+        ],
+        "title": "DraftOut",
+        "type": "object"
+      },
+      "DraftSaved": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "default": "Draft",
+            "enum": [
+              "Draft",
+              "Submitted",
+              "Approved",
+              "Published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "versionName": {
+            "title": "Versionname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versionName",
+          "updatedAt"
+        ],
+        "title": "DraftSaved",
+        "type": "object"
+      },
+      "DraftState": {
+        "additionalProperties": false,
+        "description": "The draft: the drivers and adjustments /calculate needs (the scenario shown is `ui.selected`), plus the acknowledgements.",
+        "properties": {
+          "acknowledgements": {
+            "items": {
+              "$ref": "#/components/schemas/AckIn"
+            },
+            "maxItems": 60,
+            "title": "Acknowledgements",
+            "type": "array"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "align": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AlignRecord"
+            },
+            "maxProperties": 8,
+            "propertyNames": {
+              "maxLength": 10
+            },
+            "title": "Align",
+            "type": "object"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "ui": {
+            "$ref": "#/components/schemas/UiState"
+          }
+        },
+        "title": "DraftState",
+        "type": "object"
+      },
+      "Drivers": {
+        "additionalProperties": false,
+        "properties": {
+          "capex": {
+            "$ref": "#/components/schemas/Capex"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/Costs"
+          },
+          "deals": {
+            "items": {
+              "$ref": "#/components/schemas/Deal"
+            },
+            "maxItems": 50,
+            "title": "Deals",
+            "type": "array"
+          },
+          "fx": {
+            "$ref": "#/components/schemas/Fx"
+          },
+          "people": {
+            "$ref": "#/components/schemas/People"
+          },
+          "prodMix": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Prodmix",
+            "type": "array"
+          },
+          "psRate": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Psrate",
+            "type": "number"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionDrivers"
+            },
+            "title": "Regions",
+            "type": "array"
+          },
+          "seasNB": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Seasnb",
+            "type": "array"
+          },
+          "seasUtil": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Seasutil",
+            "type": "array"
+          },
+          "uplift": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Uplift",
+            "type": "number"
+          },
+          "usagePct": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Usagepct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "regions",
+          "seasNB",
+          "prodMix",
+          "uplift",
+          "usagePct",
+          "psRate",
+          "seasUtil",
+          "people",
+          "costs",
+          "capex",
+          "fx"
+        ],
+        "title": "Drivers",
+        "type": "object"
+      },
+      "Fx": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "End",
+            "type": "number"
+          },
+          "hostUsd": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Hostusd",
+            "type": "number"
+          },
+          "naUsd": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Nausd",
+            "type": "number"
+          },
+          "start": {
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Start",
+            "type": "number"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "naUsd",
+          "hostUsd"
+        ],
+        "title": "Fx",
+        "type": "object"
+      },
+      "FyLeadOut": {
+        "additionalProperties": false,
+        "description": "The actual months before the 12-month window, back to the start of the previous fiscal year (the Home table needs them to show\nthat whole year). Empty lists when the window already starts there (as of Sep). Same shape as `ActualOut`.",
+        "properties": {
+          "headcount": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Headcount",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "pl": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Pl",
+            "type": "object"
+          },
+          "series": {
+            "$ref": "#/components/schemas/MetricSeries"
+          }
+        },
+        "required": [
+          "months",
+          "pl",
+          "headcount",
+          "series"
+        ],
+        "title": "FyLeadOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "engineVersion": {
+            "title": "Engineversion",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "engineVersion"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "KpisOut": {
+        "additionalProperties": false,
+        "properties": {
+          "arrEnd": {
+            "title": "Arrend",
+            "type": "number"
+          },
+          "cashEnd": {
+            "title": "Cashend",
+            "type": "number"
+          },
+          "ebitda": {
+            "title": "Ebitda",
+            "type": "number"
+          },
+          "ebitdaMargin": {
+            "title": "Ebitdamargin",
+            "type": "number"
+          },
+          "fcf": {
+            "title": "Fcf",
+            "type": "number"
+          },
+          "fcfPctOfEbitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fcfpctofebitda"
+          },
+          "grossMargin": {
+            "title": "Grossmargin",
+            "type": "number"
+          },
+          "headcountEnd": {
+            "title": "Headcountend",
+            "type": "number"
+          },
+          "lowestCash": {
+            "title": "Lowestcash",
+            "type": "number"
+          },
+          "lowestCashMonth": {
+            "title": "Lowestcashmonth",
+            "type": "integer"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "ebitdaMargin",
+          "arrEnd",
+          "lowestCash",
+          "lowestCashMonth",
+          "cashEnd",
+          "fcf",
+          "fcfPctOfEbitda",
+          "grossMargin",
+          "headcountEnd"
+        ],
+        "title": "KpisOut",
+        "type": "object"
+      },
+      "LeverOut": {
+        "additionalProperties": false,
+        "description": "The one driver that would have to change for the two views to agree.",
+        "properties": {
+          "changePct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changepct"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "needed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed"
+          },
+          "neededText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neededtext"
+          },
+          "now": {
+            "title": "Now",
+            "type": "number"
+          },
+          "nowText": {
+            "title": "Nowtext",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "target": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Target",
+            "type": "object"
+          }
+        },
+        "required": [
+          "label",
+          "now",
+          "needed",
+          "nowText",
+          "neededText",
+          "changePct",
+          "sentence",
+          "target"
+        ],
+        "title": "LeverOut",
+        "type": "object"
+      },
+      "MetricSeries": {
+        "additionalProperties": false,
+        "description": "The four Home metrics, ready made. None where the source has no month.",
+        "properties": {
+          "arr": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Arr",
+            "type": "array"
+          },
+          "cash": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Cash",
+            "type": "array"
+          },
+          "ebitda": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Ebitda",
+            "type": "array"
+          },
+          "revenue": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Revenue",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "arr",
+          "cash"
+        ],
+        "title": "MetricSeries",
+        "type": "object"
+      },
+      "NegativeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
+          "scenarioName",
+          "account",
+          "month"
+        ],
+        "title": "NegativeOut",
+        "type": "object"
+      },
+      "NewDraftRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "savedId": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savedid"
+          },
+          "source": {
+            "default": "defaults",
+            "enum": [
+              "defaults",
+              "official",
+              "mine",
+              "saved"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "title": "NewDraftRequest",
+        "type": "object"
+      },
+      "OpenDealOut": {
+        "additionalProperties": false,
+        "description": "A named open deal of demo.PipelineDeal. Read-only: the pipeline method uses it until the sales cycle has passed.",
+        "properties": {
+          "arr": {
+            "title": "Arr",
+            "type": "number"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "probPct": {
+            "title": "Probpct",
+            "type": "number"
+          },
+          "product": {
+            "title": "Product",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "integer"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "region",
+          "product",
+          "stage",
+          "arr",
+          "probPct",
+          "month"
+        ],
+        "title": "OpenDealOut",
+        "type": "object"
+      },
+      "OptionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "OptionOut",
+        "type": "object"
+      },
+      "People": {
+        "additionalProperties": false,
+        "properties": {
+          "commission": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Commission",
+            "type": "number"
+          },
+          "depts": {
+            "items": {
+              "$ref": "#/components/schemas/DeptDrivers"
+            },
+            "title": "Depts",
+            "type": "array"
+          },
+          "merit": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Merit",
+            "type": "number"
+          }
+        },
+        "required": [
+          "depts",
+          "merit",
+          "commission"
+        ],
+        "title": "People",
+        "type": "object"
+      },
+      "Pipe": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "cycle": {
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Cycle",
+            "type": "integer"
+          },
+          "win": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Win",
+            "type": "number"
+          }
+        },
+        "required": [
+          "created",
+          "win",
+          "cycle"
+        ],
+        "title": "Pipe",
+        "type": "object"
+      },
+      "PlCellOut": {
+        "additionalProperties": false,
+        "properties": {
+          "lastActual": {
+            "title": "Lastactual",
+            "type": "number"
+          },
+          "madeOf": {
+            "title": "Madeof",
+            "type": "string"
+          },
+          "sameMonthLastYear": {
+            "title": "Samemonthlastyear",
+            "type": "number"
+          },
+          "statistical": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StatRangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "madeOf",
+          "sameMonthLastYear",
+          "lastActual"
+        ],
+        "title": "PlCellOut",
+        "type": "object"
+      },
+      "PlOut": {
+        "additionalProperties": false,
+        "properties": {
+          "actualMonths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actualmonths",
+            "type": "array"
+          },
+          "adjustmentCells": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/AdjustmentEffect"
+              },
+              "type": "array"
+            },
+            "title": "Adjustmentcells",
+            "type": "object"
+          },
+          "anomalyMonths": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anomalymonths",
+            "type": "array"
+          },
+          "cells": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PlCellOut"
+            },
+            "title": "Cells",
+            "type": "object"
+          },
+          "commentary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommentaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compareMonths": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Comparemonths",
+            "type": "array"
+          },
+          "compareName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparename"
+          },
+          "mode": {
+            "default": "next12",
+            "enum": [
+              "fy",
+              "next12"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "periodLine": {
+            "default": "",
+            "title": "Periodline",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          },
+          "storedName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storedname"
+          },
+          "totalLabel": {
+            "default": "Forecast 12m",
+            "title": "Totallabel",
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "fn",
+              "type"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
+          "scenarioName",
+          "compareName",
+          "compareMonths",
+          "view",
+          "actualMonths",
+          "months",
+          "rows",
+          "cells",
+          "adjustmentCells",
+          "anomalyMonths"
+        ],
+        "title": "PlOut",
+        "type": "object"
+      },
+      "PlRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "compare": {
+            "default": "budget",
+            "maxLength": 10,
+            "title": "Compare",
+            "type": "string"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "pattern": "^(official|mine|[0-9]{1,9})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "versionName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versionname"
+          },
+          "view": {
+            "default": "fn",
+            "enum": [
+              "fn",
+              "type"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "title": "PlRequest",
+        "type": "object"
+      },
+      "PlRowOut": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "actual": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Actual",
+            "type": "array"
+          },
+          "bold": {
+            "title": "Bold",
+            "type": "boolean"
+          },
+          "compare": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compare"
+          },
+          "compareActual": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compareactual"
+          },
+          "forecast": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Forecast",
+            "type": "array"
+          },
+          "hasStatistics": {
+            "default": false,
+            "title": "Hasstatistics",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isCost": {
+            "title": "Iscost",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "amount",
+              "ratio"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "level",
+          "parent",
+          "bold",
+          "kind",
+          "isCost",
+          "account",
+          "ratio",
+          "actual",
+          "forecast",
+          "compare"
+        ],
+        "title": "PlRowOut",
+        "type": "object"
+      },
+      "PreviewOut": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "After",
+            "type": "array"
+          },
+          "before": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Before",
+            "type": "array"
+          },
+          "ebitdaEffect": {
+            "title": "Ebitdaeffect",
+            "type": "number"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account",
+          "before",
+          "after",
+          "ebitdaEffect",
+          "problem",
+          "warnings"
+        ],
+        "title": "PreviewOut",
+        "type": "object"
+      },
+      "PreviewRequest": {
+        "additionalProperties": false,
+        "description": "One adjustment before it is saved: `adjustments` is the list as it is, `replacing` the id of the one being edited.",
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Adjustment"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "replacing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacing"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate"
+        ],
+        "title": "PreviewRequest",
+        "type": "object"
+      },
+      "PublishOut": {
+        "additionalProperties": false,
+        "properties": {
+          "approvedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvedat"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "defaultName": {
+            "title": "Defaultname",
+            "type": "string"
+          },
+          "nameMax": {
+            "title": "Namemax",
+            "type": "integer"
+          },
+          "nameSuffix": {
+            "title": "Namesuffix",
+            "type": "string"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishedOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "publishesLeft": {
+            "title": "Publishesleft",
+            "type": "integer"
+          },
+          "publishesPerDay": {
+            "title": "Publishesperday",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "reportUrl": {
+            "title": "Reporturl",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Draft",
+              "Submitted",
+              "Approved",
+              "Published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedat"
+          },
+          "versionId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versionid"
+          }
+        },
+        "required": [
+          "versionId",
+          "status",
+          "submittedAt",
+          "approvedAt",
+          "publishedAt",
+          "scenario",
+          "scenarioName",
+          "checks",
+          "ready",
+          "defaultName",
+          "nameSuffix",
+          "nameMax",
+          "publishesLeft",
+          "publishesPerDay",
+          "published",
+          "reportUrl"
+        ],
+        "title": "PublishOut",
+        "type": "object"
+      },
+      "PublishRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Comment",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "title": "Name",
+            "type": "string"
+          },
+          "nickname": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Nickname",
+            "type": "string"
+          },
+          "scenario": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Scenario",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsIn"
+          }
+        },
+        "required": [
+          "name",
+          "totals"
+        ],
+        "title": "PublishRequest",
+        "type": "object"
+      },
+      "PublishedKpis": {
+        "additionalProperties": false,
+        "properties": {
+          "arrEnd": {
+            "title": "Arrend",
+            "type": "number"
+          },
+          "cashEnd": {
+            "title": "Cashend",
+            "type": "number"
+          },
+          "ebitda": {
+            "title": "Ebitda",
+            "type": "number"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "arrEnd",
+          "cashEnd"
+        ],
+        "title": "PublishedKpis",
+        "type": "object"
+      },
+      "PublishedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "aligned": {
+            "title": "Aligned",
+            "type": "boolean"
+          },
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "headcount": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Headcount",
+            "type": "array"
+          },
+          "kpis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishedKpis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pl": {
+            "additionalProperties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Pl",
+            "type": "object"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "series": {
+            "$ref": "#/components/schemas/MetricSeries"
+          },
+          "viewable": {
+            "default": true,
+            "title": "Viewable",
+            "type": "boolean"
+          },
+          "viewableFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewablefrom"
+          }
+        },
+        "required": [
+          "name",
+          "asOf",
+          "publishedAt",
+          "aligned",
+          "pl",
+          "headcount",
+          "series",
+          "kpis"
+        ],
+        "title": "PublishedOut",
+        "type": "object"
+      },
+      "PublishedOutcome": {
+        "additionalProperties": false,
+        "description": "The visitor's published version, with the totals read back from the views Power BI reads.",
+        "properties": {
+          "case": {
+            "title": "Case",
+            "type": "string"
+          },
+          "closingArr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closingarr"
+          },
+          "closingCash": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closingcash"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "ebitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebitda"
+          },
+          "fcf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fcf"
+          },
+          "fcfWithInterest": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fcfwithinterest"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outdated": {
+            "title": "Outdated",
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "publishedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedby"
+          },
+          "revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "case",
+          "comment",
+          "publishedBy",
+          "publishedAt",
+          "visible",
+          "outdated",
+          "revenue",
+          "ebitda",
+          "closingArr",
+          "closingCash",
+          "fcf",
+          "fcfWithInterest"
+        ],
+        "title": "PublishedOutcome",
+        "type": "object"
+      },
+      "RegionDrivers": {
+        "additionalProperties": false,
+        "properties": {
+          "churnA": {
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Churna",
+            "type": "number"
+          },
+          "contrA": {
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Contra",
+            "type": "number"
+          },
+          "expA": {
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Expa",
+            "type": "number"
+          },
+          "method": {
+            "default": "runrate",
+            "enum": [
+              "runrate",
+              "monthly",
+              "pipeline"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "monthly": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Monthly",
+            "type": "array"
+          },
+          "nb": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Nb",
+            "type": "number"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "pipe": {
+            "$ref": "#/components/schemas/Pipe"
+          }
+        },
+        "required": [
+          "nb",
+          "monthly",
+          "pipe",
+          "expA",
+          "contrA",
+          "churnA"
+        ],
+        "title": "RegionDrivers",
+        "type": "object"
+      },
+      "SaveDraftRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "replace": {
+            "default": false,
+            "title": "Replace",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SaveDraftRequest",
+        "type": "object"
+      },
+      "SavedDraftOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "savedAt": {
+            "title": "Savedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "savedAt"
+        ],
+        "title": "SavedDraftOut",
+        "type": "object"
+      },
+      "SavedDraftsOut": {
+        "additionalProperties": false,
+        "description": "The visitor's saved drafts (4.9). `available` is False until the database has migration V021: nothing then works with\nsaved drafts and the pages behave as before.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/SavedDraftOut"
+            },
+            "title": "Drafts",
+            "type": "array"
+          },
+          "fromSaved": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fromsaved"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "unsaved": {
+            "title": "Unsaved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "limit",
+          "drafts",
+          "unsaved",
+          "fromSaved"
+        ],
+        "title": "SavedDraftsOut",
+        "type": "object"
+      },
+      "ScenarioCardOut": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "ebitda": {
+            "title": "Ebitda",
+            "type": "number"
+          },
+          "follows": {
+            "title": "Follows",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lowestCash": {
+            "title": "Lowestcash",
+            "type": "number"
+          },
+          "lowestCashMonth": {
+            "title": "Lowestcashmonth",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ownDrivers": {
+            "title": "Owndrivers",
+            "type": "boolean"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "follows",
+          "ownDrivers",
+          "changes",
+          "revenue",
+          "ebitda",
+          "lowestCash",
+          "lowestCashMonth"
+        ],
+        "title": "ScenarioCardOut",
+        "type": "object"
+      },
+      "ScenarioOut": {
+        "additionalProperties": false,
+        "properties": {
+          "covenants": {
+            "items": {
+              "$ref": "#/components/schemas/CovenantOut"
+            },
+            "title": "Covenants",
+            "type": "array"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/KpisOut"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "series": {
+            "$ref": "#/components/schemas/SeriesOut"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kpis",
+          "series",
+          "covenants",
+          "flags"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
+      "ScenariosOut": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustmentCount": {
+            "title": "Adjustmentcount",
+            "type": "integer"
+          },
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "bridge": {
+            "$ref": "#/components/schemas/BridgeOut"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioCardOut"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/CompareViewOut"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asOf",
+          "months",
+          "adjustmentCount",
+          "cards",
+          "views",
+          "options",
+          "bridge"
+        ],
+        "title": "ScenariosOut",
+        "type": "object"
+      },
+      "ScenariosRequest": {
+        "additionalProperties": false,
+        "description": "The draft plus the two sides of the EBITDA bridge: a scenario id, \"budget\" or \"published\".",
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "custom": {
+            "items": {
+              "$ref": "#/components/schemas/CustomScenario"
+            },
+            "maxItems": 5,
+            "title": "Custom",
+            "type": "array"
+          },
+          "drivers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drivers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromId": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Fromid",
+            "type": "string"
+          },
+          "methods": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[0-9]{4}:[A-Za-z][A-Za-z &-]{0,39}$": {
+                "enum": [
+                  "AutoETS",
+                  "Ensemble",
+                  "Theta",
+                  "AutoARIMA",
+                  "SeasonalNaive"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Drivers"
+            },
+            "propertyNames": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "title": "Overrides",
+            "type": "object"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          },
+          "toId": {
+            "default": "down",
+            "maxLength": 10,
+            "title": "Toid",
+            "type": "string"
+          }
+        },
+        "title": "ScenariosRequest",
+        "type": "object"
+      },
+      "SeriesOut": {
+        "additionalProperties": false,
+        "properties": {
+          "arr": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Arr",
+            "type": "array"
+          },
+          "cash": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Cash",
+            "type": "array"
+          },
+          "ebitda": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Ebitda",
+            "type": "array"
+          },
+          "revenue": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Revenue",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "arr",
+          "cash"
+        ],
+        "title": "SeriesOut",
+        "type": "object"
+      },
+      "SessionRequest": {
+        "properties": {
+          "turnstileToken": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Turnstiletoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "turnstileToken"
+        ],
+        "title": "SessionRequest",
+        "type": "object"
+      },
+      "SessionResponse": {
+        "properties": {
+          "sessionToken": {
+            "title": "Sessiontoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionToken"
+        ],
+        "title": "SessionResponse",
+        "type": "object"
+      },
+      "StatRangeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "forecast": {
+            "title": "Forecast",
+            "type": "number"
+          },
+          "hi": {
+            "title": "Hi",
+            "type": "number"
+          },
+          "lo": {
+            "title": "Lo",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "forecast",
+          "lo",
+          "hi"
+        ],
+        "title": "StatRangeOut",
+        "type": "object"
+      },
+      "StoredSeriesOut": {
+        "additionalProperties": false,
+        "description": "The monthly figures of a published version as stored (4.11d): what Home's chart and fiscal-year table draw while it is viewed.",
+        "properties": {
+          "arr": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Arr",
+            "type": "array"
+          },
+          "cash": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Cash",
+            "type": "array"
+          },
+          "cogs": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Cogs",
+            "type": "array"
+          },
+          "ebitda": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Ebitda",
+            "type": "array"
+          },
+          "headcount": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Headcount",
+            "type": "array"
+          },
+          "revenue": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Revenue",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "arr",
+          "cash",
+          "cogs",
+          "headcount"
+        ],
+        "title": "StoredSeriesOut",
+        "type": "object"
+      },
+      "TotalsIn": {
+        "additionalProperties": false,
+        "description": "The four figures the page shows for the scenario. The server recalculates them and refuses a difference above EUR 1.",
+        "properties": {
+          "closingArr": {
+            "title": "Closingarr",
+            "type": "number"
+          },
+          "closingCash": {
+            "title": "Closingcash",
+            "type": "number"
+          },
+          "ebitda": {
+            "title": "Ebitda",
+            "type": "number"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "closingArr",
+          "closingCash"
+        ],
+        "title": "TotalsIn",
+        "type": "object"
+      },
+      "UiState": {
+        "additionalProperties": false,
+        "description": "What the page remembers between visits: the scenario shown, the steps opened, the banner and the tour.",
+        "properties": {
+          "bannerDismissed": {
+            "default": false,
+            "title": "Bannerdismissed",
+            "type": "boolean"
+          },
+          "fromSaved": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fromsaved"
+          },
+          "moved": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 24,
+            "title": "Moved",
+            "type": "array"
+          },
+          "selected": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Selected",
+            "type": "string"
+          },
+          "stepsDone": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Stepsdone",
+            "type": "array"
+          }
+        },
+        "title": "UiState",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VersionCompareOut": {
+        "additionalProperties": false,
+        "properties": {
+          "difference": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Difference",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompareViewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scenario",
+          "scenarioName",
+          "view",
+          "difference"
+        ],
+        "title": "VersionCompareOut",
+        "type": "object"
+      },
+      "VersionRowOut": {
+        "additionalProperties": false,
+        "description": "One published version, read from the rpt views. The totals are of the version's own months.",
+        "properties": {
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "case": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case"
+          },
+          "closingArr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closingarr"
+          },
+          "closingCash": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closingcash"
+          },
+          "ebitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebitda"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "months": {
+            "title": "Months",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "official": {
+            "title": "Official",
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "official",
+          "asOf",
+          "months",
+          "publishedAt",
+          "case",
+          "revenue",
+          "ebitda",
+          "closingArr",
+          "closingCash"
+        ],
+        "title": "VersionRowOut",
+        "type": "object"
+      },
+      "VersionsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionRowOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "title": "VersionsOut",
+        "type": "object"
+      },
+      "ViewOut": {
+        "additionalProperties": false,
+        "description": "What the pages need to show a published version read-only: its inputs (so every page recalculates it with today's engine) and\nwhether the recalculated totals agree with the figures stored when it was published (within EUR 1).",
+        "properties": {
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/DraftOut"
+          },
+          "matches": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matches"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarioName": {
+            "title": "Scenarioname",
+            "type": "string"
+          },
+          "shown": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storedKpis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KpisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storedSeries": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredSeriesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "enum": [
+              "official",
+              "mine"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "name",
+          "asOf",
+          "publishedAt",
+          "scenario",
+          "scenarioName",
+          "draft",
+          "stored",
+          "shown",
+          "matches",
+          "note"
+        ],
+        "title": "ViewOut",
+        "type": "object"
+      },
+      "ViewTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "closingArr": {
+            "title": "Closingarr",
+            "type": "number"
+          },
+          "closingCash": {
+            "title": "Closingcash",
+            "type": "number"
+          },
+          "ebitda": {
+            "title": "Ebitda",
+            "type": "number"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revenue",
+          "ebitda",
+          "closingArr",
+          "closingCash"
+        ],
+        "title": "ViewTotals",
+        "type": "object"
+      },
+      "WorkflowRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario": {
+            "default": "base",
+            "maxLength": 10,
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "title": "WorkflowRequest",
+        "type": "object"
+      },
+      "WorstCaseOut": {
+        "additionalProperties": false,
+        "properties": {
+          "lowestCash": {
+            "title": "Lowestcash",
+            "type": "number"
+          },
+          "lowestCashScenario": {
+            "title": "Lowestcashscenario",
+            "type": "string"
+          },
+          "lowestLtmHeadroom": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowestltmheadroom"
+          },
+          "lowestLtmScenario": {
+            "title": "Lowestltmscenario",
+            "type": "string"
+          },
+          "testDate": {
+            "title": "Testdate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "testDate",
+          "lowestLtmHeadroom",
+          "lowestLtmScenario",
+          "lowestCash",
+          "lowestCashScenario"
+        ],
+        "title": "WorstCaseOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Forecast Studio API",
+    "version": "1.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/forecast/accuracy": {
+      "get": {
+        "operationId": "get_accuracy_api_forecast_accuracy_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccuracyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Accuracy"
+      }
+    },
+    "/api/forecast/adjustments/preview": {
+      "post": {
+        "operationId": "post_preview_api_forecast_adjustments_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Preview"
+      }
+    },
+    "/api/forecast/ai/bridge-summary": {
+      "post": {
+        "operationId": "post_bridge_summary_api_forecast_ai_bridge_summary_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenariosRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Bridge Summary"
+      }
+    },
+    "/api/forecast/ai/commentary": {
+      "post": {
+        "operationId": "post_commentary_api_forecast_ai_commentary_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Commentary"
+      }
+    },
+    "/api/forecast/ai/scenario": {
+      "post": {
+        "description": "Everything that can be refused is refused before a run is used.",
+        "operationId": "post_scenario_api_forecast_ai_scenario_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiScenarioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Scenario"
+      }
+    },
+    "/api/forecast/ai/status": {
+      "get": {
+        "operationId": "status_api_forecast_ai_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status"
+      }
+    },
+    "/api/forecast/baseline": {
+      "get": {
+        "operationId": "get_baseline_api_forecast_baseline_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "series",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Series"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaselineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Baseline"
+      }
+    },
+    "/api/forecast/baseline/compare": {
+      "post": {
+        "operationId": "post_compare_api_forecast_baseline_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Compare"
+      }
+    },
+    "/api/forecast/bootstrap": {
+      "get": {
+        "operationId": "get_bootstrap_api_forecast_bootstrap_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bootstrap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Bootstrap"
+      }
+    },
+    "/api/forecast/calculate": {
+      "post": {
+        "operationId": "post_calculate_api_forecast_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Calculate"
+      }
+    },
+    "/api/forecast/cash": {
+      "post": {
+        "operationId": "post_cash_api_forecast_cash_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Cash"
+      }
+    },
+    "/api/forecast/context": {
+      "get": {
+        "operationId": "get_context_api_forecast_context_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Context"
+      }
+    },
+    "/api/forecast/drafts": {
+      "post": {
+        "description": "Start again with\u2026 (defaults, the latest official version, the visitor's own last published one, or a saved draft).",
+        "operationId": "post_draft_api_forecast_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Draft"
+      }
+    },
+    "/api/forecast/drafts/current": {
+      "delete": {
+        "description": "Start again from the default drivers (the same as POST /drafts with source \"defaults\").",
+        "operationId": "reset_draft_api_forecast_drafts_current_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset Draft"
+      },
+      "get": {
+        "operationId": "get_draft_api_forecast_drafts_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Draft"
+      },
+      "put": {
+        "operationId": "put_draft_api_forecast_drafts_current_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftState"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Draft"
+      }
+    },
+    "/api/forecast/drafts/saved": {
+      "get": {
+        "operationId": "list_saved_api_forecast_drafts_saved_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedDraftsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Saved"
+      },
+      "post": {
+        "description": "Keep a copy of the draft being worked on under a name.",
+        "operationId": "post_saved_api_forecast_drafts_saved_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedDraftsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Saved"
+      }
+    },
+    "/api/forecast/drafts/saved/{saved_id}": {
+      "delete": {
+        "operationId": "delete_saved_api_forecast_drafts_saved__saved_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "title": "Saved Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedDraftsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Saved"
+      }
+    },
+    "/api/forecast/drivers/default": {
+      "get": {
+        "description": "The default drivers derived from the last 12 actual months (a new draft starts from these).",
+        "operationId": "get_default_drivers_api_forecast_drivers_default_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Drivers"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Default Drivers"
+      }
+    },
+    "/api/forecast/export/pl.csv": {
+      "get": {
+        "operationId": "export_csv_api_forecast_export_pl_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          },
+          {
+            "in": "query",
+            "name": "compare",
+            "required": false,
+            "schema": {
+              "default": "budget",
+              "maxLength": 10,
+              "title": "Compare",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "fn",
+              "pattern": "^(fn|type)$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(official|mine|[0-9]{1,9})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Csv"
+      }
+    },
+    "/api/forecast/export/pl.xlsx": {
+      "get": {
+        "operationId": "export_xlsx_api_forecast_export_pl_xlsx_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          },
+          {
+            "in": "query",
+            "name": "compare",
+            "required": false,
+            "schema": {
+              "default": "budget",
+              "maxLength": 10,
+              "title": "Compare",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "fn",
+              "pattern": "^(fn|type)$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fold",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fold"
+            }
+          },
+          {
+            "in": "query",
+            "name": "open",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Open"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(official|mine|[0-9]{1,9})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Xlsx"
+      }
+    },
+    "/api/forecast/health": {
+      "get": {
+        "description": "Liveness only: it does not touch the database, so it also serves to wake the app after a quiet period.",
+        "operationId": "health_api_forecast_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/forecast/pl": {
+      "post": {
+        "operationId": "post_pl_api_forecast_pl_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Pl"
+      }
+    },
+    "/api/forecast/publish": {
+      "get": {
+        "operationId": "get_publish_api_forecast_publish_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Publish"
+      }
+    },
+    "/api/forecast/scenarios": {
+      "post": {
+        "operationId": "post_scenarios_api_forecast_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenariosRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Scenarios"
+      }
+    },
+    "/api/forecast/session": {
+      "post": {
+        "description": "Turnstile is checked once; the answer is a random session token the browser sends as `Authorization: Bearer`.",
+        "operationId": "start_session_api_forecast_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Session"
+      }
+    },
+    "/api/forecast/versions": {
+      "get": {
+        "operationId": "get_versions_api_forecast_versions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Versions"
+      }
+    },
+    "/api/forecast/versions/{version_id}": {
+      "get": {
+        "operationId": "get_version_api_forecast_versions__version_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionCompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Version"
+      }
+    },
+    "/api/forecast/versions/{version_id}/approve": {
+      "post": {
+        "operationId": "post_approve_api_forecast_versions__version_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Approve"
+      }
+    },
+    "/api/forecast/versions/{version_id}/publish": {
+      "post": {
+        "operationId": "post_publish_api_forecast_versions__version_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Publish"
+      }
+    },
+    "/api/forecast/versions/{version_id}/submit": {
+      "post": {
+        "operationId": "post_submit_api_forecast_versions__version_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Submit"
+      }
+    },
+    "/api/forecast/view/{target}": {
+      "get": {
+        "operationId": "get_view_api_forecast_view__target__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target",
+            "required": true,
+            "schema": {
+              "title": "Target",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get View"
+      }
+    }
+  }
+}

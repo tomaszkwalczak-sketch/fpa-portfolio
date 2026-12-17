@@ -1,0 +1,342 @@
+/// SYNTHETIC. One row per invoice processed by the AI invoice app (Draft invoices are not in the view). Visitor uploads (Source = Upload) are masked in the import: the vendor shows as 'Visitor upload' and the invoice number is shortened; the real values are never loaded into the model. Amounts in EUR unless the name says local currency.
+table 'AP Invoice'
+	lineageTag: 532a6b39-8af5-4e27-b9ed-03fd71b137bd
+
+	/// Number of invoices the AI invoice app has processed (posted plus reversed; drafts are not counted), over all invoices in the selection.
+	measure 'AP Invoices Processed' = COUNTROWS('AP Invoice')
+		formatString: #,0
+		displayFolder: AP & Automation
+		lineageTag: 96f72038-0205-411b-96fa-2edb8823d9ba
+
+	/// Number of invoices with Status Posted (still standing in the ledger).
+	measure 'AP Invoices Posted' = CALCULATE(COUNTROWS('AP Invoice'), 'AP Invoice'[Status] = "Posted")
+		formatString: #,0
+		displayFolder: AP & Automation
+		lineageTag: b5f6e92b-ba24-4350-84be-29ad8c311d55
+
+	/// Number of invoices that were posted and then reversed.
+	measure 'AP Invoices Reversed' = CALCULATE(COUNTROWS('AP Invoice'), 'AP Invoice'[Status] = "Reversed")
+		formatString: #,0
+		displayFolder: AP & Automation
+		lineageTag: 3eaffc19-af44-4b9c-b8e8-cef9c985cbfd
+
+	/// Invoices (posted or reversed) whose posting date is in the last 30 days counted back from today. Only used for the tile subtitle: the seed invoices are fixed in time, so this can be blank or small.
+	measure 'AP Processed Last 30 Days' = CALCULATE(COUNTROWS('AP Invoice'), 'AP Invoice'[Posting Date] > TODAY() - 30 && 'AP Invoice'[Posting Date] <= TODAY())
+		formatString: #,0
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 3360c851-22cc-4aec-bd56-743d63233300
+
+	/// Posted invoices whose posting date is in the last 30 days counted back from today (tile subtitle only).
+	measure 'AP Posted Last 30 Days' = CALCULATE(COUNTROWS('AP Invoice'), 'AP Invoice'[Status] = "Posted", 'AP Invoice'[Posting Date] > TODAY() - 30 && 'AP Invoice'[Posting Date] <= TODAY())
+		formatString: #,0
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: e0ec757c-a1cf-4b6e-9b34-08ede6b36e3d
+
+	/// Reversed invoices whose original posting date is in the last 30 days counted back from today (tile subtitle only).
+	measure 'AP Reversed Last 30 Days' = CALCULATE(COUNTROWS('AP Invoice'), 'AP Invoice'[Status] = "Reversed", 'AP Invoice'[Posting Date] > TODAY() - 30 && 'AP Invoice'[Posting Date] <= TODAY())
+		formatString: #,0
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 9f0ef1a1-f479-43e3-a65c-eaab3cd03279
+
+	/// Subtitle of the processed-invoices tile: the count of the last 30 days. The tile itself always shows the total.
+	measure 'AP Processed Subtitle' = IF(ISBLANK([AP Invoices Processed]), "no invoices", "last 30 days: " & FORMAT(COALESCE([AP Processed Last 30 Days], 0), "#,0"))
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 04fd89d9-5dd4-4e73-975e-659019a0a122
+
+	/// Subtitle of the posted-invoices tile.
+	measure 'AP Posted Subtitle' = IF(ISBLANK([AP Invoices Posted]), "none posted", "last 30 days: " & FORMAT(COALESCE([AP Posted Last 30 Days], 0), "#,0"))
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: d81b67d0-4046-4f2b-9ab1-df7015be6f6e
+
+	/// Subtitle of the reversed-invoices tile.
+	measure 'AP Reversed Subtitle' = IF(ISBLANK([AP Invoices Reversed]), "none reversed", "last 30 days: " & FORMAT(COALESCE([AP Reversed Last 30 Days], 0), "#,0"))
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 0321b1fe-b4cb-4ca4-9cb2-efa51af51cc3
+
+	/// Average extraction confidence the AI reported for the invoices (0 to 100%).
+	measure 'AP Avg Extraction Confidence' = AVERAGE('AP Invoice'[Extraction Confidence])
+		formatString: 0.0%
+		displayFolder: AP & Automation
+		lineageTag: 9b0e30ba-adc2-4c43-9008-414bf922c1c7
+
+	/// Subtitle of the extraction confidence tile: lowest and highest confidence.
+	measure 'AP Confidence Subtitle' = IF(ISBLANK([AP Avg Extraction Confidence]), "no confidence data", "extraction, " & FORMAT(MIN('AP Invoice'[Extraction Confidence]), "0%") & " to " & FORMAT(MAX('AP Invoice'[Extraction Confidence]), "0%"))
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 3791979b-3d6f-476a-83fe-1478c1251c86
+
+	/// Average time the app needed to process an invoice, in seconds.
+	measure 'AP Avg Processing Seconds' = AVERAGE('AP Invoice'[Processing Seconds])
+		formatString: 0.0" s"
+		displayFolder: AP & Automation
+		lineageTag: d583cc51-cdfc-4ab2-bc5f-410a226d7e5c
+
+	/// Subtitle of the processing time tile.
+	measure 'AP Processing Subtitle' = IF(ISBLANK([AP Avg Processing Seconds]), "no timing data", "slowest " & FORMAT(MAX('AP Invoice'[Processing Seconds]), "0.0") & " s")
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: aa11301d-dadb-488e-80df-8760b8d99411
+
+	/// Average AI cost per invoice in US dollars (language model usage).
+	measure 'AP AI Cost per Invoice (USD)' = AVERAGE('AP Invoice'[AI Cost USD])
+		formatString: \$0.0000
+		displayFolder: AP & Automation
+		lineageTag: f182fd78-a1da-4e57-971f-9ade675301bb
+
+	/// Subtitle of the AI cost tile: total AI cost of the invoices in the selection.
+	measure 'AP AI Cost Subtitle' = IF(ISBLANK([AP AI Cost per Invoice (USD)]), "no cost data", "total " & FORMAT(SUM('AP Invoice'[AI Cost USD]), "0.00") & " USD")
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: a220c0e0-acda-4330-ad83-498c8600536e
+
+	/// Vendor of the selected invoice ('Visitor upload' for uploads).
+	measure 'AP Detail Vendor' = SELECTEDVALUE('AP Invoice'[Vendor Name], "Choose an invoice (right-click, Drill through)")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: 457ad0a1-84c4-442c-a4bf-f6235d697a73
+
+	/// Invoice number of the selected invoice (shortened for visitor uploads).
+	measure 'AP Detail Number' = SELECTEDVALUE('AP Invoice'[Invoice Number], "-")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: 2d7803f9-a783-46b5-9ae7-0200ea1d3dd9
+
+	/// Invoice date, posting date and due date of the selected invoice in one line.
+	measure 'AP Detail Dates' = IF(HASONEVALUE('AP Invoice'[Invoice Key]), "Invoice " & FORMAT(SELECTEDVALUE('AP Invoice'[Invoice Date]), "d mmm yyyy") & " · posted " & IF(ISBLANK(SELECTEDVALUE('AP Invoice'[Posting Date])), "-", FORMAT(SELECTEDVALUE('AP Invoice'[Posting Date]), "d mmm yyyy")) & " · due " & IF(ISBLANK(SELECTEDVALUE('AP Invoice'[Due Date])), "-", FORMAT(SELECTEDVALUE('AP Invoice'[Due Date]), "d mmm yyyy")), "-")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: 01f9d3a1-f99b-435f-bd9d-fc3b8351567b
+
+	/// Gross amount of the selected invoice in its own currency.
+	measure 'AP Detail Gross Local' = IF(HASONEVALUE('AP Invoice'[Invoice Key]), FORMAT(SELECTEDVALUE('AP Invoice'[Gross Amount (local currency)]), "#,0.00") & " " & SELECTEDVALUE('AP Invoice'[Currency]), "-")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: a04a5f59-7f23-4c70-9221-c3bbea50c96d
+
+	/// Amount payable in EUR (gross, including VAT) of the selected invoice.
+	measure 'AP Detail Gross EUR' = IF(HASONEVALUE('AP Invoice'[Invoice Key]), SELECTEDVALUE('AP Invoice'[Gross Amount EUR]))
+		formatString: €#,0.00
+		displayFolder: AP Invoice detail
+		lineageTag: b87109dd-d6ff-4376-ad7d-4da737110986
+
+	/// Exchange rate of the selected invoice (units of the invoice currency per 1 EUR).
+	measure 'AP Detail FX Rate' = IF(HASONEVALUE('AP Invoice'[Invoice Key]), IF(SELECTEDVALUE('AP Invoice'[Currency]) = "EUR", "EUR invoice, no conversion", SELECTEDVALUE('AP Invoice'[Currency]) & " per EUR: " & FORMAT(SELECTEDVALUE('AP Invoice'[FX Rate]), "0.0000")), "-")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: 96be4064-c7ee-445e-9775-6096f5a0cb7b
+
+	/// Status of the selected invoice (Posted or Reversed).
+	measure 'AP Detail Status' = SELECTEDVALUE('AP Invoice'[Status], "-")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: 1da8ddb7-3e67-47a9-bff4-2716a92dc861
+
+	/// Source of the selected invoice: Upload, Generated or Seed.
+	measure 'AP Detail Source' = SELECTEDVALUE('AP Invoice'[Source], "-")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: d012d45d-dc5d-43a7-8fff-fb35de292eaa
+
+	/// Note shown on the Invoice detail page when the invoice is a visitor upload.
+	measure 'AP Detail Privacy Note' = IF(SELECTEDVALUE('AP Invoice'[Source]) = "Upload", "Visitor upload: vendor, number, text hidden for privacy", "")
+		formatString: @
+		displayFolder: AP Invoice detail
+		lineageTag: d11911cf-8db2-41a8-817b-c9a69c2ae29a
+
+	/// Technical invoice id (the drill-through key of the Invoice detail page).
+	column 'Invoice Key'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8798b48d-ccbc-4ce0-8e27-2a49a89667ac
+		summarizeBy: none
+		sourceColumn: InvoiceKey
+
+	/// Invoice number as printed on the invoice; shortened to the last four characters for visitor uploads.
+	column 'Invoice Number'
+		dataType: string
+		lineageTag: d5593099-d2e5-47d4-ae7f-7af251519a00
+		summarizeBy: none
+		sourceColumn: InvoiceNumber
+
+	column 'Vendor Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e580d36a-1fba-4522-89c4-645b79076de2
+		summarizeBy: none
+		sourceColumn: VendorKey
+
+	/// Vendor of the invoice; 'Visitor upload' for invoices uploaded by visitors.
+	column 'Vendor Name'
+		dataType: string
+		lineageTag: a3496a02-0fb1-40ed-9d9b-1cae761e18ba
+		summarizeBy: none
+		sourceColumn: VendorName
+
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 5d9c7098-cf60-4bb3-abf8-32c49e66804c
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+	column 'Posting Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 49bfe12d-02be-4f4b-b183-4d778526a1e9
+		summarizeBy: none
+		sourceColumn: PostingDateKey
+
+	column 'Due Date'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 49ca2ccd-2b5d-4ee7-b388-c519f4bb63ec
+		summarizeBy: none
+		sourceColumn: DueDate
+
+	column Currency
+		dataType: string
+		lineageTag: 9081a5dd-e2e8-4733-8225-20fe102a1414
+		summarizeBy: none
+		sourceColumn: Currency
+
+	column 'Net Amount (local currency)'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 98bf0c9c-11ac-4708-8ca0-2c8a85e16fbd
+		summarizeBy: none
+		sourceColumn: NetAmountLcy
+
+	column 'Tax Amount (local currency)'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 68fb82fe-8a40-41aa-a292-b8cfc52709bd
+		summarizeBy: none
+		sourceColumn: TaxAmountLcy
+
+	column 'Gross Amount (local currency)'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 56a59cce-b520-436d-900d-f6b443fe88e8
+		summarizeBy: none
+		sourceColumn: GrossAmountLcy
+
+	/// Units of the invoice currency per 1 EUR (EUR = local amount / rate).
+	column 'FX Rate'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 5a2d8a06-379c-4866-9e92-82ffe2ce06d4
+		summarizeBy: none
+		sourceColumn: FxRate
+
+	/// Amount payable in EUR, including VAT.
+	column 'Gross Amount EUR'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 903982ea-885a-4735-a242-29300d70f911
+		summarizeBy: none
+		sourceColumn: GrossAmount
+
+	/// Posted or Reversed (Draft invoices are not in the model).
+	column Status
+		dataType: string
+		lineageTag: 13e1c96c-40b2-48bf-85dd-81550707acc3
+		summarizeBy: none
+		sourceColumn: Status
+
+	/// Upload (visitor upload), Generated (sample invoice made by the app) or Seed (demo data).
+	column Source
+		dataType: string
+		lineageTag: 3badbd3a-abf3-4a03-8428-d8945195c3b2
+		summarizeBy: none
+		sourceColumn: Source
+
+	column 'Extraction Confidence'
+		dataType: decimal
+		formatString: 0%
+		lineageTag: f1dd12ab-ba3d-42a0-8c17-8519833f4ecd
+		summarizeBy: none
+		sourceColumn: ExtractionConfidence
+
+	column 'Processing Seconds'
+		dataType: decimal
+		formatString: 0.0
+		lineageTag: ddac8ce7-68b0-4c75-9d51-c549e4ac7b74
+		summarizeBy: none
+		sourceColumn: ProcessingSeconds
+
+	column 'AI Cost USD'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 6ca17c3b-bd97-4743-b7d8-4b2b76bb4c20
+		summarizeBy: none
+		sourceColumn: AiCostUsd
+
+	column 'Created At (UTC)'
+		dataType: dateTime
+		formatString: d mmm yyyy HH:mm
+		lineageTag: f6adbed3-37af-4f4e-9bb2-48e632b457eb
+		summarizeBy: none
+		sourceColumn: CreatedAtUtc
+
+	column 'Posted At (UTC)'
+		dataType: dateTime
+		formatString: d mmm yyyy HH:mm
+		lineageTag: 01ecaf0e-021e-46ae-b66a-5383ec836cb7
+		summarizeBy: none
+		sourceColumn: PostedAtUtc
+
+	/// Date the invoice was posted to the ledger (from the posting date key).
+	column 'Posting Date' = IF(ISBLANK('AP Invoice'[Posting Date Key]), BLANK(), DATE(INT('AP Invoice'[Posting Date Key] / 10000), MOD(INT('AP Invoice'[Posting Date Key] / 100), 100), MOD('AP Invoice'[Posting Date Key], 100)))
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 598a4488-cfe7-4687-9b3e-82a77b8926bd
+		summarizeBy: none
+
+	/// Monday of the week in which the invoice was posted (sort column of the week label).
+	column 'Posting Week Start' = IF(ISBLANK('AP Invoice'[Posting Date]), BLANK(), 'AP Invoice'[Posting Date] - WEEKDAY('AP Invoice'[Posting Date], 3))
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 4d2a2d7a-df02-4fd9-baa1-e64eaf0ff991
+		summarizeBy: none
+
+	/// Week of posting, labelled with its Monday (for example Wk 26 Oct); sorted chronologically.
+	column 'Posting Week' = IF(ISBLANK('AP Invoice'[Posting Week Start]), BLANK(), "Wk " & FORMAT('AP Invoice'[Posting Week Start], "d mmm"))
+		dataType: string
+		lineageTag: 795b51c0-719f-47c5-aa5e-cbbe760c70a5
+		summarizeBy: none
+		sortByColumn: 'Posting Week Start'
+
+	partition 'AP Invoice' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Raw = Source{[Schema = "rpt", Item = "ApInvoice"]}[Data],
+				    Data = Table.TransformColumns(Raw, {{"FxRate", each Number.From(_), type number}, {"AiCostUsd", each Number.From(_), type number}}),
+				    Vendors = Table.SelectColumns(Source{[Schema = "rpt", Item = "ApVendor"]}[Data], {"VendorKey", "VendorName"}),
+				    Joined = Table.NestedJoin(Data, {"VendorKey"}, Vendors, {"VendorKey"}, "V", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "V", {"VendorName"}, {"VendorNameRaw"}),
+				    WithVendor = Table.AddColumn(Expanded, "VendorShown", each if [Source] = "Upload" then "Visitor upload" else [VendorNameRaw], type text),
+				    WithNumber = Table.AddColumn(WithVendor, "InvoiceNumberShown", each if [Source] = "Upload" then "…" & Text.End([InvoiceNumber], 4) else [InvoiceNumber], type text),
+				    Cleaned = Table.RemoveColumns(WithNumber, {"VendorNameRaw", "InvoiceNumber"}),
+				    Renamed = Table.RenameColumns(Cleaned, {{"VendorShown", "VendorName"}, {"InvoiceNumberShown", "InvoiceNumber"}}),
+				    Selected = Table.SelectColumns(Renamed, {"InvoiceKey", "InvoiceNumber", "VendorKey", "VendorName", "InvoiceDate", "PostingDateKey", "DueDate", "Currency", "NetAmountLcy", "TaxAmountLcy", "GrossAmountLcy", "FxRate", "GrossAmount", "Status", "Source", "ExtractionConfidence", "ProcessingSeconds", "AiCostUsd", "CreatedAtUtc", "PostedAtUtc"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"NetAmountLcy", Currency.Type}, {"TaxAmountLcy", Currency.Type}, {"GrossAmountLcy", Currency.Type}, {"GrossAmount", Currency.Type}, {"ExtractionConfidence", Currency.Type}, {"ProcessingSeconds", Currency.Type}})
+				in
+				    Typed
+

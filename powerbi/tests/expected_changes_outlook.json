@@ -1,0 +1,33 @@
+{
+ "_note": "Milestone 2.2 review: growth measures blank without an actual; (ytd ly) and P&L prior-year cover only months that have an actual. may_change = changed measures + everything depending on them (from the measure expressions).",
+ "changed": [
+  "ARR growth (%)",
+  "EBITDA (ytd ly)",
+  "EBITDA growth (%)",
+  "EBITDA growth (ytd) (%)",
+  "Gross Profit (ytd ly)",
+  "Gross Profit growth (%)",
+  "P&L Basis Prior Year",
+  "P&L YTD vs Prior Year (%)",
+  "Revenue (ytd ly)",
+  "Revenue growth (%)",
+  "Revenue growth (ytd) (%)"
+ ],
+ "may_change": [
+  "ARR growth (%)",
+  "ARR vs last year color",
+  "ARR vs last year label",
+  "EBITDA (ytd ly)",
+  "EBITDA growth (%)",
+  "EBITDA growth (ytd) (%)",
+  "Gross Profit (ytd ly)",
+  "Gross Profit growth (%)",
+  "P&L Basis Prior Year",
+  "P&L Basis vs Prior Year (%)",
+  "P&L YTD vs Prior Year (%)",
+  "Revenue (ytd ly)",
+  "Revenue growth (%)",
+  "Revenue growth (ytd) (%)",
+  "Rule of 40 (%)"
+ ]
+}

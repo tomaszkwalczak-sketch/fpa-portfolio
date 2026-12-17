@@ -1,0 +1,566 @@
+/// SYNTHETIC ARR bridge and customer counts in EUR. Grain: month-end x scenario x region x product x customer segment. Closing ARR = Opening + New Business + Expansion - Contraction - Churned.
+table 'Recurring Revenue'
+	lineageTag: 8299e317-3838-414d-a9bc-c6657afdba8b
+
+	/// Annual recurring revenue (ARR) in EUR: actual closing ARR at the last month-end of the selected period. A point-in-time balance, never summed across months.
+	measure ARR = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: d25fe8dd-3a29-4451-a92b-b9969ff77458
+
+	/// Budgeted closing ARR at the last month-end of the selected period.
+	measure 'ARR (budget)' = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: 7a31ad9f-c941-4723-a9fa-47a36de79807
+
+	/// Forecast closing ARR at the last month-end of the selected period. Base case unless a Scenario slicer or legend selects Upside or Downside.
+	measure 'ARR (forecast)' = VAR d = MAX('Date'[Date]) RETURN IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast"), 'Date'[Date] = d), CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), 'Scenario'[Scenario Case] = "Base", 'Date'[Date] = d))
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: daadddba-4792-4450-b908-fcc4544bfbfd
+
+	/// Actual closing ARR at the same point one year earlier.
+	measure 'ARR (ly)' = CALCULATE([ARR], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: 18f10140-6e19-4cfb-b062-62f3639db562
+
+	/// Year-on-year growth of closing ARR. Blank for a period without an actual.
+	measure 'ARR growth (%)' = IF(ISBLANK([ARR]), BLANK(), DIVIDE([ARR] - [ARR (ly)], [ARR (ly)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: ARR
+		lineageTag: 3a3ffd37-d1a6-4279-b9f2-7e4670e76f6e
+
+	/// Actual closing ARR minus budgeted closing ARR.
+	measure 'ARR variance to budget' = IF(ISBLANK([ARR (budget)]) || ISBLANK([ARR]), BLANK(), [ARR] - [ARR (budget)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: ARR
+		lineageTag: 2f01489b-f553-4436-b600-8b608ad867a5
+
+	/// Closing ARR variance to budget as a percentage of budget.
+	measure 'ARR variance to budget (%)' = DIVIDE([ARR variance to budget], [ARR (budget)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: ARR
+		lineageTag: 6549c962-fe9b-45b2-ad32-1abf6850e36d
+
+	/// Closing ARR across actual and forecast months: actual up to the last actual month, forecast afterwards (Base unless a scenario is selected).
+	measure 'ARR (outlook)' = IF(ISBLANK([ARR]) && ISBLANK([ARR (forecast)]), BLANK(), [ARR] + [ARR (forecast)])
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: 3b50bd68-a1a3-42c6-8d8f-db5972638c1e
+
+	/// Forecast closing ARR at the end of the 12-month forecast horizon (12 months after the last actual month) for the selected scenario case.
+	measure 'ARR at forecast horizon' = CALCULATE([ARR (forecast)], 'Date'[Period Type] = "Forecast")
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: 4ee4fa13-bce1-40d9-865d-8fef50c7c89e
+
+	/// Monthly recurring revenue (MRR) in EUR: closing ARR divided by 12.
+	measure MRR = DIVIDE([ARR], 12)
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: 32115800-7b04-4810-b718-31bf5957c809
+
+	/// Budgeted MRR: budgeted closing ARR divided by 12.
+	measure 'MRR (budget)' = DIVIDE([ARR (budget)], 12)
+		formatString: €#,##0
+		displayFolder: ARR
+		lineageTag: 6318f039-7c55-44e2-af00-806b196ac08b
+
+	/// ARR added from new customers (new logos) in the selected period. Actual scenario.
+	measure 'New Business ARR' = CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: b93fb5b4-756d-4b27-b7c7-064dc219b1cb
+
+	/// ARR added from existing customers through upsell and cross-sell in the selected period.
+	measure 'Expansion ARR' = CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 6adf0d46-2ec3-4671-9a9c-aeb55c712755
+
+	/// ARR lost from existing customers who downgraded but stayed, shown as a positive amount.
+	measure 'Contraction ARR' = CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: b569161d-2bcc-40ab-a1a0-780f224b1465
+
+	/// ARR lost from customers who cancelled, shown as a positive amount.
+	measure 'Churned ARR' = CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 8275b022-8be0-4f24-9b88-af952d55772c
+
+	/// New business plus expansion minus contraction and churn. Equals the change in closing ARR over the selected period.
+	measure 'Net New ARR' = IF(ISBLANK([New Business ARR]), BLANK(), [New Business ARR] + [Expansion ARR] - [Contraction ARR] - [Churned ARR])
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 4ae04052-e9ca-46cc-b451-7f99e256e67a
+
+	/// Budgeted new business ARR.
+	measure 'New Business ARR (budget)' = CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget")
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: cd3627ab-0cd4-4625-8c5b-a1979e5c9bf9
+
+	/// Budgeted net new ARR.
+	measure 'Net New ARR (budget)' = VAR b = CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]) + SUM('Recurring Revenue'[Expansion ARR Amount]) - SUM('Recurring Revenue'[Contraction ARR Amount]) - SUM('Recurring Revenue'[Churned ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget") RETURN b
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 40a0a016-a24d-4787-8d1c-e1c0cb62cecf
+
+	/// Forecast net new ARR for the selected scenario case (Base by default).
+	measure 'Net New ARR (forecast)' = VAR f = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]) + SUM('Recurring Revenue'[Expansion ARR Amount]) - SUM('Recurring Revenue'[Contraction ARR Amount]) - SUM('Recurring Revenue'[Churned ARR Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]) + SUM('Recurring Revenue'[Expansion ARR Amount]) - SUM('Recurring Revenue'[Contraction ARR Amount]) - SUM('Recurring Revenue'[Churned ARR Amount]), 'Scenario'[Scenario Case] = "Base")) RETURN f
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 289e601f-31b1-4d07-87e8-c63cd9e1456d
+
+	/// New business ARR year to date.
+	measure 'New Business ARR (ytd)' = CALCULATE([New Business ARR], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 48c099e3-07d5-4344-8a58-7e862b5e351b
+
+	/// Net new ARR year to date.
+	measure 'Net New ARR (ytd)' = CALCULATE([Net New ARR], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 60b33fb6-a051-4a97-8c03-4a49689f6e40
+
+	/// Budgeted net new ARR year to date.
+	measure 'Net New ARR (ytd budget)' = CALCULATE([Net New ARR (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 02dbcb0b-d6e6-49f5-91a1-6aed93bbb042
+
+	/// New business ARR over the rolling 12 months.
+	measure 'New Business ARR (r12m)' = CALCULATE([New Business ARR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 05ab61e7-2cca-4645-938a-bc662de73ca2
+
+	/// Expansion ARR over the rolling 12 months.
+	measure 'Expansion ARR (r12m)' = CALCULATE([Expansion ARR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 5e6bed6c-f7e8-4b93-9363-079345bf1a38
+
+	/// Contraction ARR over the rolling 12 months.
+	measure 'Contraction ARR (r12m)' = CALCULATE([Contraction ARR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 6c42a2a2-fd5d-4233-a6d4-0913694f9411
+
+	/// Churned ARR over the rolling 12 months.
+	measure 'Churned ARR (r12m)' = CALCULATE([Churned ARR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 2afc66f5-e289-423b-9faa-4993f90d49c6
+
+	/// ARR at the start of the selected period: closing ARR minus net new ARR.
+	measure 'Opening ARR' = IF(ISBLANK([ARR]), BLANK(), [ARR] - [Net New ARR])
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 6e3dd7bd-26e8-404e-825d-329bbadf0d0d
+
+	/// Amount for each step of the ARR bridge (opening ARR, new business, expansion, contraction, churn). Use with the ARR Bridge Step field in a waterfall; the closing ARR total is added by the waterfall itself.
+	measure 'ARR Bridge Amount' = SWITCH(SELECTEDVALUE('ARR Bridge Step'[ARR Bridge Step]), "Opening ARR", [Opening ARR], "New business", [New Business ARR], "Expansion", [Expansion ARR], "Contraction", -[Contraction ARR], "Churn", -[Churned ARR])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: ARR movements
+		lineageTag: 61474d82-fc21-4215-bc09-1b8e71a1b469
+
+	/// Net revenue retention (NRR) over the rolling 12 months: (ARR a year ago + expansion - contraction - churn) / ARR a year ago. Approximated from ARR movements across all customers; above 100% means existing customers grew.
+	measure 'Net Revenue Retention (%)' = VAR s = [ARR (ly)] RETURN IF(ISBLANK(s), BLANK(), DIVIDE(s + [Expansion ARR (r12m)] - [Contraction ARR (r12m)] - [Churned ARR (r12m)], s))
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: e8c235c8-f08f-4be2-9743-f64ce9387510
+
+	/// Gross revenue retention (GRR) over the rolling 12 months: (ARR a year ago - contraction - churn) / ARR a year ago. Cannot exceed 100%; excludes expansion.
+	measure 'Gross Revenue Retention (%)' = VAR s = [ARR (ly)] RETURN IF(ISBLANK(s), BLANK(), DIVIDE(s - [Contraction ARR (r12m)] - [Churned ARR (r12m)], s))
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: f715c429-5c2a-4111-b5e4-93121a86710d
+
+	/// Number of active customers (logos) at the last month-end of the selected period.
+	measure Customers = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Recurring Revenue'[Closing Customer Count]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", 'Date'[Date] = d)
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: b2f5babc-b4e1-4c75-a181-125ed4ced100
+
+	/// Customers won in the selected period.
+	measure 'New Customers' = CALCULATE(SUM('Recurring Revenue'[New Customer Count]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 000d92e4-0365-4e07-96f8-548b13005440
+
+	/// Customers lost in the selected period.
+	measure 'Churned Customers' = CALCULATE(SUM('Recurring Revenue'[Churned Customer Count]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 0cc0a578-d933-467a-9fd6-27261b60199c
+
+	/// Customers won over the rolling 12 months.
+	measure 'New Customers (r12m)' = CALCULATE([New Customers], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 488387d7-6717-4752-8eba-4c09cb1da2e8
+
+	/// Customers lost over the rolling 12 months.
+	measure 'Churned Customers (r12m)' = CALCULATE([Churned Customers], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 63d228e7-913d-49a0-a066-3574c49a2d0c
+
+	/// Closing ARR divided by the number of customers (ARPA).
+	measure 'Average ARR per Customer' = DIVIDE([ARR], [Customers])
+		formatString: €#,##0
+		displayFolder: Customers
+		lineageTag: 771de2e1-e923-45a0-841c-cad6f7b14a15
+
+	/// Customers lost over the rolling 12 months divided by customers a year ago.
+	measure 'Logo Churn (r12m) (%)' = DIVIDE([Churned Customers (r12m)], CALCULATE([Customers], SAMEPERIODLASTYEAR('Date'[Date])))
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 61fec657-e790-4ab5-90f3-b5236b4bbb9f
+
+	/// Customer acquisition cost (CAC): rolling 12-month sales and marketing expense divided by customers won in the same 12 months.
+	measure 'Customer Acquisition Cost' = DIVIDE([Sales and Marketing Expense (r12m)], [New Customers (r12m)])
+		formatString: €#,##0
+		displayFolder: Unit economics
+		lineageTag: 4ab14071-6574-4b02-88bc-b2b2f33dd5f0
+
+	/// Blended CAC payback: months of gross profit from new business plus expansion ARR needed to repay sales and marketing spend. S&M expense (r12m) / ((new business ARR (r12m) + expansion ARR (r12m)) x gross margin (r12m)) x 12.
+	measure 'CAC Payback (months)' = DIVIDE([Sales and Marketing Expense (r12m)], ([New Business ARR (r12m)] + [Expansion ARR (r12m)]) * [Gross Margin (r12m) (%)]) * 12
+		formatString: 0.0
+		displayFolder: Unit economics
+		lineageTag: 24942543-17ec-4bdc-8440-9f4c3f83f8cb
+
+	/// Customer lifetime value (LTV): average ARR per customer x rolling 12-month gross margin / annual logo churn.
+	measure 'Customer Lifetime Value' = DIVIDE([Average ARR per Customer] * [Gross Margin (r12m) (%)], [Logo Churn (r12m) (%)])
+		formatString: €#,##0
+		displayFolder: Unit economics
+		lineageTag: f40162f8-daff-449d-8652-727070b077ad
+
+	/// Customer lifetime value divided by customer acquisition cost. Above 3x is generally considered healthy.
+	measure 'LTV to CAC Ratio' = DIVIDE([Customer Lifetime Value], [Customer Acquisition Cost])
+		formatString: 0.0"x"
+		displayFolder: Unit economics
+		lineageTag: ba97ad18-cbd5-4afb-b5f8-9a251677b975
+
+	/// Year-on-year ARR growth plus rolling 12-month EBITDA margin. A common SaaS health benchmark is 40% or more.
+	measure 'Rule of 40 (%)' = [ARR growth (%)] + [EBITDA Margin (r12m) (%)]
+		formatString: 0.0%
+		displayFolder: Unit economics
+		lineageTag: 26fdca81-a13f-47d9-80c0-ceb411974a64
+
+	/// Card context line: year-on-year ARR growth with direction arrow.
+	measure 'ARR vs last year label' = VAR v = [ARR growth (%)] RETURN IF(ISBLANK([ARR]), "no actual yet", IF(ISBLANK(v), "no prior year", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs last year"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 40004d80-c5ea-46a6-904e-0a52b89b7b97
+
+	/// Card context line: closing ARR variance to budget with direction arrow.
+	measure 'ARR vs budget label' = VAR v = [ARR variance to budget (%)] RETURN IF(ISBLANK(v), IF(ISBLANK([ARR (budget)]), "no budget", "no actual yet"), IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs budget")
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 2e2bcaaa-dab7-4a73-9398-18940c82d3a6
+
+	/// Card context line: year-to-date net new ARR versus budget.
+	measure 'Net New ARR (ytd) vs budget label' = VAR a = [Net New ARR (ytd)] VAR b = [Net New ARR (ytd budget)] VAR v = DIVIDE(a - b, b) RETURN IF(ISBLANK([Net New ARR (ytd)]), "no actual yet", IF(ISBLANK([Net New ARR (ytd budget)]), "no budget", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 2e3461c7-23a9-4f94-b51b-199667cd1138
+
+	/// Card context line: gross revenue retention next to net revenue retention.
+	measure 'Retention label' = IF(ISBLANK([Gross Revenue Retention (%)]), "needs 12 months of history", "GRR " & FORMAT([Gross Revenue Retention (%)], "0.0%") & " (rolling 12m)")
+		formatString: @
+		displayFolder: Labels
+		lineageTag: d5175d5d-fc18-4291-a190-5ecdc7dfb15b
+
+	/// Card context line: CAC payback in months.
+	measure 'Unit economics label' = IF(ISBLANK([CAC Payback (months)]), "needs 12 months of history", "CAC payback " & FORMAT([CAC Payback (months)], "0.0") & " months")
+		formatString: @
+		displayFolder: Labels
+		lineageTag: c1f88e42-e5e8-4318-9d1b-ac814a543f48
+
+	/// Card context line: forecast ARR at the end of the horizon versus the latest actual ARR.
+	measure 'ARR at forecast horizon vs today label' = VAR a = [ARR at forecast horizon] VAR b = CALCULATE([ARR], 'Date'[Period Type] = "Actual") VAR v = DIVIDE(a - b, b) RETURN IF(ISBLANK(a), "no forecast", IF(ISBLANK(b), "no actual yet", IF(ISBLANK(v), "n/a", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs " & [Actuals Through])))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 24258f58-beed-4f4a-aa59-3ade6f011a38
+
+	/// Invisible base of each floating bar in the ARR bridge: the running ARR before an increase, or after a decrease. Plot with no fill.
+	measure 'ARR Bridge Base' = VAR step = SELECTEDVALUE('ARR Bridge Step'[ARR Bridge Step]) VAR o = [Opening ARR] VAR n = [New Business ARR] VAR e = [Expansion ARR] VAR c = [Contraction ARR] VAR ch = [Churned ARR] RETURN SWITCH(step, "New business", o, "Expansion", o + n, "Contraction", o + n + e - c, "Churn", o + n + e - c - ch)
+		formatString: €#,##0
+		displayFolder: ARR bridge
+		lineageTag: b3eb4a7c-3721-4ad1-b1fc-f864ae806c21
+
+	/// Opening ARR and Closing ARR bars of the bridge (full height from zero).
+	measure 'ARR Bridge Total' = SWITCH(SELECTEDVALUE('ARR Bridge Step'[ARR Bridge Step]), "Opening ARR", [Opening ARR], "Closing ARR", [ARR])
+		formatString: €#,##0
+		displayFolder: ARR bridge
+		lineageTag: 1a2374e7-49c3-4d7a-a5db-8728208ca81b
+
+	/// New business and expansion ARR bars of the bridge (green).
+	measure 'ARR Bridge Increase' = SWITCH(SELECTEDVALUE('ARR Bridge Step'[ARR Bridge Step]), "New business", [New Business ARR], "Expansion", [Expansion ARR])
+		formatString: +€#,##0
+		displayFolder: ARR bridge
+		lineageTag: 850f2f23-ad2a-4558-96d4-134df0ec05df
+
+	/// Contraction and churn ARR bars of the bridge (red), shown as positive magnitudes that hang down from the running total.
+	measure 'ARR Bridge Decrease' = SWITCH(SELECTEDVALUE('ARR Bridge Step'[ARR Bridge Step]), "Contraction", [Contraction ARR], "Churn", [Churned ARR])
+		formatString: -€#,##0
+		displayFolder: ARR bridge
+		lineageTag: c9bd9bd5-aec0-4d7e-9da2-10ee2047202e
+
+	/// Reconciliation test: opening ARR + new business + expansion - contraction - churn - closing ARR. Must be 0 for every selection.
+	measure 'ARR Bridge Check' = IF(ISBLANK([ARR]), BLANK(), [Opening ARR] + [New Business ARR] + [Expansion ARR] - [Contraction ARR] - [Churned ARR] - [ARR])
+		formatString: €#,##0
+		displayFolder: ARR bridge
+		lineageTag: e72dbcb3-a03d-42e0-be11-bfb38b2f5c5c
+
+	/// Conditional-formatting colour for the ARR growth context line.
+	measure 'ARR vs last year color' = VAR t = LEFT([ARR vs last year label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: f2446958-c6af-4acd-bbf9-0ca45bf4627e
+
+	/// Conditional-formatting colour for the ARR versus budget context line.
+	measure 'ARR vs budget color' = VAR t = LEFT([ARR vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 35ea1a02-8fce-45dd-93b7-b55b701f08bb
+
+	/// Conditional-formatting colour for the net new ARR context line.
+	measure 'Net New ARR (ytd) vs budget color' = VAR t = LEFT([Net New ARR (ytd) vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: c7d4c579-0528-4224-99e6-6d8427ae1baf
+
+	/// Colour for the forecast ARR context line.
+	measure 'ARR at forecast horizon vs today color' = VAR t = LEFT([ARR at forecast horizon vs today label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 1f92993f-093c-42ab-ab9f-7cb2acea1dfa
+
+	/// Forecast new business ARR for the selected scenario case (Base by default).
+	measure 'New Business ARR (forecast)' = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), 'Scenario'[Scenario Case] = "Base"))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: edfa56ba-f365-4932-bf6c-ad1e277c094f
+
+	/// Forecast expansion ARR for the selected scenario case.
+	measure 'Expansion ARR (forecast)' = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), 'Scenario'[Scenario Case] = "Base"))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: ca57b508-471c-4bd9-a66f-bf1731c4feb5
+
+	/// Forecast contraction ARR for the selected scenario case.
+	measure 'Contraction ARR (forecast)' = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), 'Scenario'[Scenario Case] = "Base"))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: c87cc9d1-e26e-4168-af6c-4eec739059b5
+
+	/// Forecast churned ARR for the selected scenario case.
+	measure 'Churned ARR (forecast)' = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), 'Scenario'[Scenario Case] = "Base"))
+		formatString: €#,##0
+		displayFolder: ARR movements
+		lineageTag: 971a270e-1a87-41cc-b322-63dfc8ce72fa
+
+	/// Net new ARR over the 12-month forecast horizon for the selected case.
+	measure 'Net New ARR (forecast horizon)' = CALCULATE([Net New ARR (forecast)], 'Date'[Period Type] = "Forecast")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 90183d9b-41bb-4357-b5e9-f49adc628927
+
+	/// Net revenue retention implied by the forecast horizon: (latest actual ARR + forecast expansion - contraction - churn) / latest actual ARR.
+	measure 'Net Revenue Retention (forecast horizon) (%)' = VAR s = CALCULATE([ARR], 'Date'[Period Type] = "Actual") VAR m = CALCULATE([Expansion ARR (forecast)] - [Contraction ARR (forecast)] - [Churned ARR (forecast)], 'Date'[Period Type] = "Forecast") RETURN DIVIDE(s + m, s)
+		formatString: 0.0%
+		displayFolder: Outlook
+		lineageTag: 92b1a998-4afa-4215-9acb-e748b57f5c60
+
+	/// Net new ARR over the forecast horizon in EUR millions.
+	measure 'Net New ARR (forecast horizon) (EUR M)' = DIVIDE([Net New ARR (forecast horizon)], 1000000)
+		formatString: €0.0"M"
+		displayFolder: Outlook
+		lineageTag: 59ff3219-dfc8-443a-9bd0-9338f4adac12
+
+	/// Closing ARR of the month on the trend axis (see Trend In Window).
+	measure 'ARR (trend)' = IF([Trend In Window] = 1, CALCULATE([ARR], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 6e17df3e-6932-45ff-88c2-6b5a7693fd88
+
+	/// Budget closing ARR of the month on the trend axis.
+	measure 'ARR (budget) (trend)' = IF([Trend In Window] = 1, CALCULATE([ARR (budget)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: cbfcd10b-0a0a-4fc8-96ce-b2ee5d027163
+
+	/// Monthly recurring revenue of the month on the trend axis (tooltip).
+	measure 'MRR (trend)' = DIVIDE([ARR (trend)], 12)
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 3a504304-a0ab-4797-97a5-6eaa5ff7bc85
+
+	/// Net revenue retention (rolling 12 months) of the month on the trend axis; blank for months with less than 12 months of history.
+	measure 'Net Revenue Retention (trend)' = IF([Trend In Window] = 1, CALCULATE([Net Revenue Retention (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: c6a91f24-dd28-4d8d-a549-d3ada2787068
+
+	/// Gross revenue retention (rolling 12 months) of the month on the trend axis; blank for months with less than 12 months of history.
+	measure 'Gross Revenue Retention (trend)' = IF([Trend In Window] = 1, CALCULATE([Gross Revenue Retention (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: 6cbe2b77-fcf6-41b9-9874-462db4cf7321
+
+	/// Subtitle of the ARR trend chart: says which 12 months end at the chosen month.
+	measure 'ARR Trend Subtitle' = VAR a = [Trend Anchor Sort] VAR firstIdx = MINX(FILTER(ALL('Trend Month'), VAR ms = 'Trend Month'[Month Sort] RETURN NOT ISBLANK(CALCULATE([ARR], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = ms))), 'Trend Month'[Month Index]) VAR ai = IF(ISBLANK(a), BLANK(), LOOKUPVALUE('Trend Month'[Month Index], 'Trend Month'[Month Sort], a)) RETURN "Closing ARR, EUR M • hover for MRR" & IF(ISBLANK(a), "", " • 12 months ending " & LOOKUPVALUE('Trend Month'[Month], 'Trend Month'[Month Sort], a) & IF(ai - 11 < firstIdx, " (data starts " & LOOKUPVALUE('Trend Month'[Month], 'Trend Month'[Month Index], firstIdx) & ")", ""))
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: fa3fa7a0-546e-4bee-97e2-9fedaeb0e732
+
+	/// Subtitle of the two retention charts: the window shown, and why months are missing when the history is too short.
+	measure 'Retention Chart Subtitle' = VAR first = MINX(FILTER(ALL('Trend Month'), VAR ms = 'Trend Month'[Month Sort] RETURN NOT ISBLANK(CALCULATE([Net Revenue Retention (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = ms))), 'Trend Month'[Month Index]) VAR firstLbl = LOOKUPVALUE('Trend Month'[Month], 'Trend Month'[Month Index], first) VAR a = [Trend Anchor Sort] VAR ai = IF(ISBLANK(a), BLANK(), LOOKUPVALUE('Trend Month'[Month Index], 'Trend Month'[Month Sort], a)) VAR aLbl = LOOKUPVALUE('Trend Month'[Month], 'Trend Month'[Month Sort], a) RETURN IF(ISBLANK(a), "Rolling 12 months • dashed line = 100% • first month with data: " & firstLbl, IF(ai < first, "No retention for " & aLbl & ": it needs 12 months of history, the first month with data is " & firstLbl, "12 months ending " & aLbl & " • dashed line = 100%" & IF(ai - 11 < first, " • months before " & firstLbl & " have no retention (12 months of history needed)", "")))
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: c7cd26da-f907-4b0e-8896-169e211e9e61
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 649215e4-d004-4260-86e7-a896628c40f8
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ec71ae1d-8af3-47bd-bd37-e978c676194f
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c7b4badd-7f2c-4e76-ae8f-4eec1ce58ef5
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0d4d4486-77f9-4f16-9261-61a77d9ec4f6
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5dff8b9a-bc2c-4a1f-9679-41889bc8ecba
+		summarizeBy: none
+		sourceColumn: SegmentKey
+
+	column 'Opening ARR Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 31ca2871-2c38-47da-8ef2-8bdc93e682e0
+		summarizeBy: sum
+		sourceColumn: OpeningARR
+
+	column 'New Business ARR Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: d7caeac7-e44d-47fa-bce0-cc54f66bae5e
+		summarizeBy: sum
+		sourceColumn: NewBusinessARR
+
+	column 'Expansion ARR Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 6186ae44-23a9-44fa-8a37-cdfec6de1e07
+		summarizeBy: sum
+		sourceColumn: ExpansionARR
+
+	column 'Contraction ARR Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 56485098-324d-411e-81c0-0f39b774bca3
+		summarizeBy: sum
+		sourceColumn: ContractionARR
+
+	column 'Churned ARR Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: de98ede3-b009-424d-9fc7-af71fab533ae
+		summarizeBy: sum
+		sourceColumn: ChurnedARR
+
+	column 'Closing ARR Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 512891ab-0a56-4e8d-ac90-1c2ed1d826e2
+		summarizeBy: sum
+		sourceColumn: ClosingARR
+
+	column 'Opening Customer Count'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: 79c19b63-deff-411e-9eca-a12f70c2a445
+		summarizeBy: sum
+		sourceColumn: OpeningCustomers
+
+	column 'New Customer Count'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: 6b5c068e-2358-494a-8492-9369f8c37b93
+		summarizeBy: sum
+		sourceColumn: NewCustomers
+
+	column 'Churned Customer Count'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: cfe1fa5b-29c9-49e0-8b48-e38df551b0ed
+		summarizeBy: sum
+		sourceColumn: ChurnedCustomers
+
+	column 'Closing Customer Count'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: 1e20367a-b7bf-4550-bc8a-8323c1cdac85
+		summarizeBy: sum
+		sourceColumn: ClosingCustomers
+
+	partition 'Recurring Revenue' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "RecurringRevenue"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"DateKey", "ScenarioKey", "RegionKey", "ProductKey", "SegmentKey", "OpeningARR", "NewBusinessARR", "ExpansionARR", "ContractionARR", "ChurnedARR", "ClosingARR", "OpeningCustomers", "NewCustomers", "ChurnedCustomers", "ClosingCustomers"})
+				in
+				    Selected
+

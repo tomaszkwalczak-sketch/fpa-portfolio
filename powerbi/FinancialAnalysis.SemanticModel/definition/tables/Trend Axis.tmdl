@@ -1,0 +1,35 @@
+/// Disconnected axis with every month and every fiscal quarter (Grain = Month or Quarter). EBITDA on the Executive Overview and the cost structure on P&L Analysis use it: months normally, quarters when a quarter is chosen in the Quarter slicer.
+table 'Trend Axis'
+	lineageTag: d22fa43a-5ecb-4228-a89d-0f8da25900bc
+
+	column Label
+		lineageTag: 6c68664e-9769-4fe1-87a8-1907eaac3c98
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Label]
+		sortByColumn: Sort
+
+	column Sort
+		isHidden
+		lineageTag: 68fbb767-92ff-4d7e-b27a-731629757444
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+	column Grain
+		isHidden
+		lineageTag: 4e398d1b-c552-4b13-917b-6dbf5d80adc5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grain]
+
+	column Index
+		isHidden
+		lineageTag: ccbab522-a9cf-4fd2-9bb0-a5782a3a02bb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Index]
+
+	partition 'Trend Axis' = calculated
+		source = VAR mo = SUMMARIZE('Date', 'Date'[Year Month], 'Date'[Year Month Sort]) VAR qu = SUMMARIZE('Date', 'Date'[Fiscal Year Quarter Label], 'Date'[Fiscal Year Quarter Sort]) RETURN UNION(SELECTCOLUMNS(mo, "Label", [Year Month], "Sort", [Year Month Sort], "Grain", "Month", "Index", VAR s = [Year Month Sort] RETURN COUNTROWS(FILTER(mo, [Year Month Sort] <= s))), SELECTCOLUMNS(qu, "Label", [Fiscal Year Quarter Label], "Sort", [Fiscal Year Quarter Sort], "Grain", "Quarter", "Index", VAR s = [Fiscal Year Quarter Sort] RETURN COUNTROWS(FILTER(qu, [Fiscal Year Quarter Sort] <= s))))
+

@@ -1,0 +1,4 @@
+// keys: 1
+// Budget variances by month
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "Revenue variance to budget", [Revenue variance to budget], "Revenue variance to budget (ytd)", [Revenue variance to budget (ytd)], "Revenue variance to budget (ytd) (%)", [Revenue variance to budget (ytd) (%)], "EBITDA variance to budget", [EBITDA variance to budget], "EBITDA variance to budget (ytd)", [EBITDA variance to budget (ytd)], "Total Costs (ytd)", [Total Costs (ytd)], "Total Costs (ytd budget)", [Total Costs (ytd budget)], "Total Costs variance to budget (ytd)", [Total Costs variance to budget (ytd)], "Operating Expenses variance to budget (ytd)", [Operating Expenses variance to budget (ytd)], "ARR variance to budget", [ARR variance to budget], "Cash Balance variance to budget", [Cash Balance variance to budget], "Net New ARR (ytd)", [Net New ARR (ytd)], "Net New ARR (ytd budget)", [Net New ARR (ytd budget)])

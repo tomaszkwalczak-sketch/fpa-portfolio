@@ -1,0 +1,28 @@
+/* The tools: four tiles over the tour layer. Ported from the mockup; the status of each tile (live / in progress) comes from src/content/tools.ts. */
+#tools{position:relative;z-index:5;margin-top:-100vh;min-height:100vh;background:var(--bg2);padding:clamp(5rem,12vh,8rem) 0 2.2rem}
+.tools-head{margin-bottom:2.4rem}
+.tools-head h2{font-size:clamp(2rem,4.2vw,3.6rem);margin-top:.9rem}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
+.pill{display:inline-flex;align-items:center;gap:.4rem;font:500 .68rem/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:.35rem .6rem;border-radius:999px;border:1px solid var(--line);color:var(--ok);background:rgba(91,214,160,.07);white-space:nowrap}
+.pill::before{content:"";width:.4rem;height:.4rem;border-radius:50%;background:currentColor}
+.pill.soon{color:var(--amber);background:rgba(227,181,99,.07)}
+.tile{position:relative;border:1px solid var(--line);border-radius:1.5rem;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));padding:1.4rem 1.4rem 1.5rem;transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;outline:none} /* the entrance and the lift share the mockup's slow ease */
+.tile:hover,.tile:focus-within,.tile.open{z-index:10}
+.tile.live:hover,.tile:focus-visible{transform:translateY(-4px);border-color:rgba(122,176,255,.5);box-shadow:0 30px 70px -30px rgba(122,176,255,.5)}
+.tile .top{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
+.tile h3{font-size:1.5rem}
+.tile .desc{color:var(--muted);font-size:.95rem;margin-bottom:1.3rem;max-width:58ch}
+.tile-ui{height:240px;overflow:hidden;border-radius:1rem;position:relative;margin-bottom:1.3rem;background:radial-gradient(75% 100% at 50% 0%,var(--accent-soft),transparent);cursor:default}
+.tile-ui>div:first-child{width:74%;margin:1rem auto 0;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-origin:50% 30%}
+.tile-ui:hover>div:first-child,.tile.open .tile-ui>div:first-child{transform:translateY(-4px) scale(1.16)}
+.tile-ui::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,#0c1735 5%,transparent);pointer-events:none}
+.tile.soon .tile-ui>div:first-child{filter:grayscale(.85) brightness(.65) blur(1.2px)}
+.tile.soon .tile-ui::before{content:"In progress";position:absolute;z-index:2;inset:0;display:grid;place-items:center;font:500 .8rem 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);background:rgba(5,10,25,.3);transition:opacity .3s}
+.tile.soon .tile-ui:hover::before,.tile.soon.open .tile-ui::before{opacity:0}
+.closing{margin-top:2.4rem;padding-top:1.2rem;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.78rem}
+/* reduced motion: no lift and no zoom; the border and the glow still show where you are */
+@media(prefers-reduced-motion:reduce){
+  .tile,.tile-ui>div:first-child{transition:none}
+  .tile.live:hover,.tile:focus-visible{transform:none}
+  .tile-ui:hover>div:first-child,.tile.open .tile-ui>div:first-child{transform:none}
+}

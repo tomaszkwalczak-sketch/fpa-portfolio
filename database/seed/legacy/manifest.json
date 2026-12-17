@@ -1,0 +1,483 @@
+{
+  "note": "Copied once from FinanceAnalytics.demo (synthetic data, fictional company). Do not edit by hand.",
+  "tables": {
+    "Account": {
+      "columns": [
+        [
+          "AccountKey",
+          "int"
+        ],
+        [
+          "AccountCode",
+          "str"
+        ],
+        [
+          "Account",
+          "str"
+        ],
+        [
+          "AccountGroup",
+          "str"
+        ],
+        [
+          "AccountGroupSort",
+          "int"
+        ],
+        [
+          "CostType",
+          "str"
+        ],
+        [
+          "DepartmentKey",
+          "int"
+        ],
+        [
+          "IsRevenue",
+          "bit"
+        ]
+      ],
+      "rows": 18,
+      "sha256": "b6c35df77daa7c20155998fb540bb2b3c175f3cefde4669e40f93b085142017f",
+      "decimal_sums": {}
+    },
+    "CashFlow": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "OpeningCash",
+          "decimal(18,2)"
+        ],
+        [
+          "EBITDA",
+          "decimal(18,2)"
+        ],
+        [
+          "CashTaxes",
+          "decimal(18,2)"
+        ],
+        [
+          "InterestIncome",
+          "decimal(18,2)"
+        ],
+        [
+          "ChangeInWorkingCapital",
+          "decimal(18,2)"
+        ],
+        [
+          "OperatingCashFlow",
+          "decimal(18,2)"
+        ],
+        [
+          "CapitalExpenditure",
+          "decimal(18,2)"
+        ],
+        [
+          "FreeCashFlow",
+          "decimal(18,2)"
+        ],
+        [
+          "ClosingCash",
+          "decimal(18,2)"
+        ]
+      ],
+      "rows": 84,
+      "sha256": "a22fbe9a14ae34e29e44fe8f8a8026b995213ba12457983e85a3b3fc15c6f683",
+      "decimal_sums": {
+        "OpeningCash": "1567232775.11",
+        "EBITDA": "22163521.30",
+        "CashTaxes": "-2216352.14",
+        "InterestIncome": "3134465.57",
+        "ChangeInWorkingCapital": "5611649.25",
+        "OperatingCashFlow": "28693283.98",
+        "CapitalExpenditure": "4418074.76",
+        "FreeCashFlow": "24275209.22",
+        "ClosingCash": "1591507984.33"
+      }
+    },
+    "CustomerSegment": {
+      "columns": [
+        [
+          "SegmentKey",
+          "int"
+        ],
+        [
+          "CustomerSegment",
+          "str"
+        ],
+        [
+          "SortOrder",
+          "int"
+        ]
+      ],
+      "rows": 3,
+      "sha256": "a80154601056093d8220fe8664f46ca859e161a237b4ae9c159d5962f6d11ad8",
+      "decimal_sums": {}
+    },
+    "Date": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "Date",
+          "date"
+        ],
+        [
+          "Year",
+          "int"
+        ],
+        [
+          "Quarter",
+          "str"
+        ],
+        [
+          "YearQuarter",
+          "str"
+        ],
+        [
+          "YearQuarterSort",
+          "int"
+        ],
+        [
+          "MonthNumber",
+          "int"
+        ],
+        [
+          "MonthName",
+          "str"
+        ],
+        [
+          "MonthShort",
+          "str"
+        ],
+        [
+          "YearMonth",
+          "str"
+        ],
+        [
+          "YearMonthSort",
+          "int"
+        ],
+        [
+          "DayOfMonth",
+          "int"
+        ],
+        [
+          "IsMonthEnd",
+          "bit"
+        ],
+        [
+          "PeriodType",
+          "str"
+        ]
+      ],
+      "rows": 1095,
+      "sha256": "a69964d88fdd3feb9bcb273d8a4ed699d2f371850880b77f5737fa2add1ab82b",
+      "decimal_sums": {}
+    },
+    "Department": {
+      "columns": [
+        [
+          "DepartmentKey",
+          "int"
+        ],
+        [
+          "Department",
+          "str"
+        ],
+        [
+          "CostFunction",
+          "str"
+        ],
+        [
+          "SortOrder",
+          "int"
+        ]
+      ],
+      "rows": 8,
+      "sha256": "f7a6cda383f0811a5c48c77c03dfd19fcfdb138bf037616b5e65e00ea1a12e4c",
+      "decimal_sums": {}
+    },
+    "Financials": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "AccountKey",
+          "int"
+        ],
+        [
+          "DepartmentKey",
+          "int"
+        ],
+        [
+          "RegionKey",
+          "int"
+        ],
+        [
+          "ProductKey",
+          "int"
+        ],
+        [
+          "SegmentKey",
+          "int"
+        ],
+        [
+          "Amount",
+          "decimal(18,2)"
+        ]
+      ],
+      "rows": 54432,
+      "sha256": "6cdb2336d7288ab845cbd23dbd94c4600ce4c90439967df8b1346c33e60e3064",
+      "decimal_sums": {
+        "Amount": "400578232.74"
+      }
+    },
+    "Headcount": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "DepartmentKey",
+          "int"
+        ],
+        [
+          "Headcount",
+          "int"
+        ]
+      ],
+      "rows": 504,
+      "sha256": "134d8e712eb841fe0ec3a7993c7ff867765bafa95729e0e7442e2b1ddee5c4b3",
+      "decimal_sums": {}
+    },
+    "Product": {
+      "columns": [
+        [
+          "ProductKey",
+          "int"
+        ],
+        [
+          "Product",
+          "str"
+        ],
+        [
+          "ProductFamily",
+          "str"
+        ],
+        [
+          "SortOrder",
+          "int"
+        ]
+      ],
+      "rows": 3,
+      "sha256": "d2f1b5a22f3305853daa76433f61b80aac102143aaeff86f288e8e0b86529b7c",
+      "decimal_sums": {}
+    },
+    "ProfitAndLossLine": {
+      "columns": [
+        [
+          "LineKey",
+          "int"
+        ],
+        [
+          "LineCode",
+          "str"
+        ],
+        [
+          "ProfitAndLossLine",
+          "str"
+        ],
+        [
+          "LineType",
+          "str"
+        ],
+        [
+          "SortOrder",
+          "int"
+        ],
+        [
+          "IndentLevel",
+          "int"
+        ],
+        [
+          "IsSubtotal",
+          "bit"
+        ]
+      ],
+      "rows": 10,
+      "sha256": "57c1e05b288aac74674093f92f550238dd97eb6a1d61f83f08d36021cd2ead12",
+      "decimal_sums": {}
+    },
+    "RecurringRevenue": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "RegionKey",
+          "int"
+        ],
+        [
+          "ProductKey",
+          "int"
+        ],
+        [
+          "SegmentKey",
+          "int"
+        ],
+        [
+          "OpeningARR",
+          "decimal(18,2)"
+        ],
+        [
+          "NewBusinessARR",
+          "decimal(18,2)"
+        ],
+        [
+          "ExpansionARR",
+          "decimal(18,2)"
+        ],
+        [
+          "ContractionARR",
+          "decimal(18,2)"
+        ],
+        [
+          "ChurnedARR",
+          "decimal(18,2)"
+        ],
+        [
+          "ClosingARR",
+          "decimal(18,2)"
+        ],
+        [
+          "OpeningCustomers",
+          "int"
+        ],
+        [
+          "NewCustomers",
+          "int"
+        ],
+        [
+          "ChurnedCustomers",
+          "int"
+        ],
+        [
+          "ClosingCustomers",
+          "int"
+        ]
+      ],
+      "rows": 3024,
+      "sha256": "68a31ace527424f39c26df0addcecdbe488f82a1ecd5205b55fadf4605d4a1d6",
+      "decimal_sums": {
+        "OpeningARR": "2229085952.00",
+        "NewBusinessARR": "24578343.00",
+        "ExpansionARR": "26061407.00",
+        "ContractionARR": "3338381.00",
+        "ChurnedARR": "8665852.00",
+        "ClosingARR": "2267721469.00"
+      }
+    },
+    "Region": {
+      "columns": [
+        [
+          "RegionKey",
+          "int"
+        ],
+        [
+          "Region",
+          "str"
+        ],
+        [
+          "SortOrder",
+          "int"
+        ]
+      ],
+      "rows": 4,
+      "sha256": "eb381dfed12f677bee3ae35738f6ee5262417e78ca31bea49c3b99ce30ba9d81",
+      "decimal_sums": {}
+    },
+    "Scenario": {
+      "columns": [
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "Scenario",
+          "str"
+        ],
+        [
+          "ScenarioType",
+          "str"
+        ],
+        [
+          "ScenarioCase",
+          "str"
+        ],
+        [
+          "SortOrder",
+          "int"
+        ]
+      ],
+      "rows": 5,
+      "sha256": "68ade5f776595b410915c6feffb209f7eb57007a264ca191765c92857da9513c",
+      "decimal_sums": {}
+    },
+    "SyntheticDataNotice": {
+      "columns": [
+        [
+          "NoticeKey",
+          "int"
+        ],
+        [
+          "Notice",
+          "str"
+        ],
+        [
+          "Company",
+          "str"
+        ],
+        [
+          "GeneratedBy",
+          "str"
+        ],
+        [
+          "RandomSeed",
+          "int"
+        ],
+        [
+          "ActualsThrough",
+          "date"
+        ]
+      ],
+      "rows": 1,
+      "sha256": "4177dfb4651f5c01ff4b306ff4caf4d8366ac304ce35822ab7a5d42e832ecbf3",
+      "decimal_sums": {}
+    }
+  }
+}

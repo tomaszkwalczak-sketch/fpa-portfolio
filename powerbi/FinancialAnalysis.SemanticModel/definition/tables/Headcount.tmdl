@@ -1,0 +1,82 @@
+/// SYNTHETIC month-end headcount by department and scenario.
+table Headcount
+	lineageTag: 31c403a9-f057-4d1d-a666-19ded38bf2a7
+
+	/// Actual number of employees at the last month-end of the selected period.
+	measure Headcount = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Headcount'[Employee Count]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", 'Date'[Date] = d)
+		formatString: #,##0
+		displayFolder: Headcount
+		lineageTag: cc4c2abb-f027-4a22-9347-3140bb15d793
+
+	/// Budgeted number of employees at the last month-end of the selected period.
+	measure 'Headcount (budget)' = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Headcount'[Employee Count]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", 'Date'[Date] = d)
+		formatString: #,##0
+		displayFolder: Headcount
+		lineageTag: d4d1dfbc-3658-4086-bc7d-4a12020196b9
+
+	/// Rolling 12-month revenue divided by current headcount.
+	measure 'Revenue per Employee (r12m)' = DIVIDE([Revenue (r12m)], [Headcount])
+		formatString: €#,##0,"K"
+		displayFolder: Headcount
+		lineageTag: aebcb037-26c7-4573-b35b-b625c85cd786
+
+	/// Card context line: headcount versus budgeted headcount.
+	measure 'Headcount vs budget label' = VAR d = [Headcount] - [Headcount (budget)] RETURN IF(ISBLANK([Headcount (budget)]), "no budget", IF(ISBLANK([Headcount]), "no actual yet", IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0") & " vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 566e0b70-3e10-437a-a38d-19c1f536cce9
+
+	/// Forecast headcount at the last month-end of the selection for the selected case (Base by default).
+	measure 'Headcount (forecast)' = VAR d = MAX('Date'[Date]) RETURN IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Headcount'[Employee Count]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast"), 'Date'[Date] = d), CALCULATE(SUM('Headcount'[Employee Count]), 'Scenario'[Scenario Case] = "Base", 'Date'[Date] = d))
+		formatString: #,##0
+		displayFolder: Headcount
+		lineageTag: 93832b18-150c-4227-8789-bd4ef8432f58
+
+	/// Forecast headcount at the end of the 12-month horizon for the selected case.
+	measure 'Headcount at forecast horizon' = CALCULATE([Headcount (forecast)], 'Date'[Period Type] = "Forecast")
+		formatString: #,##0
+		displayFolder: Headcount
+		lineageTag: a32ecd4d-55ed-4468-8ac7-30a1668fa3f2
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 864b739b-b498-4137-acab-ab198226219d
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 069919f9-fe74-4ab2-85cf-2584c28d83a7
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8cd6a98e-9658-4869-b458-f6fe54eddd51
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	column 'Employee Count'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: df468ba7-ee20-4de0-83e8-8cd3b82aaea2
+		summarizeBy: sum
+		sourceColumn: Headcount
+
+	partition Headcount = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Headcount"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"DateKey", "ScenarioKey", "DepartmentKey", "Headcount"})
+				in
+				    Selected
+

@@ -1,0 +1,24 @@
+/* The tour: a pinned layer whose video frame grows from 62% to full size while it rises and pins (src/scenes.ts, frameState). */
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+#tour{z-index:4;height:300vh;background:#02040A}
+#tour .pin{flex-direction:column;justify-content:center;gap:1.2rem}
+.tour-wrap{display:flex;flex-direction:column;align-items:center;gap:1.1rem;width:min(1180px,100% - 2rem)}
+.tour-head{text-align:center}
+.tour-head h2{font-size:clamp(1.7rem,3vw,2.6rem);margin-top:.6rem}
+/* the frame is always 16:9 like the film: its width is also capped by the height it may take (74vh), so a short window makes it smaller, never wider */
+.frame{position:relative;width:min(1180px,100%,calc(74vh * 16 / 9));aspect-ratio:16/9;max-height:74vh;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:
+  radial-gradient(60% 80% at 70% 10%,rgba(122,176,255,.28),transparent 60%),
+  radial-gradient(50% 60% at 10% 90%,rgba(60,90,200,.25),transparent 60%),#050a1a;will-change:transform;transform-origin:center}
+.frame::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent);opacity:.55}
+.frame .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;text-align:center;padding:1rem}
+.play{width:92px;height:92px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);backdrop-filter:blur(8px);display:grid;place-items:center;color:#fff;transition:.3s}
+button.play{cursor:pointer;font:inherit}
+button.play:hover,button.play:focus-visible{transform:scale(1.08);background:var(--accent);color:#04101f}
+.play svg{margin-left:5px}
+/* object-fit:contain = the whole picture is always visible, nothing is cut off (also in the browser's full screen, where the film fills the window as far as its 16:9 shape allows) */
+/* with a real video (src/content/video.ts): the video fills the frame, the play button sits on its poster, native controls take over once it plays */
+.frame.has-video::before{display:none}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#02040A}
+.frame.has-video .center{z-index:1;background:linear-gradient(0deg,rgba(2,4,10,.35),rgba(2,4,10,.1))}
+.frame.playing .center{display:none}
+

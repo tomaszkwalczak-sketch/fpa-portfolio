@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Invoice Studio · mockup v3</title>
+<meta name="claude:search" content="Clickable mockup of an AI invoice processing app for a finance team. Drag a sample invoice or receipt onto the drop zone, review AI-extracted details, checks and a double-entry journal on one screen, then post it to a ledger with expandable entries and a detail page. Dark and light modes, compact accounting-software look.">
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--line2:#d1d5db;--tx:#0f172a;--tx2:#5b6474;--tx3:#8a93a3;--acc:#2563eb;--accbg:#eef3ff;--pos:#16a34a;--neg:#dc2626;--negbg:#fdeaea;--amb:#d97706;--hover:#f1f3f6;--soft:#f8f9fb;--rule:#eff1f4;--seg:#eef0f3;--strong:#0f172a;--on-strong:#fff;--on-acc:#fff;--topbg:rgba(255,255,255,.92);--sh:rgba(15,23,42,.10);--rail:#fff}
+:root[data-mode=dark]{color-scheme:dark;--bg:#191919;--card:#1f1f1f;--line:rgb(255 255 255 / .06);--line2:rgb(255 255 255 / .14);--tx:rgb(255 255 255 / .93);--tx2:rgb(255 255 255 / .57);--tx3:rgb(255 255 255 / .38);--acc:#6ea8fe;--accbg:#1a2531;--pos:#4ade80;--neg:#f87171;--negbg:#402020;--amb:#f0b24e;--hover:rgb(255 255 255 / .06);--soft:rgb(255 255 255 / .03);--rule:rgb(255 255 255 / .06);--seg:rgb(255 255 255 / .06);--strong:#ececec;--on-strong:#191919;--on-acc:#0b1a2e;--topbg:rgb(25 25 25 / .92);--sh:rgb(0 0 0 / .5);--rail:#1b1b1b}
+@media (prefers-color-scheme:dark){:root[data-mode=system]{color-scheme:dark;--bg:#191919;--card:#1f1f1f;--line:rgb(255 255 255 / .06);--line2:rgb(255 255 255 / .14);--tx:rgb(255 255 255 / .93);--tx2:rgb(255 255 255 / .57);--tx3:rgb(255 255 255 / .38);--acc:#6ea8fe;--accbg:#1a2531;--pos:#4ade80;--neg:#f87171;--negbg:#402020;--amb:#f0b24e;--hover:rgb(255 255 255 / .06);--soft:rgb(255 255 255 / .03);--rule:rgb(255 255 255 / .06);--seg:rgb(255 255 255 / .06);--strong:#ececec;--on-strong:#191919;--on-acc:#0b1a2e;--topbg:rgb(25 25 25 / .92);--sh:rgb(0 0 0 / .5);--rail:#1b1b1b}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);font-size:13.5px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mut{color:var(--tx2)}
+[hidden]{display:none!important}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:0 20px;height:52px;background:var(--topbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--strong);color:var(--on-strong);display:grid;place-items:center;font-weight:700;font-size:11px}
+.brand{font-weight:600;font-size:14px}
+.seg{display:flex;background:var(--seg);border-radius:9px;padding:3px;margin-left:8px}
+.seg button{border:0;background:none;border-radius:7px;padding:4px 12px;cursor:pointer;color:var(--tx2);font-size:13px}
+.seg button[aria-selected=true]{background:var(--card);color:var(--tx);box-shadow:0 1px 2px var(--sh)}
+.seg .cnt{margin-left:5px;color:var(--tx3);font-size:11.5px}
+.right{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:12.5px}
+.pill{border:1px solid var(--line2);border-radius:20px;padding:2px 10px;font-size:12px;color:var(--tx2)}
+.ib{width:30px;height:30px;border-radius:8px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--tx2)}
+.ib:hover{background:var(--hover);color:var(--tx)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--seg);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--tx)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.btn{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:500;font-size:13px}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.pri:disabled{opacity:.35;cursor:not-allowed}
+.btn.sm{padding:3px 9px;font-size:12px}
+.lnk{border:0;background:none;color:var(--acc);cursor:pointer;padding:0;font-size:12px}
+.h{font-size:12px;font-weight:600;color:var(--tx2);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.h .r{margin-left:auto;font-weight:400}
+/* start */
+.drop{border:1.5px dashed var(--line2);border-radius:14px;padding:46px 20px;text-align:center;transition:.15s;background:var(--card)}
+.drop.over{border-color:var(--acc);background:var(--accbg)}
+.drop h2{margin:12px 0 4px;font-size:17px;font-weight:600}
+.drop .ico{width:40px;height:40px;margin:0 auto;border-radius:10px;display:grid;place-items:center;background:var(--seg);color:var(--tx)}
+.samples-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
+.samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sample{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:grab;transition:.15s}
+.sample:hover{border-color:var(--line2);background:var(--hover)}
+.sample svg{flex:none;width:34px;height:44px}
+.sample b{display:block;font-size:13px;font-weight:600}
+.sample span{font-size:12px;color:var(--tx2);display:block}
+/* review */
+.runbar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.runbar b{font-weight:600}
+.steps{display:flex;gap:4px;margin-left:8px}
+.step{font-size:12px;color:var(--tx3);padding:2px 9px;border-radius:20px;display:flex;gap:5px;align-items:center}
+.step.done{color:var(--tx2)}.step.done::before{content:"\2713";color:var(--pos)}
+.step.now{color:var(--tx);background:var(--seg)}
+.runbar .btn{margin-left:auto}
+.top3{display:grid;grid-template-columns:270px minmax(0,1fr) 330px;gap:12px;align-items:stretch;margin-bottom:12px}
+.pane{padding:14px 16px}
+.doc{position:relative;height:100%;min-height:330px;padding:10px;cursor:zoom-in;overflow:hidden}
+.doc .paper{transform:scale(.78);transform-origin:top left;width:128%}
+.doc .zoom{position:absolute;right:10px;bottom:10px;font-size:11.5px;color:var(--tx2);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:2px 8px}
+.paper{background:#fff;color:#1f2430;border-radius:8px;padding:22px 24px;font-size:12.5px;border:1px solid #e5e7eb}
+.paper.receipt{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;max-width:300px;margin:0 auto}
+.paper h4{margin:0;font-size:14px}
+.paper .pl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eceef2}
+.paper .tot{font-weight:700;border-bottom:0}
+.paper .gap{height:10px}
+.paper .miss{color:#b45309;border-bottom:1.5px dashed #d97706}
+.paper .note{margin-top:10px;font-size:11px;color:#6b7280}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px}
+.f{padding:4px 0;border-bottom:1px solid var(--rule)}
+.f.w2{grid-column:span 2}
+.f label{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--tx3)}
+.f input,.f select{width:100%;border:0;background:none;padding:2px 4px;margin:0 -4px;border-radius:5px;font-weight:500;outline:0}
+.f input:hover,.f select:hover{background:var(--hover)}
+.f input:focus,.f select:focus{background:var(--hover);box-shadow:inset 0 -1.5px 0 var(--acc)}
+.f input.r{text-align:right}
+.f.missing label{color:var(--amb)}
+.f.missing input::placeholder{color:var(--amb);opacity:.9}
+.frow{display:flex;align-items:center;gap:6px}.f .acc{flex:none;white-space:nowrap;font-size:11.5px;color:var(--tx2);display:flex;gap:4px;align-items:center;cursor:pointer;font-weight:400}.f .acc input{width:auto;margin:0}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+.gh{font-size:11.5px;color:var(--tx3);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.kr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;border-bottom:1px solid var(--rule)}
+.kl{flex:none;color:var(--tx2);font-size:12.5px;display:flex;align-items:center}
+.kv{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:8px;text-align:right;font-weight:500}
+.kv input,.kv select{width:100%;max-width:220px;border:0;background:none;padding:3px 5px;margin-right:-5px;border-radius:5px;font-weight:500;outline:0;text-align:right;text-align-last:right}
+.kv input:hover,.kv select:hover{background:var(--hover)}
+.kv input:focus,.kv select:focus{background:var(--hover);box-shadow:inset 0 -1.5px 0 var(--acc)}
+.kr.missing .kl{color:var(--amb)}.kr.missing input::placeholder{color:var(--amb);opacity:.9}
+.kr.b{border-bottom:0}.kr.b .kl{color:var(--tx);font-weight:600}.kr.b .kv{font-size:15px;font-weight:600}
+.kn{flex:none;font-size:11px;color:var(--tx3);font-weight:400;margin-left:6px}
+.kv .acc{flex:none;white-space:nowrap;font-size:11.5px;color:var(--tx2);display:flex;gap:4px;align-items:center;cursor:pointer;font-weight:400}
+.kv .acc input{width:auto;margin:0}
+.kfoot{font-size:11.5px;color:var(--tx3);padding-top:8px}
+.tag{font-size:11px;padding:0 7px;border-radius:9px;background:var(--seg);color:var(--tx2);font-weight:500}
+.subl{margin-top:10px;font-size:12px;color:var(--tx2)}
+.subl b{color:var(--tx);font-weight:600}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);cursor:pointer}
+.chk:first-child{border-top:0}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;margin-top:6px;background:var(--pos)}
+.dot.warn{background:var(--amb)}.dot.bad{background:var(--neg)}
+.chk .t{flex:1}
+.chk .t b{font-weight:500}
+.chk .t p{margin:2px 0 0;font-size:12px;color:var(--tx2)}
+.chk .act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chk .act input{flex:1;min-width:160px;border:1px solid var(--line2);background:none;border-radius:6px;padding:3px 8px;font-size:12px}
+.aicr{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.aicr::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pos)}
+.aicr.mid::before{background:var(--amb)}.aicr.lo::before{background:var(--neg)}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--tx3);font-weight:400}
+table{border-collapse:collapse;width:100%}
+.je{table-layout:fixed}
+.je th{font-size:11.5px;font-weight:500;color:var(--tx3);text-align:left;padding:0 6px 6px;border-bottom:1px solid var(--line)}
+.je td{padding:2px 6px;border-bottom:1px solid var(--rule);height:34px}
+.je .r{text-align:right}
+.je input,.je select{width:100%;border:0;background:none;padding:4px;margin:0 -4px;border-radius:5px;outline:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.je input:hover,.je select:hover{background:var(--hover)}
+.je input:focus,.je select:focus{background:var(--hover);box-shadow:inset 0 -1.5px 0 var(--acc)}
+.je input.r{text-align:right}
+.je .x{border:0;background:none;color:var(--tx3);cursor:pointer;font-size:15px;opacity:0}
+.je tr:hover .x{opacity:1}
+.je tfoot td{border-bottom:0;font-weight:600;height:32px}
+.why{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line2);font-size:10px;color:var(--tx3);margin-left:6px;cursor:help;vertical-align:middle}
+.why:hover::after,.why:focus::after{content:attr(data-tip);position:absolute;right:0;bottom:22px;width:240px;padding:7px 9px;border-radius:8px;background:var(--strong);color:var(--on-strong);font-size:12px;line-height:1.35;text-align:left;z-index:4;white-space:normal}
+.bal{font-weight:500;font-size:12.5px}.bal.ok{color:var(--pos)}.bal.bad{color:var(--neg)}
+.actions{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 16px;margin-top:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 -8px 20px -14px var(--sh)}
+.actions .st{margin-right:auto;font-size:12.5px;color:var(--tx2);display:flex;align-items:center;gap:8px}
+.success{padding:40px;text-align:center}
+.success .big{width:44px;height:44px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--seg);color:var(--pos);font-size:20px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:grid;place-items:center;z-index:9;padding:30px;cursor:zoom-out}
+.modal .paper{max-width:620px;width:100%;max-height:90vh;overflow:auto}
+/* ledger */
+.lhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lhead .sp{margin-left:auto}
+.search{width:240px;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:6px 10px}
+.led th{font-size:12px;font-weight:500;color:var(--tx3);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+.led td{padding:10px 14px;border-bottom:1px solid var(--rule)}
+.led .r{text-align:right}
+.led tr.row{cursor:pointer}
+.led tr.row:hover td{background:var(--hover)}
+.led .chev{display:inline-block;width:14px;color:var(--tx3);transition:.15s}
+.led tr.open .chev{transform:rotate(90deg)}
+.led tr.exp td{background:var(--soft);padding:10px 16px 12px 42px}
+.led .inner th{padding:4px 8px;font-size:11.5px}
+.led .inner td{padding:5px 8px;background:none}
+.expfoot{display:flex;align-items:center;gap:14px;margin-top:8px;font-size:12px;color:var(--tx3)}
+.expfoot a{margin-left:auto;font-weight:600;font-size:13px;text-decoration:none;color:var(--acc)}
+.status{font-size:12px;display:inline-flex;align-items:center;gap:6px;color:var(--tx2)}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pos)}
+.status.rv::before{background:var(--tx3)}
+.lnote{margin:10px 4px 0;font-size:12px;color:var(--tx3)}
+/* detail */
+.dhead{margin-bottom:14px}
+.dhead h1{margin:4px 0 2px;font-size:20px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{padding:11px 14px}
+.kpi small{display:block;color:var(--tx3);font-size:11.5px}
+.kpi b{font-size:16px;font-weight:600}
+.dgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:12px;align-items:start}
+.dgrid .card{padding:14px 16px;margin-bottom:12px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--rule);font-size:12.5px}
+.hist li:first-child{border-top:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--strong);color:var(--on-strong);padding:8px 14px;border-radius:9px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media (max-width:1180px){.top3{grid-template-columns:200px minmax(0,1fr)}.top3 .checks{grid-column:span 2}#checks{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}#checks .chk{border-top:0;border-bottom:1px solid var(--rule)}.doc{min-height:0}.doc .paper{transform:scale(.62);width:161%}.samples{grid-template-columns:repeat(3,minmax(0,1fr))}.kgrid{gap:0 16px}}
+@media (max-width:820px){#checks{display:block}.kgrid{grid-template-columns:1fr}.top3{grid-template-columns:1fr}.top3 .checks{grid-column:auto}.doc{min-height:220px}.dgrid,.kpis{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr}.samples{grid-template-columns:1fr}.je col.dept{width:0}.je .dept{display:none}.right .runs{display:none}.search{width:140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">AI</div><div class="brand">AI Invoice Studio</div>
+  <nav class="seg" role="tablist">
+    <button role="tab" data-tab="process" aria-selected="true">Process</button>
+    <button role="tab" data-tab="ledger" aria-selected="false">Ledger<span class="cnt" id="ledcnt">312</span></button>
+  </nav>
+  <div class="right">
+    <span class="pill">Synthetic data</span>
+    <span class="runs" style="margin:0 8px">✦ <span id="runs">7</span> AI runs left</span>
+    <button class="ib" id="mode"></button>
+    <span class="av" title="Guest-4821">G</span>
+  </div>
+</header>
+
+<main>
+  <section id="process">
+    <div id="start">
+      <div class="drop" id="drop">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg></div>
+        <h2>Drop an invoice or receipt</h2>
+        <div class="mut">PDF, JPG or PNG · any language and currency · up to 5 MB</div>
+        <div style="margin-top:14px"><label class="btn"><input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png" hidden>Choose a file</label></div>
+        <div class="mut" style="margin-top:12px;font-size:12px">Deleted after 24 h · use AI-generated invoices, no personal data</div>
+      </div>
+      <div class="samples-h"><b style="font-size:13px">Or try a sample</b><span class="mut" style="font-size:12px">Drag it onto the drop zone, or click</span></div>
+      <div class="samples" id="samples"></div>
+    </div>
+
+    <div id="run" hidden>
+      <div class="runbar">
+        <b id="fname"></b><span class="mut" id="fnote"></span>
+        <div class="steps" id="steps"><span class="step">AI reads</span><span class="step">Code checks</span><span class="step">AI codes</span><span class="step">You review</span></div>
+        <button class="btn" id="cancel">Cancel</button>
+      </div>
+      <div id="review"></div>
+    </div>
+  </section>
+
+  <section id="ledger" hidden>
+    <div class="lhead">
+      <div class="seg" style="margin:0"><button data-scope="mine" aria-selected="true">Your postings</button><button data-scope="all" aria-selected="false">All demo history</button></div>
+      <span class="sp"></span>
+      <input class="search" id="q" placeholder="Search">
+      <button class="btn" id="csv">Export CSV</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table class="led">
+        <thead><tr><th style="width:150px">Posted</th><th style="width:140px">Entry</th><th>Vendor · document</th><th class="r" style="width:130px">Amount €</th><th style="width:110px">Status</th><th style="width:90px"></th></tr></thead>
+        <tbody id="ledrows"></tbody>
+      </table>
+    </div>
+    <div class="lnote" id="lnote"></div>
+  </section>
+
+  <section id="detail" hidden></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+{
+const NBP = 4.2135, NBP_DAY = '2026-11-27';
+const COMPANY = 'Northwind Cloud Software Sp. z o.o.';
+const ACCOUNTS = [
+  ['1420','Input VAT'],['2010','Accounts Payable'],['2220','Output VAT (reverse charge)'],['2310','Employee reimbursements'],
+  ['5010','Hosting & Infrastructure'],['5030','Third-Party Licenses'],['6040','Marketing Programs'],['6050','Travel & Events'],
+  ['6120','R&D Tools & Cloud'],['6220','Professional Fees'],['6230','Rent & Facilities'],['6240','Software & Other G&A']];
+const DEPTS = ['—','Sales','Marketing','Customer Success','Professional Services','Cloud Operations','R&D','G&A'];
+const eur = pln => Math.round(pln / NBP * 100) / 100;
+const r2 = n => Math.round(n*100)/100;
+const fmt = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = (acct, desc, dept, dr, cr, aicr, why) => ({acct, desc, dept, dr, cr, aicr, why});
+
+const SAMPLES = [
+ { id:'receipt', title:'Team dinner receipt', desc:'Paid by an employee', file:'receipt-trattoria-verde.jpg', fnote:'photo', kind:'receipt',
+   type:'Receipt', paidBy:'Employee', vendor:'Trattoria Verde', addr:'ul. Mokotowska 12, Warsaw', taxId:'NIP 999-412-08-31', isNew:true,
+   sub:['2310-1042','Marta Nowak'], subWhat:'employee reimbursement',
+   number:'0412/2026', issue:'2026-11-28', due:'', dueSrc:'paid', currency:'PLN', vatRate:'8%',
+   lines:[['Dinner menu × 9',1080],['Drinks',120]], net:1200, vat:96, gross:1296,
+   vat_:{st:'warn', aicr:.94, t:'VAT 8% · not deductible', p:'Restaurant services are 8%; their input VAT cannot be deducted (art. 88), so the gross goes to cost.'},
+   missing:[{key:'buyerTax', field:'Buyer NIP', tip:'Without it the receipt is not a VAT invoice'}],
+   journal:()=>[ L('6050','Team dinner, R&D Q4','R&D',eur(1296),0,.88,'Receipt says “R&D team Q4”; staff events go to Travel & Events'),
+                 L('2310-1042','Marta Nowak','—',0,eur(1296),.97,'Paid by the employee, so we owe her, not the restaurant') ] },
+ { id:'pl', title:'Polish vendor invoice', desc:'IT services, VAT 23%', file:'FV-2026-11-118.pdf', fnote:'PDF', kind:'invoice',
+   type:'Purchase invoice', paidBy:'Company', vendor:'Nordis IT Sp. z o.o.', addr:'ul. Lubicz 25, Kraków', taxId:'NIP 999-123-45-67', isNew:true,
+   sub:['2010-0043','Nordis IT Sp. z o.o.'], subWhat:'payables',
+   number:'FV/2026/11/118', issue:'2026-11-28', due:'2026-12-12', dueSrc:'14 days', currency:'PLN', vatRate:'23%',
+   lines:[['Cloud security audit',8000],['Penetration test report',2000]], net:10000, vat:2300, gross:12300,
+   vat_:{st:'ok', aicr:.96, t:'VAT 23% · deductible', p:'Standard rate for IT services; addressed to us with our NIP.'},
+   missing:[],
+   journal:()=>[ L('6220','Cloud security audit','G&A',eur(8000),0,.93,'Outside security audit → Professional Fees'),
+                 L('6220','Penetration test report','G&A',eur(2000),0,.81,'Could also be R&D Tools & Cloud'),
+                 L('1420','Input VAT 23%','—',eur(2300),0,.98,'Deductible VAT, domestic invoice'),
+                 L('2010-0043','Nordis IT Sp. z o.o.','—',0,r2(eur(8000)+eur(2000)+eur(2300)),.99,'Gross amount owed to the vendor') ] },
+ { id:'dup', title:'Duplicate', desc:'Already in the ledger', file:'BCH-1187.pdf', fnote:'PDF', kind:'invoice',
+   type:'Purchase invoice', paidBy:'Company', vendor:'Brightline Cloud Hosting B.V.', addr:'Keizersgracht 210, Amsterdam', taxId:'NL999999999B01', isNew:false,
+   sub:['2010-0003','Brightline Cloud Hosting B.V.'], subWhat:'payables',
+   number:'BCH-1187', issue:'2026-11-03', due:'2026-12-03', dueSrc:'Net 30', currency:'EUR', vatRate:'RC',
+   lines:[['Managed Kubernetes, Nov',3900],['Object storage, Nov',1020]], net:4920, vat:0, gross:4920, rc:true,
+   duplicate:{je:'JE-2026-1188', when:'06 Nov'},
+   vat_:{st:'ok', aicr:.95, t:'Reverse charge · 23% self-assessed', p:'Cloud services from an EU business (art. 28b).'},
+   missing:[],
+   journal:()=>[ L('5010','Managed Kubernetes, Nov','Cloud Operations',3900,0,.97,'Same as the vendor’s past invoices'),
+                 L('5010','Object storage, Nov','Cloud Operations',1020,0,.96,'Same as the vendor’s past invoices'),
+                 L('1420','Input VAT, reverse charge','—',1131.6,0,.95,'Self-assessed 23%, deductible'),
+                 L('2220','Output VAT, reverse charge','—',0,1131.6,.95,'Self-assessed 23%, payable'),
+                 L('2010-0003','Brightline Cloud Hosting B.V.','—',0,4920,.99,'Net amount owed; no VAT on the invoice') ] },
+ { id:'eu', title:'Foreign invoice (EU)', desc:'German vendor, reverse charge', file:'LA-2026-0381.pdf', fnote:'PDF · German', kind:'invoice',
+   type:'Purchase invoice', paidBy:'Company', vendor:'Lumen Analytics GmbH', addr:'Torstraße 140, Berlin', taxId:'DE999999999', isNew:true,
+   sub:['2010-0044','Lumen Analytics GmbH'], subWhat:'payables',
+   number:'LA-2026-0381', issue:'2026-11-20', due:'2026-12-20', dueSrc:'30 Tage', currency:'EUR', vatRate:'RC',
+   lines:[['Data platform licence, 12 months',3200],['Onboarding workshop',500]], net:3700, vat:0, gross:3700, rc:true,
+   vat_:{st:'ok', aicr:.92, t:'Reverse charge · 23% self-assessed', p:'EU service (art. 28b). VAT return: PLN 3,585.69 at NBP 4.2135.'},
+   missing:[],
+   journal:()=>[ L('5030','Data platform licence','Cloud Operations',3200,0,.89,'Licence used in the product → Third-Party Licenses'),
+                 L('6220','Onboarding workshop','R&D',500,0,.68,'Unclear: training could be R&D Tools & Cloud'),
+                 L('1420','Input VAT, reverse charge','—',851,0,.95,'Self-assessed 23%, deductible'),
+                 L('2220','Output VAT, reverse charge','—',0,851,.95,'Self-assessed 23%, payable'),
+                 L('2010-0044','Lumen Analytics GmbH','—',0,3700,.99,'Net amount owed; no VAT on the invoice') ] },
+ { id:'miss', title:'Missing data', desc:'No number, no due date', file:'orbit-office-scan.png', fnote:'scan', kind:'invoice',
+   type:'Purchase invoice', paidBy:'Company', vendor:'Orbit Office Supplies Sp. z o.o.', addr:'ul. Prosta 51, Warsaw', taxId:'NIP 999-555-21-09', isNew:false,
+   sub:['2010-0007','Orbit Office Supplies Sp. z o.o.'], subWhat:'payables',
+   number:'', issue:'2026-11-26', due:'', dueSrc:'', currency:'PLN', vatRate:'23%',
+   lines:[['Printer paper A4, 40 reams',780],['Toner cartridges × 3',420]], net:1200, vat:276, gross:1476,
+   vat_:{st:'ok', aicr:.95, t:'VAT 23% · deductible', p:'Standard rate for office supplies; needs an invoice number.'},
+   missing:[{key:'number', field:'Invoice number', tip:'Needed for VAT and the duplicate check'},{key:'due', field:'Due date', tip:'If accepted: 30 days'}],
+   journal:()=>[ L('6240','Office supplies','G&A',eur(1200),0,.86,'Paper and toner → Software & Other G&A'),
+                 L('1420','Input VAT 23%','—',eur(276),0,.9,'Deductible VAT'),
+                 L('2010-0007','Orbit Office Supplies Sp. z o.o.','—',0,r2(eur(1200)+eur(276)),.99,'Gross amount owed to the vendor') ] }
+];
+const THUMBS = {
+ receipt:'<svg viewBox="0 0 34 44"><path d="M7 2h20v38l-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6L7 40z" fill="var(--soft)" stroke="var(--line2)"/><path d="M11 9h12M11 14h8M11 19h12" stroke="var(--tx3)" stroke-width="1.5"/><path d="M11 30h12" stroke="var(--tx)" stroke-width="1.8"/></svg>',
+ pl:'<svg viewBox="0 0 34 44"><rect x="4" y="2" width="26" height="40" rx="3" fill="var(--soft)" stroke="var(--line2)"/><path d="M9 9h9M9 17h16M9 22h16M9 27h11" stroke="var(--tx3)" stroke-width="1.5"/><path d="M17 35h8" stroke="var(--tx)" stroke-width="1.8"/></svg>',
+ dup:'<svg viewBox="0 0 34 44"><rect x="9" y="2" width="22" height="34" rx="3" fill="var(--soft)" stroke="var(--line2)"/><rect x="3" y="7" width="22" height="35" rx="3" fill="var(--card)" stroke="var(--line2)"/><path d="M7 15h14M7 20h14M7 25h9" stroke="var(--tx3)" stroke-width="1.5"/><circle cx="22" cy="35" r="5" fill="var(--card)" stroke="var(--neg)"/><path d="M20 35h4" stroke="var(--neg)" stroke-width="1.6"/></svg>',
+ eu:'<svg viewBox="0 0 34 44"><rect x="4" y="2" width="26" height="40" rx="3" fill="var(--soft)" stroke="var(--line2)"/><circle cx="13" cy="11" r="4.5" fill="none" stroke="var(--tx3)" stroke-dasharray="1.4 1.6"/><path d="M9 22h16M9 27h16M9 32h10" stroke="var(--tx3)" stroke-width="1.5"/></svg>',
+ miss:'<svg viewBox="0 0 34 44"><rect x="4" y="2" width="26" height="40" rx="3" fill="var(--soft)" stroke="var(--line2)"/><rect x="9" y="7" width="12" height="4" rx="1.5" fill="none" stroke="var(--amb)" stroke-dasharray="2 1.6"/><path d="M9 17h16M9 22h16" stroke="var(--tx3)" stroke-width="1.5"/><rect x="9" y="27" width="10" height="4" rx="1.5" fill="none" stroke="var(--amb)" stroke-dasharray="2 1.6"/></svg>'
+};
+
+/* ledger data */
+const mk = (je, posted, vendor, doc, acct, desc, dept, net, vat, sub, status='Posted', x={}) => {
+  const lines = [L(acct, desc, dept, net, 0, x.aicr ?? .95, x.why ?? 'Same as the vendor’s past invoices')];
+  if (vat) lines.push(L('1420','Input VAT 23%','—',vat,0,.98,'Deductible VAT'));
+  lines.push(L(sub[0], sub[1], '—', 0, r2(net+vat), .99, 'Gross amount owed'));
+  return {je, posted, vendor, doc, amount: status==='Reversed' ? -r2(net+vat) : r2(net+vat), status, lines, mine:!!x.mine, masked:!!x.masked, period:x.period||'Nov 2026'};
+};
+const SEED = [
+  mk('JE-2026-1188','06 Nov 10:12','Brightline Cloud Hosting B.V.','BCH-1187','5010','Kubernetes + storage, Nov','Cloud Operations',4920,0,['2010-0003','Brightline Cloud Hosting B.V.'],'Posted',{mine:true}),
+  mk('JE-2026-1187','06 Nov 09:58','Orbit Office Supplies Sp. z o.o.','OOS-77','6240','Office chairs','G&A',253.66,58.34,['2010-0007','Orbit Office Supplies Sp. z o.o.'],'Reversed',{mine:true}),
+  mk('JE-2026-1186','05 Nov 16:40','Visitor upload','… 7731','6040','(hidden)','Marketing',1850,425.5,['2010-0099','Visitor upload'],'Posted',{masked:true}),
+  mk('JE-2026-1185','05 Nov 11:02','Kestrel Legal LLP','KL-2291','6220','Contract review','G&A',6450,0,['2010-0005','Kestrel Legal LLP']),
+  mk('JE-2026-1184','04 Nov 09:15','Brightline Cloud Hosting B.V.','BCH-1162','5010','Kubernetes, Oct','Cloud Operations',4870,0,['2010-0003','Brightline Cloud Hosting B.V.'],'Posted',{period:'Oct 2026'}),
+  mk('JE-2026-1183','03 Nov 14:21','Atlas Workspace Sp. z o.o.','AW/11/2026','6230','Office rent, Nov','G&A',9800,2254,['2010-0001','Atlas Workspace Sp. z o.o.']),
+  mk('JE-2026-1182','31 Oct 10:48','Pixel & Co Marketing','PX-0918','6040','Campaign design, Oct','Marketing',2150,494.5,['2010-0009','Pixel & Co Marketing'],'Posted',{period:'Oct 2026'}),
+];
+const KEY = 'ais.mock.ledger.v2';
+const store = { get(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch{ return []; } }, set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch{} } };
+const allEntries = () => [...store.get(), ...SEED];
+
+const $ = id => document.getElementById(id);
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 2200); };
+
+/* colour mode: dark → light → auto, like Forecast Studio */
+const MODES = ['dark','light','system'];
+const ICON = {dark:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  light:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  system:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'};
+function setMode(m){ document.documentElement.dataset.mode = m; try{ localStorage.setItem('ais.theme', m); }catch{}
+  $('mode').innerHTML = ICON[m]; $('mode').title = 'Colour mode: ' + (m==='system'?'auto':m); }
+setMode((()=>{ try{ return localStorage.getItem('ais.theme') || 'dark'; }catch{ return 'dark'; } })());
+$('mode').onclick = () => setMode(MODES[(MODES.indexOf(document.documentElement.dataset.mode)+1)%3]);
+
+/* tabs */
+function showTab(name){
+  document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab===name));
+  $('process').hidden = name!=='process'; $('ledger').hidden = name!=='ledger'; $('detail').hidden = true;
+  if (name==='ledger') renderLedger();
+}
+document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => { history.replaceState(null,'',location.pathname); showTab(t.dataset.tab); });
+
+/* start */
+$('samples').innerHTML = SAMPLES.map(s => `<button class="sample" draggable="true" data-id="${s.id}">${THUMBS[s.id]}<div><b>${esc(s.title)}</b><span>${esc(s.desc)}</span></div></button>`).join('');
+document.querySelectorAll('.sample').forEach(b => {
+  b.onclick = () => startRun(b.dataset.id);
+  b.ondragstart = e => { e.dataTransfer.setData('text/plain', b.dataset.id); e.dataTransfer.effectAllowed = 'copy'; };
+});
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over');
+  const id = e.dataTransfer.getData('text/plain');
+  if (SAMPLES.some(s => s.id===id)) startRun(id); else if (e.dataTransfer.files.length) ownFile(e.dataTransfer.files[0].name); };
+$('file').onchange = e => { if (e.target.files[0]) ownFile(e.target.files[0].name); };
+function ownFile(name){ toast('Mockup: your file runs the same steps; showing a sample.'); startRun('pl', name); }
+
+/* review */
+let S = null;
+function startRun(id, ownName){
+  const s = SAMPLES.find(x => x.id===id);
+  S = { s, v:{ vendor:s.vendor, taxId:s.taxId, type:s.type, paidBy:s.paidBy, number:s.number, issue:s.issue, due:s.due, net:s.net, vat:s.vat, gross:s.gross, buyerTax:'' },
+        journal: s.journal().map(l => ({...l})), accepted:{}, open:{}, dup: s.duplicate ? {state:'open', reason:''} : null };
+  $('start').hidden = true; $('run').hidden = false;
+  $('fname').textContent = ownName || s.file; $('fnote').textContent = s.fnote;
+  $('review').innerHTML = '';
+  const steps = [...document.querySelectorAll('.step')];
+  const mark = k => steps.forEach((el,i) => { el.classList.toggle('done', i<k); el.classList.toggle('now', i===k); });
+  $('runs').textContent = Math.max(0, +$('runs').textContent - 1);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ mark(3); renderReview(); return; }
+  mark(0); setTimeout(()=>mark(1),400); setTimeout(()=>mark(2),800); setTimeout(()=>{ mark(3); renderReview(); },1200);
+}
+$('cancel').onclick = () => { $('run').hidden = true; $('start').hidden = false; S = null; };
+
+function paperHTML(s){
+  const money = n => (s.currency==='EUR' ? '€' : '') + fmt(n) + (s.currency==='PLN' ? ' zł' : '');
+  if (s.kind==='receipt') return `<div class="paper receipt">
+    <div style="text-align:center"><h4>${esc(s.vendor.toUpperCase())}</h4>${esc(s.addr)}<br>${esc(s.taxId)}<br>PARAGON FISKALNY</div><div class="gap"></div>
+    <div>2026-11-28 21:47 &nbsp; nr ${esc(s.number)}</div><div class="gap"></div>
+    ${s.lines.map(l=>`<div class="pl"><span>${esc(l[0])}</span><span>${fmt(l[1]*1.08)}</span></div>`).join('')}
+    <div class="pl"><span>PTU B 8%</span><span>${fmt(s.vat)}</span></div>
+    <div class="pl tot"><span>SUMA PLN</span><span>${fmt(s.gross)}</span></div>
+    <div class="note">NIP nabywcy: <span class="miss">brak</span><br>“R&amp;D team Q4 — M. Nowak”</div></div>`;
+  return `<div class="paper">
+    <div style="display:flex;justify-content:space-between;gap:12px"><div><h4>${esc(s.vendor)}</h4>${esc(s.addr)}<br>${esc(s.taxId)}</div>
+      <div style="text-align:right"><b>${s.id==='eu'?'Rechnung':'Invoice'}</b><br>No. ${s.number?esc(s.number):'<span class="miss">missing</span>'}<br>${esc(s.issue)}<br>Due ${s.due?esc(s.due):'<span class="miss">missing</span>'}</div></div>
+    <div class="gap"></div><div>Bill to: <b>${COMPANY}</b><br>NIP 999-000-11-22</div><div class="gap"></div>
+    ${s.lines.map(l=>`<div class="pl"><span>${esc(l[0])}</span><span>${money(l[1])}</span></div>`).join('')}
+    <div class="pl"><span>Net</span><span>${money(s.net)}</span></div>
+    <div class="pl"><span>${s.rc?'VAT — reverse charge':'VAT '+esc(s.vatRate)}</span><span>${money(s.vat)}</span></div>
+    <div class="pl tot"><span>Total ${s.currency}</span><span>${money(s.gross)}</span></div>
+    ${s.rc?`<div class="note">${s.id==='eu'?'Steuerschuldnerschaft des Leistungsempfängers':'Reverse charge'}</div>`:''}</div>`;
+}
+const aicr = a => `<span class="aicr ${a>=.9?'':a>=.7?'mid':'lo'}" title="AI confidence rate">${Math.round(a*100)}%</span>`;
+function acctOptions(sel, sub){
+  const opts = [...ACCOUNTS]; if (sub && !opts.some(a=>a[0]===sub[0])) opts.splice(sub[0].startsWith('2310')?4:2,0,[sub[0], sub[1]]);
+  return opts.map(a=>`<option value="${a[0]}"${a[0]===sel?' selected':''}>${a[0]} ${esc(a[1])}</option>`).join('');
+}
+
+function renderReview(){
+  const {s, v} = S, isPLN = s.currency==='PLN', mkeys = s.missing.map(m=>m.key);
+  const row = (label, key, o={}) => {
+    const miss = mkeys.includes(key), m = s.missing.find(x=>x.key===key);
+    const val = o.r ? fmt(v[key]) : v[key];
+    const ctl = o.select ? `<select data-k="${key}">${o.select.map(x=>`<option${x===v[key]?' selected':''}>${x}</option>`).join('')}</select>`
+              : o.html ? o.html
+              : `<input data-k="${key}" class="${o.r?'num':''}" value="${esc(val)}" placeholder="${miss?'Missing':'\u2014'}">`;
+    return `<div class="kr${miss?' missing':''}${o.b?' b':''}" data-f="${key}"><span class="kl">${label}${o.note?`<span class="kn">${o.note}</span>`:''}${miss?`<span class="why" tabindex="0" data-tip="${esc(m.tip)}">?</span>`:''}</span><span class="kv">${miss?`<label class="acc" title="Post without it"><input type="checkbox" data-acc="${key}">Accept</label>`:''}${ctl}</span></div>`;
+  };
+  $('review').innerHTML = `
+  <div class="top3">
+    <div class="card doc" id="doc">${paperHTML(s)}<span class="zoom">Click to enlarge</span></div>
+    <div class="card pane">
+      <div class="h">Invoice details</div>
+      <div class="kgrid">
+        <div class="grp"><div class="gh">Vendor</div>
+          ${row('Name','vendor')}
+          ${row('Tax ID','taxId')}
+          ${row('Status','st',{html:`<span class="tag">${s.isNew?'New vendor':'Existing vendor'}</span>`})}
+          ${row('Subaccount','sub',{html:`<span class="num">${esc(s.sub[0])}</span>`})}
+          <div class="kfoot">${s.isNew?'Created on posting · ':''}reports show ${s.sub[0].slice(0,4)} only</div>
+        </div>
+        <div class="grp"><div class="gh">Document</div>
+          ${row('Type','type',{select:['Purchase invoice','Receipt']})}
+          ${row('Number','number')}
+          ${row('Issue date','issue')}
+          ${row('Due date','due',{note: s.due&&s.dueSrc ? esc(s.dueSrc) : ''})}
+          ${row('Paid by','paidBy',{select:['Company','Employee']})}
+          ${mkeys.includes('buyerTax') ? row('Buyer NIP','buyerTax') : ''}
+        </div>
+        <div class="grp"><div class="gh">Amounts · ${s.currency}</div>
+          ${row('Net','net',{r:true})}
+          ${row(s.rc?'VAT (RC)':'VAT '+s.vatRate,'vat',{r:true})}
+          ${row('Gross','gross',{r:true})}
+          ${isPLN?row('NBP rate','rate',{html:`<span class="num">${NBP}</span>`, note:NBP_DAY}):row('Currency','cur',{html:'EUR'})}
+          ${row('Total EUR','eurt',{b:true, html:`<span class="num" id="eurbox">${fmt(isPLN?eur(v.gross):v.gross)}</span>`})}
+        </div>
+      </div>
+    </div>
+    <div class="card pane checks"><div class="h">Checks <span class="r" id="chksum"></span></div><div id="checks"></div></div>
+  </div>
+  <div class="card pane">
+    <div class="h">Journal entry · Nov 2026 · EUR <span class="r legend"><b style="color:var(--tx2);font-weight:500">AICR</b> AI confidence rate ${aicr(.95).replace('95%','90+')} ${aicr(.8).replace('80%','70–89')} ${aicr(.5).replace('50%','<70')}</span></div>
+    <table class="je"><colgroup><col style="width:27%"><col><col class="dept" style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:84px"><col style="width:26px"></colgroup>
+      <thead><tr><th>Account</th><th>Description</th><th class="dept">Department</th><th class="r">Debit</th><th class="r">Credit</th><th>AICR</th><th></th></tr></thead>
+      <tbody id="jrows"></tbody>
+      <tfoot><tr><td><button class="lnk" id="addl">+ Add line</button></td><td></td><td class="dept"></td><td class="r num" id="tdr"></td><td class="r num" id="tcr"></td><td colspan="2"><span class="bal" id="bal"></span></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="actions"><span class="st" id="st"></span><button class="btn" id="reject">Reject</button><button class="btn pri" id="post">Approve and post</button></div>`;
+  renderJournal(); renderChecks(); updateDerived();
+  $('review').querySelectorAll('.kr [data-k]').forEach(el => el.addEventListener(el.tagName==='SELECT'?'change':'input', () => setVal(el.dataset.k, el.value)));
+  $('review').querySelectorAll('[data-acc]').forEach(cb => cb.onchange = () => { S.accepted[cb.dataset.acc] = cb.checked; markMissing(); updateDerived(); });
+  $('doc').onclick = () => { const m = document.createElement('div'); m.className='modal'; m.innerHTML = paperHTML(s); m.onclick = () => m.remove(); document.body.append(m); };
+  $('addl').onclick = () => { S.journal.push(L('6240','','—',0,0,null,'')); renderJournal(); updateDerived(); };
+  $('reject').onclick = () => { toast('Rejected: nothing posted.'); $('cancel').click(); };
+  $('post').onclick = post;
+  markMissing();
+}
+function setVal(k, val){
+  S.v[k] = ['net','vat','gross'].includes(k) ? parseFloat(String(val).replace(/,/g,''))||0 : val;
+  markMissing(); renderChecks(); updateDerived();
+}
+function markMissing(){ S.s.missing.forEach(m => { const f = document.querySelector(`[data-f="${m.key}"]`); if (f) f.classList.toggle('missing', !(S.v[m.key] || S.accepted[m.key])); }); }
+function renderJournal(){
+  $('jrows').innerHTML = S.journal.map((l,i)=>`<tr>
+    <td><select data-j="${i}" data-c="acct" title="${esc(l.acct)}">${acctOptions(l.acct, S.s.sub)}</select></td>
+    <td><input data-j="${i}" data-c="desc" value="${esc(l.desc)}" title="${esc(l.desc)}"></td>
+    <td class="dept"><select data-j="${i}" data-c="dept">${DEPTS.map(d=>`<option${d===l.dept?' selected':''}>${d}</option>`).join('')}</select></td>
+    <td><input class="r num" data-j="${i}" data-c="dr" value="${l.dr?fmt(l.dr):''}"></td>
+    <td><input class="r num" data-j="${i}" data-c="cr" value="${l.cr?fmt(l.cr):''}"></td>
+    <td>${l.aicr!=null?aicr(l.aicr)+`<span class="why" tabindex="0" data-tip="${esc(l.why)}">i</span>`:'<span class="mut" style="font-size:12px">manual</span>'}</td>
+    <td><button class="x" data-del="${i}" title="Remove line">×</button></td></tr>`).join('');
+  $('jrows').querySelectorAll('[data-j]').forEach(el => el.addEventListener(el.tagName==='SELECT'?'change':'input', () => {
+    const l = S.journal[+el.dataset.j], c = el.dataset.c;
+    l[c] = (c==='dr'||c==='cr') ? parseFloat(el.value.replace(/,/g,''))||0 : el.value;
+    if (c!=='desc' && l.aicr!=null && c!=='dr' && c!=='cr') l.aicr = null;
+    updateDerived(); }));
+  $('jrows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.journal.splice(+b.dataset.del,1); renderJournal(); updateDerived(); });
+}
+function checksList(){
+  const {s, v} = S, out = [];
+  const sum = s.lines.reduce((a,l)=>a+l[1],0);
+  const ok = Math.abs(sum - v.net) < .005 && Math.abs(v.net + v.vat - v.gross) < .005;
+  out.push({id:'add', st: ok?'ok':'bad', t: ok?'Lines add up':'Amounts don’t add up', p:`Lines ${fmt(sum)} · net ${fmt(v.net)} + VAT ${fmt(v.vat)} = ${fmt(v.net+v.vat)} vs gross ${fmt(v.gross)}`});
+  if (!String(v.vendor).trim()) out.push({id:'ven', st:'bad', t:'Vendor is required', p:'Enter the vendor to post.'});
+  if (S.dup){
+    const d = s.duplicate;
+    if (S.dup.state==='open') out.push({id:'dup', st:'bad', t:`Duplicate of ${d.je}`, p:`Same vendor, number and amount, posted ${d.when}.`, act:`<button class="btn sm" id="dupcancel">Cancel upload</button><button class="btn sm" id="dupnot">Not a duplicate</button>`, show:true});
+    else out.push({id:'dup', st: S.dup.reason.trim()?'warn':'bad', t:'Not a duplicate?', p:'Give the reason; it is saved with the posting.', act:`<input id="dupreason" placeholder="Reason" value="${esc(S.dup.reason)}"><button class="btn sm" id="dupback">Back</button>`, show:true});
+  } else out.push({id:'dup', st:'ok', t:'No duplicate', p: v.number ? 'No posted invoice with this vendor, number and amount.' : 'Checked on vendor, amount and date (no number).'});
+  out.push({id:'per', st:'ok', t:'Period Nov 2026 open', p:`Issue date ${esc(v.issue)}.`});
+  out.push({id:'bill', st:'ok', t:'Billed to us', p: s.kind==='receipt' ? 'Paid by our employee for a staff event.' : `Addressed to ${COMPANY}.`});
+  out.push({id:'acr', st:'ok', t:'No open accrual', p:'Nothing to release for this vendor or cost.'});
+  out.push({id:'vat', st:s.vat_.st, t:s.vat_.t, p:s.vat_.p+' <i>AI assessment, not tax advice.</i>', aicr:s.vat_.aicr, show:true});
+  return out;
+}
+function renderChecks(){
+  const list = checksList();
+  $('checks').innerHTML = list.map(c=>`<div class="chk" data-c="${c.id}"><span class="dot ${c.st==='ok'?'':c.st}"></span><div class="t"><b>${c.t}</b>${(c.show||S.open[c.id])?`<p>${c.p}</p>`:''}${c.act?`<div class="act">${c.act}</div>`:''}</div>${c.aicr!=null?aicr(c.aicr):''}</div>`).join('');
+  const bad = list.filter(c=>c.st==='bad').length, warn = list.filter(c=>c.st==='warn').length;
+  $('chksum').textContent = bad ? `${bad} blocking` : warn ? `${list.length-warn} ok · ${warn} note` : 'all passed';
+  $('checks').querySelectorAll('.chk').forEach(el => el.onclick = ev => { if (ev.target.closest('button,input')) return; S.open[el.dataset.c] = !S.open[el.dataset.c]; renderChecks(); });
+  if ($('dupcancel')) $('dupcancel').onclick = () => { toast('Cancelled: the duplicate was not posted.'); $('cancel').click(); };
+  if ($('dupnot')) $('dupnot').onclick = () => { S.dup.state='reason'; renderChecks(); updateDerived(); $('dupreason').focus(); };
+  if ($('dupback')) $('dupback').onclick = () => { S.dup = {state:'open', reason:''}; renderChecks(); updateDerived(); };
+  if ($('dupreason')) $('dupreason').oninput = e => { S.dup.reason = e.target.value; updateDerived(); };
+}
+function updateDerived(){
+  const dr = r2(S.journal.reduce((a,l)=>a+(+l.dr||0),0)), cr = r2(S.journal.reduce((a,l)=>a+(+l.cr||0),0));
+  $('tdr').textContent = fmt(dr); $('tcr').textContent = fmt(cr);
+  const pay = S.journal.find(l => l.acct===S.s.sub[0]); if ($('eurbox') && pay) $('eurbox').textContent = fmt(pay.cr);
+  const bal = Math.abs(dr-cr) < .005 && dr>0;
+  $('bal').className = 'bal ' + (bal?'ok':'bad'); $('bal').textContent = bal ? '✓ balanced' : `off by ${fmt(Math.abs(dr-cr))}`;
+  const todo = [];
+  if (!bal) todo.push('balance the entry');
+  const open = S.s.missing.filter(m => !(S.v[m.key] || S.accepted[m.key])).length;
+  if (open) todo.push(`${open} missing field${open>1?'s':''}: fill or accept`);
+  if (S.dup && !(S.dup.state==='reason' && S.dup.reason.trim())) todo.push('decide on the duplicate');
+  if (checksList().some(c=>c.st==='bad' && c.id!=='dup')) todo.push('fix the amounts or vendor');
+  $('post').disabled = todo.length>0;
+  $('st').innerHTML = todo.length ? `<span class="dot warn" style="margin:0"></span>${todo.join(' · ')}` : `<span class="dot" style="margin:0"></span>Ready to post to Nov 2026`;
+}
+function post(){
+  const {s, v} = S, mine = store.get(), je = `JE-2026-${1189 + mine.length}`;
+  const now = new Date(), t = `16 Dec ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const accepted = s.missing.filter(m => !v[m.key] && S.accepted[m.key]).map(m => m.field);
+  const filled = s.missing.filter(m => v[m.key]).map(m => `${m.field}: ${v[m.key]}`);
+  const amount = r2(S.journal.reduce((a,l)=>a+(+l.cr||0),0) - (s.rc ? S.journal.filter(l=>l.acct==='2220').reduce((a,l)=>a+(+l.cr||0),0) : 0));
+  const e = { je, posted:t, vendor:v.vendor, doc:v.number||'(no number)', amount, status:'Posted', lines:S.journal, mine:true, period:'Nov 2026',
+    sample:s.id, accepted, filled, dupReason:S.dup?.reason||'', vat_:s.vat_, type:v.type, paidBy:v.paidBy,
+    hist:[[t,'Uploaded '+s.file],[t,'AI read and coded it'],[t,'Approved and posted by Guest-4821']] };
+  store.set([e, ...mine]); $('ledcnt').textContent = 312 + store.get().length;
+  $('review').innerHTML = `<div class="card success"><div class="big">✓</div><h2 style="margin:0 0 4px;font-size:18px;font-weight:600">Posted as ${je}</h2>
+    <div class="mut">${esc(v.vendor)} · ${esc(e.doc)} · €${fmt(amount)} · Nov 2026</div>
+    <div class="mut" style="font-size:12px;margin-top:4px">In Power BI after the next refresh</div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:center"><button class="btn" id="again">Process another</button><button class="btn pri" id="toled">View in Ledger</button></div></div>`;
+  document.querySelectorAll('.step').forEach(el => { el.classList.add('done'); el.classList.remove('now'); });
+  $('again').onclick = () => $('cancel').click();
+  $('toled').onclick = () => { $('cancel').click(); scope='mine'; openRow = je; showTab('ledger'); };
+}
+
+/* ledger */
+let scope = 'mine', openRow = null;
+document.querySelectorAll('[data-scope]').forEach(c => c.onclick = () => { scope = c.dataset.scope; renderLedger(); });
+$('q').oninput = () => renderLedger();
+$('csv').onclick = () => toast('Mockup: downloads the rows as CSV.');
+function acctName(code, e){
+  const a = ACCOUNTS.find(x=>x[0]===code); if (a) return a[1];
+  const ln = e.lines.find(l=>l.acct===code); return (code.startsWith('2310') ? 'Reimb. · ' : 'AP · ') + (ln ? ln.desc : '');
+}
+function renderLedger(){
+  document.querySelectorAll('[data-scope]').forEach(c => c.setAttribute('aria-selected', c.dataset.scope===scope));
+  const q = $('q').value.toLowerCase();
+  const rows = allEntries().filter(e => (scope==='all' || e.mine) && (!q || `${e.vendor} ${e.doc} ${e.je}`.toLowerCase().includes(q)));
+  $('ledrows').innerHTML = rows.map(e => { const open = openRow===e.je;
+    return `<tr class="row${open?' open':''}" data-je="${e.je}"><td class="num"><span class="chev">›</span> ${e.posted}</td><td class="num">${e.je}</td><td>${esc(e.vendor)} · ${esc(e.doc)}</td><td class="r num">${e.amount<0?'−':''}${fmt(Math.abs(e.amount))}</td><td><span class="status ${e.status==='Posted'?'':'rv'}">${e.status}</span></td>
+      <td class="r">${e.mine&&e.status==='Posted'?`<button class="btn sm" data-rev="${e.je}">Reverse</button>`:''}</td></tr>
+      ${open?`<tr class="exp"><td colspan="6"><table class="inner"><thead><tr><th>Account</th><th>Description</th><th>Department</th><th class="r">Debit</th><th class="r">Credit</th></tr></thead><tbody>
+        ${e.lines.map(l=>`<tr><td class="num">${esc(l.acct)} ${esc(acctName(l.acct, e))}</td><td>${esc(l.desc)}</td><td>${esc(l.dept)}</td><td class="r num">${l.dr?fmt(l.dr):''}</td><td class="r num">${l.cr?fmt(l.cr):''}</td></tr>`).join('')}</tbody></table>
+        <div class="expfoot"><span>${e.period} · reports show control accounts only</span><a href="#detail=${e.je}" target="_blank" rel="noopener">See details ↗</a></div></td></tr>`:''}`;
+  }).join('') || `<tr><td colspan="6" class="mut" style="padding:24px">Nothing yet. Post a sample from Process.</td></tr>`;
+  $('lnote').textContent = scope==='all' ? `${rows.length} of ${312 + store.get().length} entries shown · other visitors’ uploads are masked` : 'Your postings from this browser · removed after 30 days';
+  $('ledrows').querySelectorAll('tr.row').forEach(tr => tr.onclick = ev => { if (ev.target.closest('button')) return; openRow = openRow===tr.dataset.je ? null : tr.dataset.je; renderLedger(); });
+  const framed = (()=>{ try{ return window.top !== window; }catch{ return true; } })();
+  if (framed) $('ledrows').querySelectorAll('.expfoot a').forEach(a => a.onclick = ev => { ev.preventDefault(); renderDetail(a.getAttribute('href').split('=')[1]); window.scrollTo(0,0); toast('In the app this opens in a new tab.'); });
+  $('ledrows').querySelectorAll('[data-rev]').forEach(b => b.onclick = () => toast(`Mockup: reverses ${b.dataset.rev} in the open period.`));
+}
+
+/* detail page */
+function renderDetail(je){
+  const e = allEntries().find(x => x.je===je);
+  document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab==='ledger'));
+  $('process').hidden = true; $('ledger').hidden = true; const d = $('detail'); d.hidden = false;
+  if (!e){ d.innerHTML = `<div class="card" style="padding:16px">Entry ${esc(je)} was not found in this browser.</div>`; return; }
+  const s = e.sample ? SAMPLES.find(x=>x.id===e.sample) : null;
+  const dr = e.lines.reduce((a,l)=>a+(+l.dr||0),0), cr = e.lines.reduce((a,l)=>a+(+l.cr||0),0);
+  const hist = e.hist || [[e.posted,'Uploaded, read and coded by AI'],[e.posted,'Approved and posted'], ...(e.status==='Reversed'?[['06 Nov 10:05','Reversed: wrong period']]:[])];
+  const low = e.lines.filter(l=>l.aicr!=null).map(l=>l.aicr);
+  d.innerHTML = `<div class="dhead"><a href="#" id="back" style="font-size:12.5px;color:var(--acc);text-decoration:none">← Ledger</a><h1>${esc(e.vendor)} · ${esc(e.doc)}</h1><div class="mut">${esc(e.type||'Purchase invoice')}${e.paidBy==='Employee'?' · paid by employee':''} · ${e.je}</div></div>
+   <div class="kpis"><div class="card kpi"><small>Amount</small><b class="num">€${fmt(Math.abs(e.amount))}</b></div><div class="card kpi"><small>Posted</small><b>${e.posted}</b></div><div class="card kpi"><small>Period</small><b>${e.period}</b></div><div class="card kpi"><small>Status</small><b>${e.status}</b></div><div class="card kpi"><small>Lowest AICR</small><b>${low.length?Math.round(Math.min(...low)*100)+'%':'—'}</b></div></div>
+   <div class="dgrid"><div>${s ? `<div class="card" style="padding:10px">${paperHTML(s)}</div>` : `<div class="card mut">${e.masked?'Visitor upload: vendor, number, descriptions and AI reasons are hidden.':'Seed invoice: no file stored.'}</div>`}
+      <div class="card"><div class="h">History</div><ul class="hist">${hist.map(h=>`<li><span class="mut num">${h[0]}</span><span>${esc(h[1])}</span></li>`).join('')}</ul></div></div>
+    <div>
+     <div class="card"><div class="h">Journal entry <span class="r">EUR</span></div>
+      <table class="je"><colgroup><col style="width:30%"><col><col style="width:16%"><col style="width:13%"><col style="width:13%"><col style="width:84px"></colgroup>
+      <thead><tr><th>Account</th><th>Description</th><th>Department</th><th class="r">Debit</th><th class="r">Credit</th><th>AICR</th></tr></thead><tbody>
+      ${e.lines.map(l=>`<tr><td class="num">${esc(l.acct)} ${esc(acctName(l.acct,e))}</td><td>${esc(l.desc)}</td><td>${esc(l.dept)}</td><td class="r num">${l.dr?fmt(l.dr):''}</td><td class="r num">${l.cr?fmt(l.cr):''}</td><td>${l.aicr!=null?aicr(l.aicr)+(e.masked?'':`<span class="why" tabindex="0" data-tip="${esc(l.why)}">i</span>`):'<span class="mut" style="font-size:12px">manual</span>'}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td></td><td></td><td class="r mut">Totals</td><td class="r num">${fmt(dr)}</td><td class="r num">${fmt(cr)}</td><td></td></tr></tfoot></table></div>
+     <div class="card"><div class="h">Checks and decisions</div>
+      <div class="chk"><span class="dot"></span><div class="t"><b>Lines add up · no duplicate · period open · billed to us · no open accrual</b></div></div>
+      ${e.vat_?`<div class="chk"><span class="dot ${e.vat_.st==='ok'?'':e.vat_.st}"></span><div class="t"><b>${esc(e.vat_.t)}</b><p>${esc(e.vat_.p)} AI assessment, not tax advice.</p></div>${aicr(e.vat_.aicr)}</div>`:''}
+      ${(e.accepted||[]).map(a=>`<div class="chk"><span class="dot warn"></span><div class="t"><b>Accepted missing: ${esc(a)}</b></div></div>`).join('')}
+      ${(e.filled||[]).map(a=>`<div class="chk"><span class="dot"></span><div class="t"><b>Filled in by hand</b><p>${esc(a)}</p></div></div>`).join('')}
+      ${e.dupReason?`<div class="chk"><span class="dot warn"></span><div class="t"><b>Marked not a duplicate</b><p>${esc(e.dupReason)}</p></div></div>`:''}
+     </div></div></div>`;
+  $('back').onclick = ev => { ev.preventDefault(); history.replaceState(null,'',location.pathname); showTab('ledger'); };
+}
+
+$('ledcnt').textContent = 312 + store.get().length;
+function route(){ const m = location.hash.match(/^#detail=(.+)$/); if (m) renderDetail(decodeURIComponent(m[1])); }
+window.addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>

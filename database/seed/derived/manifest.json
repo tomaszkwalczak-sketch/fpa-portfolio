@@ -1,0 +1,208 @@
+{
+  "note": "Derived from database/seed/legacy by seed/derive_new_tables.py (synthetic data). Do not edit by hand.",
+  "tables": {
+    "Capex": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "CapexCategory",
+          "str"
+        ],
+        [
+          "Amount",
+          "decimal(18,2)"
+        ]
+      ],
+      "rows": 72,
+      "sha256": "e0468a0902e5b9f65b2b2928ec33a22ec2e202fc109f5a67c967d86dc3e87a7f",
+      "decimal_sums": {
+        "Amount": "1326939.49"
+      }
+    },
+    "FxRate": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "Currency",
+          "str"
+        ],
+        [
+          "RateToEur",
+          "decimal(9,6)"
+        ]
+      ],
+      "rows": 72,
+      "sha256": "424881b6515b0bf3ff020e50a63f39650070e1de4b5262c3a918d36dadddeecb",
+      "decimal_sums": {
+        "RateToEur": "69.414916"
+      }
+    },
+    "Pipeline": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "RegionKey",
+          "int"
+        ],
+        [
+          "PipelineCreatedARR",
+          "decimal(18,2)"
+        ],
+        [
+          "WonARR",
+          "decimal(18,2)"
+        ],
+        [
+          "LostARR",
+          "decimal(18,2)"
+        ],
+        [
+          "AvgSalesCycleMonths",
+          "decimal(4,1)"
+        ]
+      ],
+      "rows": 96,
+      "sha256": "cb4463d4a95d459cf054241bd88c0fd7e167dfeae01ef07f6e311c778572694c",
+      "decimal_sums": {
+        "PipelineCreatedARR": "28952500.49",
+        "WonARR": "6010551.00",
+        "LostARR": "21515271.75",
+        "AvgSalesCycleMonths": "289.3"
+      }
+    },
+    "PipelineDeal": {
+      "columns": [
+        [
+          "DealKey",
+          "int"
+        ],
+        [
+          "DealName",
+          "str"
+        ],
+        [
+          "RegionKey",
+          "int"
+        ],
+        [
+          "ProductKey",
+          "int"
+        ],
+        [
+          "SegmentKey",
+          "int"
+        ],
+        [
+          "CreatedDateKey",
+          "int"
+        ],
+        [
+          "ExpectedCloseDateKey",
+          "int"
+        ],
+        [
+          "Stage",
+          "str"
+        ],
+        [
+          "Probability",
+          "decimal(5,4)"
+        ],
+        [
+          "ARR",
+          "decimal(18,2)"
+        ]
+      ],
+      "rows": 34,
+      "sha256": "4972956953090196aada16e1acf644552d78c8467a79d0d0d0ae3da10a148a86",
+      "decimal_sums": {
+        "Probability": "13.1500",
+        "ARR": "2827100.00"
+      }
+    },
+    "WorkingCapital": {
+      "columns": [
+        [
+          "DateKey",
+          "int"
+        ],
+        [
+          "ScenarioKey",
+          "int"
+        ],
+        [
+          "Billings",
+          "decimal(18,2)"
+        ],
+        [
+          "CashCollected",
+          "decimal(18,2)"
+        ],
+        [
+          "AccountsReceivable",
+          "decimal(18,2)"
+        ],
+        [
+          "DeferredRevenue",
+          "decimal(18,2)"
+        ],
+        [
+          "SupplierSpend",
+          "decimal(18,2)"
+        ],
+        [
+          "SupplierPayments",
+          "decimal(18,2)"
+        ],
+        [
+          "AccountsPayable",
+          "decimal(18,2)"
+        ],
+        [
+          "OtherWorkingCapital",
+          "decimal(18,2)"
+        ],
+        [
+          "OpeningAccountsReceivable",
+          "decimal(18,2)"
+        ],
+        [
+          "OpeningDeferredRevenue",
+          "decimal(18,2)"
+        ],
+        [
+          "OpeningAccountsPayable",
+          "decimal(18,2)"
+        ]
+      ],
+      "rows": 24,
+      "sha256": "f7fab0b746fe4f5ba1d71e28403142e25e3f4a2e5557508156339e9d1ba9a6fb",
+      "decimal_sums": {
+        "Billings": "55676765.96",
+        "CashCollected": "53248264.40",
+        "AccountsReceivable": "91438473.88",
+        "DeferredRevenue": "178952307.77",
+        "SupplierSpend": "14937316.27",
+        "SupplierPayments": "14653878.71",
+        "AccountsPayable": "17137432.04",
+        "OtherWorkingCapital": "0.00",
+        "OpeningAccountsReceivable": "89009972.32",
+        "OpeningDeferredRevenue": "175461990.64",
+        "OpeningAccountsPayable": "16853994.48"
+      }
+    }
+  }
+}

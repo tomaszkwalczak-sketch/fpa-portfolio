@@ -1,0 +1,4 @@
+// keys: 1
+// ARR, bridge and customers by month
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "ARR", [ARR], "ARR (budget)", [ARR (budget)], "ARR (forecast)", [ARR (forecast)], "MRR", [MRR], "Net New ARR", [Net New ARR], "Net New ARR (budget)", [Net New ARR (budget)], "Net New ARR (forecast)", [Net New ARR (forecast)], "New Business ARR", [New Business ARR], "Expansion ARR", [Expansion ARR], "Churned ARR", [Churned ARR], "Customers", [Customers], "ARR Bridge Check", [ARR Bridge Check])

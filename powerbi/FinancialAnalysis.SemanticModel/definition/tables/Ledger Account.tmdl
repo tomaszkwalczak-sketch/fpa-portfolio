@@ -1,0 +1,41 @@
+/// SYNTHETIC. Ledger accounts used by the invoice journal: the 18 P&L accounts plus the balance-sheet accounts Bank, Input VAT and Accounts Payable.
+table 'Ledger Account'
+	lineageTag: 4fa1ee78-d4cc-46e4-a2eb-b8bb411ef1e6
+
+	column 'Ledger Account Code'
+		dataType: string
+		lineageTag: 0b7e4e34-b317-4ecd-8449-ea092a563a8b
+		summarizeBy: none
+		sourceColumn: LedgerAccountCode
+
+	column 'Ledger Account Name'
+		dataType: string
+		lineageTag: a73b5c71-d329-4c8f-9263-4e476806bdec
+		summarizeBy: none
+		sourceColumn: LedgerAccountName
+
+	/// P&L or Balance sheet.
+	column 'Account Class'
+		dataType: string
+		lineageTag: c122ffde-3b4b-4511-85a7-bb2014475f44
+		summarizeBy: none
+		sourceColumn: AccountClass
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3fe18e34-d732-4c46-8077-1e192dc25d22
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	partition 'Ledger Account' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "LedgerAccount"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"LedgerAccountCode", "LedgerAccountName", "AccountClass", "AccountKey"})
+				in
+				    Selected
+

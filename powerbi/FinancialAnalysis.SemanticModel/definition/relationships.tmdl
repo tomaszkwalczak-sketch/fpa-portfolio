@@ -1,0 +1,113 @@
+relationship 'Financials_Date Key_Date_Date Key'
+	fromColumn: Financials.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'Financials_Scenario Key_Scenario_Scenario Key'
+	fromColumn: Financials.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 'Financials_Account Key_Account_Account Key'
+	fromColumn: Financials.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship 'Financials_Department Key_Department_Department Key'
+	fromColumn: Financials.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 'Financials_Region Key_Region_Region Key'
+	fromColumn: Financials.'Region Key'
+	toColumn: Region.'Region Key'
+
+relationship 'Financials_Product Key_Product_Product Key'
+	fromColumn: Financials.'Product Key'
+	toColumn: Product.'Product Key'
+
+relationship 'Financials_Segment Key_Customer Segment_Segment Key'
+	fromColumn: Financials.'Segment Key'
+	toColumn: 'Customer Segment'.'Segment Key'
+
+relationship 'Recurring Revenue_Date Key_Date_Date Key'
+	fromColumn: 'Recurring Revenue'.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'Recurring Revenue_Scenario Key_Scenario_Scenario Key'
+	fromColumn: 'Recurring Revenue'.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 'Recurring Revenue_Region Key_Region_Region Key'
+	fromColumn: 'Recurring Revenue'.'Region Key'
+	toColumn: Region.'Region Key'
+
+relationship 'Recurring Revenue_Product Key_Product_Product Key'
+	fromColumn: 'Recurring Revenue'.'Product Key'
+	toColumn: Product.'Product Key'
+
+relationship 'Recurring Revenue_Segment Key_Customer Segment_Segment Key'
+	fromColumn: 'Recurring Revenue'.'Segment Key'
+	toColumn: 'Customer Segment'.'Segment Key'
+
+relationship 'Headcount_Date Key_Date_Date Key'
+	fromColumn: Headcount.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'Headcount_Scenario Key_Scenario_Scenario Key'
+	fromColumn: Headcount.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 'Headcount_Department Key_Department_Department Key'
+	fromColumn: Headcount.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 'Cash Flow_Date Key_Date_Date Key'
+	fromColumn: 'Cash Flow'.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'Cash Flow_Scenario Key_Scenario_Scenario Key'
+	fromColumn: 'Cash Flow'.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 'Forecast Accuracy_Scenario Key_Scenario_Scenario Key'
+	fromColumn: 'Forecast Accuracy'.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 'Forecast Accuracy_Date Key_Date_Date Key'
+	fromColumn: 'Forecast Accuracy'.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'AP Invoice_Vendor Key_AP Vendor_Vendor Key'
+	fromColumn: 'AP Invoice'.'Vendor Key'
+	toColumn: 'AP Vendor'.'Vendor Key'
+
+relationship 'AP Invoice_Posting Date Key_Date_Date Key'
+	fromColumn: 'AP Invoice'.'Posting Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'AP Invoice Line_Invoice Key_AP Invoice_Invoice Key'
+	fromColumn: 'AP Invoice Line'.'Invoice Key'
+	toColumn: 'AP Invoice'.'Invoice Key'
+
+relationship 'AP Invoice Line_Account Key_Account_Account Key'
+	fromColumn: 'AP Invoice Line'.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship 'AP Invoice Line_Department Key_Department_Department Key'
+	fromColumn: 'AP Invoice Line'.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 'AP Invoice Line_Region Key_Region_Region Key'
+	fromColumn: 'AP Invoice Line'.'Region Key'
+	toColumn: Region.'Region Key'
+
+relationship 'AP Journal Line_Invoice Key_AP Invoice_Invoice Key'
+	fromColumn: 'AP Journal Line'.'Invoice Key'
+	toColumn: 'AP Invoice'.'Invoice Key'
+
+relationship 'AP Journal Line_Posting Date Key_Date_Date Key'
+	isActive: false
+	fromColumn: 'AP Journal Line'.'Posting Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 'AP Journal Line_Ledger Account Code_Ledger Account_Ledger Account Code'
+	fromColumn: 'AP Journal Line'.'Ledger Account Code'
+	toColumn: 'Ledger Account'.'Ledger Account Code'
+

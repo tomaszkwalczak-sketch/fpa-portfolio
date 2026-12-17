@@ -1,0 +1,31 @@
+{
+  "note": "Static plan.Setting values. Working-capital parameters are derived from demo.WorkingCapital by load_settings.py. Edit the covenant schedule here, never in code.",
+  "settings": [
+    {"key": "Covenant.MinLtmEbitda.2026-12-31", "value": "2500000", "description": "Minimum LTM EBITDA (stepped covenant), EUR, test date Dec-26"},
+    {"key": "Covenant.MinLtmEbitda.2027-03-31", "value": "2750000", "description": "Minimum LTM EBITDA (stepped covenant), EUR, test date Mar-27"},
+    {"key": "Covenant.MinLtmEbitda.2027-06-30", "value": "3000000", "description": "Minimum LTM EBITDA (stepped covenant), EUR, test date Jun-27"},
+    {"key": "Covenant.MinLtmEbitda.2027-09-30", "value": "3350000", "description": "Minimum LTM EBITDA (stepped covenant), EUR, test date Sep-27"},
+    {"key": "Covenant.MinLtmEbitda.FlatAfter", "value": "3350000", "description": "Minimum LTM EBITDA, EUR, for every test date after the last scheduled one"},
+    {"key": "Covenant.MinLiquidity", "value": "5000000", "description": "Minimum liquidity (lowest month-end cash in the quarter), EUR"},
+    {"key": "Covenant.RevolverFacility", "value": "5000000", "description": "Revolving credit facility, EUR (undrawn)"},
+    {"key": "Covenant.MaxNetLeverage", "value": "3.0", "description": "Maximum net debt / LTM EBITDA, times"},
+    {"key": "Publish.MaxPerSessionPerDay", "value": "3", "description": "Versions one visitor session may publish a day"},
+    {"key": "Publish.KeepVisitorVersions", "value": "20", "description": "Newest visitor versions kept in rpt; older ones are archived"},
+    {"key": "Ap.Cleanup.MaxAgeDays", "value": "30", "description": "Visitor invoices older than this are deleted by ap.usp_Cleanup"},
+    {"key": "Ap.Cleanup.KeepNewest", "value": "300", "description": "Newest visitor invoices kept by ap.usp_Cleanup"},
+    {"key": "AiDailyCap", "value": "60", "description": "AI runs a day, all visitors together (0 switches the AI off)"},
+    {"key": "AiDailyBudgetUsd", "value": "0.60", "description": "AI spend a day, US dollars, worst cost of each call reserved first (0 switches the AI off)"},
+    {"key": "PriceUpliftPct", "value": "3.0", "description": "Price increase at January renewals, % (default driver)"},
+    {"key": "AttritionPct", "value": "10", "description": "Headcount attrition, % a year (default driver)"},
+    {"key": "MeritPct", "value": "4", "description": "Merit increase from January, % (default driver)"},
+    {"key": "Fx.NaUsdPct", "value": "100", "description": "Share of North America revenue billed in USD, %"},
+    {"key": "Fx.HostUsdPct", "value": "60", "description": "Share of hosting paid in USD, %"},
+    {"key": "Fx.BudgetRateUsd", "value": "1.08", "description": "EUR/USD assumed by the Budget (USD per 1 EUR), shown for comparison only"},
+    {"key": "Tax.Pct", "value": "10", "description": "Cash tax as % of positive EBITDA"},
+    {"key": "Interest.Pct", "value": "2.4", "description": "Interest income on cash, % a year"},
+    {"key": "Collection.Month1Pct", "value": "42", "description": "Share of billings collected one month later, %"},
+    {"key": "Collection.Month2Pct", "value": "58", "description": "Share of billings collected two months later, %"},
+    {"key": "Payment.Month1Pct", "value": "85", "description": "Share of supplier spend paid one month later, %"},
+    {"key": "Payment.Month2Pct", "value": "15", "description": "Share of supplier spend paid two months later, %"}
+  ]
+}

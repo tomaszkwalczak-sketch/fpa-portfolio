@@ -1,0 +1,74 @@
+/// One row per published forecast version (Scenario Type = Version). Disconnected from the model: the version table and the by-version charts read it, so they are never filtered by the version selector.
+table 'Version List'
+	lineageTag: 8e8c5c5e-ae50-41be-a2bb-40133ed6f1f6
+
+	column 'Version Key'
+		isHidden
+		lineageTag: a45c6ee5-724c-49b1-9d67-cca09472d3bd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version Key]
+
+	column Version
+		isHidden
+		lineageTag: df8245b0-4e00-4ed0-993e-aca9511a4b00
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version]
+
+	column 'Forecast Case'
+		lineageTag: 3d5a1146-f82e-4b97-9b9e-b6d1186ded7a
+		isNameInferred
+		sourceColumn: [Forecast Case]
+
+	column 'As-of Date'
+		formatString: yyyy-MM-dd
+		lineageTag: b981b354-4b12-4a9e-89fe-6dd7dcfb61b5
+		isNameInferred
+		sourceColumn: [As-of Date]
+
+	column 'Published At (UTC)'
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 8566d1f4-4c20-497b-8627-abad124e6f49
+		isNameInferred
+		sourceColumn: [Published At (UTC)]
+
+	column 'Published By'
+		lineageTag: c55fac41-b73b-47dc-8bcf-b33333694bdb
+		isNameInferred
+		sourceColumn: [Published By]
+
+	column Official
+		isHidden
+		lineageTag: 2df5f97f-4b81-411e-9fd1-974104552da8
+		isNameInferred
+		sourceColumn: [Official]
+
+	column Comment
+		lineageTag: 8cef8935-9ebc-4c9d-9dfa-e74d06d52006
+		isNameInferred
+		sourceColumn: [Comment]
+
+	column 'Version Label'
+		lineageTag: af992b5f-1a4e-4009-9dd5-42104735bead
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version Label]
+		sortByColumn: 'Newest First'
+
+	column Kind
+		lineageTag: 92bc4fc7-90f2-4dfa-b074-82d0376f41f2
+		isNameInferred
+		sourceColumn: [Kind]
+
+	column 'Newest First'
+		isHidden
+		lineageTag: acf6c125-4ce8-4573-856b-48067efe5f7b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Newest First]
+
+	partition 'Version List' = calculated
+		mode: import
+		source = VAR base = SELECTCOLUMNS(FILTER(Scenario, Scenario[Scenario Type] = "Version"), "Version Key", Scenario[Scenario Key], "Version", Scenario[Scenario], "Forecast Case", Scenario[Forecast Case], "As-of Date", Scenario[As-of Date], "Published At (UTC)", Scenario[Published At (UTC)], "Published By", Scenario[Published By], "Official", Scenario[Is Official], "Comment", Scenario[Version Comment]) RETURN ADDCOLUMNS(base, "Version Label", IF([Official], "★ ", "") & [Version], "Kind", IF([Official], "★ Official", "Visitor"), "Newest First", RANKX(base, [Version Key], , DESC, DENSE))
+

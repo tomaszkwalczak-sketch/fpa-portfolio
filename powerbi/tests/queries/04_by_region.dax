@@ -1,0 +1,4 @@
+// keys: 2
+// Key measures by dimension and year
+EVALUATE
+SUMMARIZECOLUMNS(Region[Region], 'Date'[Year], "Revenue", [Revenue], "Revenue (budget)", [Revenue (budget)], "Revenue (forecast)", [Revenue (forecast)], "EBITDA", [EBITDA], "EBITDA (budget)", [EBITDA (budget)], "EBITDA (forecast)", [EBITDA (forecast)], "ARR", [ARR], "Customers", [Customers])

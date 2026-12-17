@@ -1,0 +1,126 @@
+name: Deploy baseline job
+
+# Builds the image of the baseline job (apps/forecast-studio/jobs/baseline/Dockerfile), pushes it to GHCR, moves job-baseline to it and
+# starts it once, so the statistical baseline is fresh after every deploy (FORECAST_STUDIO.md section 8: "daily, and once after each deploy").
+#   pull request           : build and inspect only (proves the Dockerfile builds and the image holds only what the job needs).
+#                            Nothing is pushed, nothing touches Azure.
+#   push to main           : build, inspect, push (tag = commit SHA, and "latest"), update job-baseline, start it, wait for the result.
+#   (During milestone 4.2a a temporary branch trigger and credential existed; both were removed after the merge,
+#   docs/DEPLOYMENT.md section 18.)
+#   manual (main only)     : "image_tag" re-deploys an older tag (rollback), no build.
+# job-baseline itself is created by the owner with infra/hosting.bicep (milestone 4.2a); this workflow only moves it to a new image.
+
+on:
+  pull_request:
+    paths:
+      - "apps/forecast-studio/jobs/baseline/**"
+      - "database/jobs/jobcommon.py"
+      - "database/tools/migrate.py"
+      - "database/tools/azure_auth.py"
+      - ".github/scripts/inspect_job_image.sh"
+      - ".github/workflows/deploy-baseline.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/forecast-studio/jobs/baseline/**"
+      - "database/jobs/jobcommon.py"
+      - "database/tools/migrate.py"
+      - "database/tools/azure_auth.py"
+      - ".github/scripts/inspect_job_image.sh"
+      - ".github/workflows/deploy-baseline.yml"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Existing tag of ghcr.io/<owner>/fpa-baseline-job to deploy (a 40-character commit SHA)"
+        required: true
+
+concurrency:
+  group: azure-baseline
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-fpa-portfolio
+  JOB_NAME: job-baseline
+  # Files allowed under /app in the image (everything else fails the inspection): 4 job files and requirements.txt in jobs/, 2 in tools/.
+  ALLOWED_FILES: '^\./jobs/(baseline_job|baselinelib|fitters|jobcommon)\.py$|^\./jobs/requirements\.txt$|^\./tools/(migrate|azure_auth)\.py$'
+
+jobs:
+  image:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.names.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Image name and tag
+        id: names
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${OWNER}/fpa-baseline-job" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: docker build -f apps/forecast-studio/jobs/baseline/Dockerfile -t "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" .
+      - name: Inspect the image (file list; fails if anything unexpected is inside)
+        run: bash .github/scripts/inspect_job_image.sh "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" baseline-image-files.txt "$ALLOWED_FILES"
+      - name: Size of the image (reported, not a rule)
+        run: docker image inspect "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" --format 'image size on disk {{.Size}} bytes'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-image-files
+          path: baseline-image-files.txt
+      - name: Push to GHCR (not on pull requests)
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          docker push "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}"
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            docker tag "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" "${{ steps.names.outputs.image }}:latest"
+            docker push "${{ steps.names.outputs.image }}:latest"
+          fi
+
+  deploy:
+    needs: image
+    if: >-
+      always() && (needs.image.result == 'success' || github.event_name == 'workflow_dispatch') && (
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write # OIDC login to Azure, no stored secret
+      contents: read
+    steps:
+      - name: Which image
+        id: which
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.image_tag || needs.image.outputs.tag }}"
+          if ! echo "$TAG" | grep -qE '^[0-9a-f]{40}$'; then echo "::error::The tag must be a 40-character commit SHA"; exit 1; fi
+          echo "image=ghcr.io/${OWNER}/fpa-baseline-job:${TAG}" >> "$GITHUB_OUTPUT"
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Move job-baseline to the new image
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt extension.dynamic_install_allow_preview=false
+          az containerapp job update --name "$JOB_NAME" --resource-group "$RESOURCE_GROUP" --image "${{ steps.which.outputs.image }}" --output none
+          echo "$JOB_NAME runs: $(az containerapp job show --name "$JOB_NAME" --resource-group "$RESOURCE_GROUP" --query 'properties.template.containers[0].image' -o tsv)"
+      - name: Start it once and wait for the result (at most 12 minutes)
+        run: |
+          EXECUTION=$(az containerapp job start --name "$JOB_NAME" --resource-group "$RESOURCE_GROUP" --query name -o tsv | tr -d '\r')
+          echo "started execution $EXECUTION"
+          for i in $(seq 1 48); do
+            STATUS=$(az containerapp job execution show --name "$JOB_NAME" --resource-group "$RESOURCE_GROUP" --job-execution-name "$EXECUTION" --query properties.status -o tsv | tr -d '\r')
+            echo "status: $STATUS"
+            case "$STATUS" in
+              Succeeded) exit 0 ;;
+              Failed|Stopped|Degraded) echo "::error::The baseline job ended in state $STATUS (see app.JobRun and the job's logs)"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::The baseline job did not finish within 12 minutes"; exit 1

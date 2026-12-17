@@ -1,0 +1,21 @@
+/// Disconnected steps of the ARR gap bridge on the Outlook Drivers page (the gap to budget, built up from zero).
+table 'ARR Gap Bridge Step'
+	lineageTag: 48ef4021-c5cf-4980-9b53-c45810ad4d9b
+
+	column 'ARR Gap Bridge Step'
+		lineageTag: b291e548-46af-4369-b107-5abd09cbd459
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ARR Gap Bridge Step]
+		sortByColumn: 'ARR Gap Bridge Step Order'
+
+	column 'ARR Gap Bridge Step Order'
+		isHidden
+		lineageTag: 4d058c3b-5775-4967-83fc-122e1feecd5a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ARR Gap Bridge Step Order]
+
+	partition 'ARR Gap Bridge Step' = calculated
+		source = DATATABLE("ARR Gap Bridge Step", STRING, "ARR Gap Bridge Step Order", INTEGER, {{"Opening gap", 1}, {"New business", 2}, {"Expansion", 3}, {"Contraction", 4}, {"Churn", 5}, {"Total ARR gap", 6}})
+

@@ -1,0 +1,22 @@
+/// Disconnected list that switches the version line chart and the full-year outlook table between Revenue, EBITDA, ARR and Cash.
+table 'Chart Metric'
+	lineageTag: 95c32638-36b1-470d-8857-6e0a21f1184e
+
+	column Metric
+		lineageTag: 21dc6d2b-5ce0-46eb-b9fe-3e919a78170b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric]
+		sortByColumn: 'Metric Sort'
+
+	column 'Metric Sort'
+		isHidden
+		lineageTag: 86b0c26f-4e67-4376-aeb1-62b70e6b244b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric Sort]
+
+	partition 'Chart Metric' = calculated
+		mode: import
+		source = DATATABLE("Metric", STRING, "Metric Sort", INTEGER, {{"Revenue", 1}, {"EBITDA", 2}, {"ARR", 3}, {"Cash", 4}})
+

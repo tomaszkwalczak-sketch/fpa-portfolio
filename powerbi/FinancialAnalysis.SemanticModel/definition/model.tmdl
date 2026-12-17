@@ -1,0 +1,58 @@
+/// Northwind Cloud Software (FICTIONAL) - enterprise financial analytics model. ALL DATA IS SYNTHETIC and generated for demonstration purposes. Currency: EUR. Years and quarters follow the calendar year; the budget fiscal year runs Oct-Sep. Actuals run from Oct-2024 to a rolling as-of month (the last fully closed month); budget covers each fiscal year and can run past the last actual month; the 12-month forecast starts the month after the last actual month (Base, Upside, Downside).
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["Date","Scenario","Department","Account","Region","Product","Customer Segment","Profit and Loss Line","Financials","Recurring Revenue","Headcount","Cash Flow","ARR Bridge Step","Server","Database","Period Basis","Forecast Accuracy","AP Vendor","AP Invoice","AP Invoice Line","AP Journal Line","Ledger Account"]
+
+ref table Date
+ref table Scenario
+ref table Department
+ref table Account
+ref table Region
+ref table Product
+ref table 'Customer Segment'
+ref table 'Profit and Loss Line'
+ref table Financials
+ref table 'Recurring Revenue'
+ref table Headcount
+ref table 'Cash Flow'
+ref table 'Revenue Sensitivity'
+ref table 'Cost Sensitivity'
+ref table 'ARR Bridge Step'
+ref table 'Period Basis'
+ref table 'Forecast Accuracy'
+ref table 'Version List'
+ref table 'Version Selector'
+ref table 'Compare With'
+ref table 'Chart Metric'
+ref table 'FY Selector'
+ref table 'EBITDA Bridge Step'
+ref table 'Outlook Evolution'
+ref table 'Outlook Source'
+ref table 'Outlook P&L Row'
+ref table 'Outlook Expand'
+ref table 'Trend Axis'
+ref table 'Cash Gap Bridge Step'
+ref table 'Accuracy Method'
+ref table 'ARR Gap Bridge Step'
+ref table 'Trend Month'
+ref table 'Segment Mix'
+ref table 'AP Vendor'
+ref table 'AP Invoice'
+ref table 'AP Invoice Line'
+ref table 'AP Journal Line'
+ref table 'Ledger Account'
+
+ref cultureInfo en-US
+

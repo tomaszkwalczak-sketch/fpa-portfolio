@@ -1,0 +1,4 @@
+// keys: 1
+// Margins by month
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "Gross Margin (%)", [Gross Margin (%)], "Gross Margin (budget) (%)", [Gross Margin (budget) (%)], "Gross Margin (forecast) (%)", [Gross Margin (forecast) (%)], "EBITDA Margin (%)", [EBITDA Margin (%)], "EBITDA Margin (budget) (%)", [EBITDA Margin (budget) (%)], "EBITDA Margin (forecast) (%)", [EBITDA Margin (forecast) (%)], "Gross Margin (ytd) (%)", [Gross Margin (ytd) (%)], "EBITDA Margin (ytd) (%)", [EBITDA Margin (ytd) (%)])

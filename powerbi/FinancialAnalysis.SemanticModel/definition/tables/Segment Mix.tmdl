@@ -1,0 +1,21 @@
+/// Disconnected list of the customer segments for the segment donut: the Customer segment slicer does not filter it, it only highlights the chosen segment.
+table 'Segment Mix'
+	lineageTag: 33027d05-28d3-4dd9-9eff-04762c4c7fd2
+
+	column Segment
+		lineageTag: bd8ec4e1-e74d-48cb-9185-6377e133b7c9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Segment]
+		sortByColumn: 'Segment Order'
+
+	column 'Segment Order'
+		isHidden
+		lineageTag: 790f4229-844d-47fd-9f5f-7e2f13daa85f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Segment Order]
+
+	partition 'Segment Mix' = calculated
+		source = SELECTCOLUMNS('Customer Segment', "Segment", 'Customer Segment'[Customer Segment], "Segment Order", 'Customer Segment'[Segment Sort])
+

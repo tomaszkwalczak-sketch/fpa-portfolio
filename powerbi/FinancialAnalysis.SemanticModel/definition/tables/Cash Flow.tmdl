@@ -1,0 +1,254 @@
+/// SYNTHETIC company-level cash roll-forward in EUR by month and scenario. Closing cash = opening cash + free cash flow; free cash flow = operating cash flow - capital expenditure.
+table 'Cash Flow'
+	lineageTag: 8d225479-d777-40fe-9a28-4d5d94b2dfc6
+
+	/// Actual closing cash in EUR at the last month-end of the selected period. A point-in-time balance.
+	measure 'Cash Balance' = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 57c06e79-a49e-4dc5-85a9-4d44b4905ded
+
+	/// Budgeted closing cash at the last month-end of the selected period.
+	measure 'Cash Balance (budget)' = VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: a7756c7d-bb82-46a5-80a1-a1a33178c14a
+
+	/// Forecast closing cash. Base case unless a Scenario slicer or legend selects Upside or Downside.
+	measure 'Cash Balance (forecast)' = VAR d = MAX('Date'[Date]) RETURN IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast"), 'Date'[Date] = d), CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), 'Scenario'[Scenario Case] = "Base", 'Date'[Date] = d))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 731d77c1-6e84-4339-a734-42beec00d9e1
+
+	/// Actual closing cash at the same point one year earlier.
+	measure 'Cash Balance (ly)' = CALCULATE([Cash Balance], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: e9ba2cbf-be2f-4b9f-8f6e-44d1ca6e7ecb
+
+	/// Actual closing cash minus budgeted closing cash.
+	measure 'Cash Balance variance to budget' = IF(ISBLANK([Cash Balance (budget)]) || ISBLANK([Cash Balance]), BLANK(), [Cash Balance] - [Cash Balance (budget)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Cash
+		lineageTag: e109bcef-314c-4270-8ca3-658b744dfdf1
+
+	/// Closing cash across actual and forecast months: actual up to the last actual month, forecast afterwards (Base unless a scenario is selected).
+	measure 'Cash Balance (outlook)' = IF(ISBLANK([Cash Balance]) && ISBLANK([Cash Balance (forecast)]), BLANK(), [Cash Balance] + [Cash Balance (forecast)])
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: c124908e-663b-4133-abdc-64a5c1eafa30
+
+	/// Forecast closing cash at the end of the 12-month forecast horizon (12 months after the last actual month) for the selected scenario case.
+	measure 'Cash Balance at forecast horizon' = CALCULATE([Cash Balance (forecast)], 'Date'[Period Type] = "Forecast")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 8c9c7ef0-743a-4557-9c5c-9c9b9032cdfd
+
+	/// Actual operating cash flow: EBITDA less cash taxes plus interest income plus the working capital change (mainly deferred revenue from annual billing).
+	measure 'Operating Cash Flow' = CALCULATE(SUM('Cash Flow'[Operating Cash Flow Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: e75b3051-dad1-4b0b-8a34-98f724182108
+
+	/// Actual operating cash flow year to date.
+	measure 'Operating Cash Flow (ytd)' = CALCULATE([Operating Cash Flow], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: c97c211a-3cff-4326-a02b-88c077199560
+
+	/// Actual capital expenditure (equipment and leasehold improvements) in EUR, shown as a positive outflow.
+	measure 'Capital Expenditure' = CALCULATE(SUM('Cash Flow'[Capital Expenditure Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 0c7f68f4-89ba-41af-a5ec-04a14bf99470
+
+	/// Actual capital expenditure year to date.
+	measure 'Capital Expenditure (ytd)' = CALCULATE([Capital Expenditure], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: ae4cbd5e-1379-49af-b515-223c34391afb
+
+	/// Actual free cash flow: operating cash flow minus capital expenditure. Equals the change in cash balance.
+	measure 'Free Cash Flow' = CALCULATE(SUM('Cash Flow'[Free Cash Flow Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 4f88026a-9ce6-49f1-8a71-5e629982a554
+
+	/// Budgeted free cash flow.
+	measure 'Free Cash Flow (budget)' = CALCULATE(SUM('Cash Flow'[Free Cash Flow Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 7c6c4235-fce0-4cab-a447-a94cf94d2241
+
+	/// Forecast free cash flow for the selected scenario case (Base by default).
+	measure 'Free Cash Flow (forecast)' = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Cash Flow'[Free Cash Flow Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Cash Flow'[Free Cash Flow Amount]), 'Scenario'[Scenario Case] = "Base"))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 8550bf42-5023-44f8-94d9-bd7c3d10326a
+
+	/// Actual free cash flow year to date.
+	measure 'Free Cash Flow (ytd)' = CALCULATE([Free Cash Flow], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 7656260c-63cd-4e08-969d-d8f07622119b
+
+	/// Budgeted free cash flow year to date.
+	measure 'Free Cash Flow (ytd budget)' = CALCULATE([Free Cash Flow (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: ec7dc4df-4712-44c3-b7bb-846615883cc7
+
+	/// Actual free cash flow over the rolling 12 months.
+	measure 'Free Cash Flow (r12m)' = CALCULATE([Free Cash Flow], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: 38b8a009-cc98-43a0-85b8-0032194a8221
+
+	/// Year-to-date operating cash flow divided by year-to-date EBITDA. Above 100% reflects cash collected ahead of revenue through annual upfront billing.
+	measure 'Cash Conversion (ytd) (%)' = DIVIDE([Operating Cash Flow (ytd)], [EBITDA (ytd)])
+		formatString: 0.0%
+		displayFolder: Cash
+		lineageTag: e85b9f0e-0c09-4fb0-bc6e-be4c624714f8
+
+	/// Card context line: closing cash versus budget with direction arrow.
+	measure 'Cash Balance vs budget label' = VAR a = [Cash Balance] VAR b = [Cash Balance (budget)] VAR v = DIVIDE(a - b, b) RETURN IF(ISBLANK(b), "no budget", IF(ISBLANK(a), "no actual yet", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 3cdb5c33-bcec-4b41-a787-8fb187071211
+
+	/// Forecast closing cash in the Base case, regardless of the Scenario selection.
+	measure 'Cash Balance (base)' = CALCULATE([Cash Balance (forecast)], 'Scenario'[Scenario Case] = "Base")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: bdf8933c-cd1d-4902-8890-0ffe8b5bace3
+
+	/// Forecast closing cash in the Upside case.
+	measure 'Cash Balance (upside)' = CALCULATE([Cash Balance (forecast)], 'Scenario'[Scenario Case] = "Upside")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: c6812522-e4b5-4fa5-ac61-78d6b440b028
+
+	/// Forecast closing cash in the Downside case.
+	measure 'Cash Balance (downside)' = CALCULATE([Cash Balance (forecast)], 'Scenario'[Scenario Case] = "Downside")
+		formatString: €#,##0
+		displayFolder: Cash
+		lineageTag: edde7efe-6cae-4eb6-93d1-3a75b9839e33
+
+	/// Card context line: forecast cash at the end of the horizon versus the latest actual cash.
+	measure 'Cash Balance at forecast horizon vs today label' = VAR a = [Cash Balance at forecast horizon] VAR b = CALCULATE([Cash Balance], 'Date'[Period Type] = "Actual") VAR v = DIVIDE(a - b, b) RETURN IF(ISBLANK(a), "no forecast", IF(ISBLANK(b), "no actual yet", IF(ISBLANK(v), "n/a", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs " & [Actuals Through])))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 5cc73383-1c70-4e79-b6c0-8fd7bdba9439
+
+	/// Conditional-formatting colour for the cash context line.
+	measure 'Cash Balance vs budget color' = VAR t = LEFT([Cash Balance vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 494748a4-dd93-420a-b0e8-c162fdd56f58
+
+	/// Colour for the forecast cash context line.
+	measure 'Cash Balance at forecast horizon vs today color' = VAR t = LEFT([Cash Balance at forecast horizon vs today label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 87d3aa52-ee4a-479d-8193-d5614490552d
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dab9819e-5e6c-4267-9a1a-95916b334e20
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: adf1ec18-fa6d-42e7-9d1f-f438db9c4bb3
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column 'Opening Cash Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 2a4a014d-5a1f-40a8-9fc2-9c074c211bf4
+		summarizeBy: sum
+		sourceColumn: OpeningCash
+
+	column 'EBITDA Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 66b51b20-4d38-42a9-9a53-dc0be12199ce
+		summarizeBy: sum
+		sourceColumn: EBITDA
+
+	column 'Cash Taxes Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: c23fa972-baea-46a3-9999-4dcc2d7113f6
+		summarizeBy: sum
+		sourceColumn: CashTaxes
+
+	column 'Interest Income Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 7b870aea-1fd2-4d4f-b25d-4ce8e17e48c9
+		summarizeBy: sum
+		sourceColumn: InterestIncome
+
+	column 'Working Capital Change Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: b3ddaadd-3a7b-4010-bd5f-7660a5f0c92d
+		summarizeBy: sum
+		sourceColumn: ChangeInWorkingCapital
+
+	column 'Operating Cash Flow Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: ea0e3e05-e6b9-4e86-8a99-c7bc982778db
+		summarizeBy: sum
+		sourceColumn: OperatingCashFlow
+
+	column 'Capital Expenditure Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 8afe4196-7f22-4e67-b9be-b5b3b007422c
+		summarizeBy: sum
+		sourceColumn: CapitalExpenditure
+
+	column 'Free Cash Flow Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: a12ddcb7-585f-4fe7-b315-4e9fe8a1f32b
+		summarizeBy: sum
+		sourceColumn: FreeCashFlow
+
+	column 'Closing Cash Amount'
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 15f80dce-90cc-48ef-9a5d-15218e095078
+		summarizeBy: sum
+		sourceColumn: ClosingCash
+
+	partition 'Cash Flow' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "CashFlow"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"DateKey", "ScenarioKey", "OpeningCash", "EBITDA", "CashTaxes", "InterestIncome", "ChangeInWorkingCapital", "OperatingCashFlow", "CapitalExpenditure", "FreeCashFlow", "ClosingCash"})
+				in
+				    Selected
+

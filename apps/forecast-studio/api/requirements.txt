@@ -1,0 +1,8 @@
+# Runtime packages of the Forecast Studio API (pinned; the image installs exactly these and what they need).
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+pyodbc==5.5.0
+python-dotenv==1.2.4
+openpyxl==3.1.5
+anthropic==2.20.0

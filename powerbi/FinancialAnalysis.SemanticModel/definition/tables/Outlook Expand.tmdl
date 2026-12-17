@@ -1,0 +1,21 @@
+/// Disconnected list of the profit and loss lines that have accounts. The 'Show accounts for' slicer on the Full-Year Outlook page opens the accounts under the lines chosen here (nothing chosen = lines only).
+table 'Outlook Expand'
+	lineageTag: 2c1d1b53-c51a-4cca-85a4-df45ef3fbf92
+
+	column 'Line to open'
+		lineageTag: ec6b977c-8a6a-4e41-93e4-8545db40ed0b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line to open]
+		sortByColumn: 'Line to open order'
+
+	column 'Line to open order'
+		isHidden
+		lineageTag: 1f8b9002-eb89-44a9-8b9e-47e85421d7e2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line to open order]
+
+	partition 'Outlook Expand' = calculated
+		source = DATATABLE("Line to open", STRING, "Line to open order", INTEGER, {{"Revenue", 1}, {"Cost of Goods Sold", 2}, {"Sales & Marketing", 3}, {"Research & Development", 4}, {"General & Administrative", 5}})
+

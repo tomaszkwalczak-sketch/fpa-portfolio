@@ -1,0 +1,143 @@
+# Regression comparison: tests/baseline_legacy.json vs tests/baseline_fiscal.json
+
+- first: partitions `demo`, culture `pl-PL`
+- second: partitions `rpt`, culture `en-US`
+- values compared: 5475
+- errors while running (first / second): 0 / 0
+- **number differences (fail): 0**
+- text differences, separators only (pl-PL vs en-US): 42
+- text differences, other (fail): 0
+- expected additions (sample versions): 3
+- **intended changes: 78 measures changed** (of 89 allowed to change)
+
+## Text differences: culture separators only
+
+- sweep all / Cash Balance at forecast horizon vs today label: '▲ 23,2% vs Sep 2026' -> '▲ 23.2% vs Sep 2026'
+- sweep all / EBITDA (forecast horizon) vs actual label: '▲ 57,8% vs last 12 months' -> '▲ 57.8% vs last 12 months'
+- sweep all / Revenue (forecast horizon) vs actual label: '▲ 22,8% vs last 12 months' -> '▲ 22.8% vs last 12 months'
+- sweep all / ARR at forecast horizon vs today label: '▲ 23,8% vs Sep 2026' -> '▲ 23.8% vs Sep 2026'
+- sweep all / Retention label: 'GRR 100,0% (rolling 12m)' -> 'GRR 100.0% (rolling 12m)'
+- sweep sep26 / Cash Balance vs budget label: '▼ 8,1% vs budget' -> '▼ 8.1% vs budget'
+- sweep sep26 / Gross Margin (ytd) vs budget label: '▼ 0,7 pp vs budget' -> '▼ 0.7 pp vs budget'
+- sweep sep26 / ARR vs budget label: '▼ 2,8% vs budget' -> '▼ 2.8% vs budget'
+- sweep sep26 / ARR vs last year label: '▲ 23,2% vs last year' -> '▲ 23.2% vs last year'
+- sweep sep26 / Retention label: 'GRR 92,4% (rolling 12m)' -> 'GRR 92.4% (rolling 12m)'
+- sweep sep26 / Unit economics label: 'CAC payback 18,1 months' -> 'CAC payback 18.1 months'
+- sweep year2025 / Cash Balance vs budget label: '▼ 4,9% vs budget' -> '▼ 4.9% vs budget'
+- sweep year2025 / Revenue (ytd) vs budget label: '▼ 2,8% vs budget' -> '▼ 2.8% vs budget'
+- sweep year2025 / ARR vs budget label: '▼ 2,9% vs budget' -> '▼ 2.9% vs budget'
+- sweep year2025 / ARR vs last year label: '▲ 23,1% vs last year' -> '▲ 23.1% vs last year'
+- sweep year2025 / Retention label: 'GRR 92,5% (rolling 12m)' -> 'GRR 92.5% (rolling 12m)'
+- sweep year2025 / Unit economics label: 'CAC payback 17,9 months' -> 'CAC payback 17.9 months'
+- sweep year2026 / Cash Balance at forecast horizon vs today label: '▲ 5,5% vs Sep 2026' -> '▲ 5.5% vs Sep 2026'
+- sweep year2026 / EBITDA (forecast horizon) vs actual label: '▼ 64,0% vs last 12 months' -> '▼ 64.0% vs last 12 months'
+- sweep year2026 / Revenue (forecast horizon) vs actual label: '▼ 71,7% vs last 12 months' -> '▼ 71.7% vs last 12 months'
+- sweep year2026 / ARR at forecast horizon vs today label: '▲ 5,7% vs Sep 2026' -> '▲ 5.7% vs Sep 2026'
+- sweep year2026 / Retention label: 'GRR 94,5% (rolling 12m)' -> 'GRR 94.5% (rolling 12m)'
+- sweep year2026 / Unit economics label: 'CAC payback 18,1 months' -> 'CAC payback 18.1 months'
+- sweep q_fy2026_q3 / Cash Balance vs budget label: '▼ 8,1% vs budget' -> '▼ 8.1% vs budget'
+- sweep q_fy2026_q3 / Gross Margin (ytd) vs budget label: '▼ 0,7 pp vs budget' -> '▼ 0.7 pp vs budget'
+- sweep q_fy2026_q3 / ARR vs budget label: '▼ 2,8% vs budget' -> '▼ 2.8% vs budget'
+- sweep q_fy2026_q3 / ARR vs last year label: '▲ 23,2% vs last year' -> '▲ 23.2% vs last year'
+- sweep q_fy2026_q3 / Retention label: 'GRR 92,4% (rolling 12m)' -> 'GRR 92.4% (rolling 12m)'
+- sweep q_fy2026_q3 / Unit economics label: 'CAC payback 18,1 months' -> 'CAC payback 18.1 months'
+- sweep emea_sep26 / Cash Balance vs budget label: '▼ 8,1% vs budget' -> '▼ 8.1% vs budget'
+- sweep emea_sep26 / Revenue (ytd) vs budget label: '▼ 2,1% vs budget' -> '▼ 2.1% vs budget'
+- sweep emea_sep26 / ARR vs budget label: '▼ 2,7% vs budget' -> '▼ 2.7% vs budget'
+- sweep emea_sep26 / ARR vs last year label: '▲ 19,6% vs last year' -> '▲ 19.6% vs last year'
+- sweep emea_sep26 / Retention label: 'GRR 92,3% (rolling 12m)' -> 'GRR 92.3% (rolling 12m)'
+- sweep emea_sep26 / Unit economics label: 'CAC payback 15,9 months' -> 'CAC payback 15.9 months'
+- sweep forecast_months / Cash Balance at forecast horizon vs today label: '▲ 23,2% vs Sep 2026' -> '▲ 23.2% vs Sep 2026'
+- sweep forecast_months / EBITDA (forecast horizon) vs actual label: '▲ 57,8% vs last 12 months' -> '▲ 57.8% vs last 12 months'
+- sweep forecast_months / Revenue (forecast horizon) vs actual label: '▲ 22,8% vs last 12 months' -> '▲ 22.8% vs last 12 months'
+- sweep forecast_months / ARR at forecast horizon vs today label: '▲ 23,8% vs Sep 2026' -> '▲ 23.8% vs Sep 2026'
+- sweep forecast_months / Retention label: 'GRR 100,0% (rolling 12m)' -> 'GRR 100.0% (rolling 12m)'
+- sweep mar27_downside / Retention label: 'GRR 96,5% (rolling 12m)' -> 'GRR 96.5% (rolling 12m)'
+- sweep mar27_downside / Unit economics label: 'CAC payback 18,7 months' -> 'CAC payback 18.7 months'
+
+## Expected additions
+
+- curated 19_scenario_rows: new version row ('FC Aug-26',)
+- curated 19_scenario_rows: new version row ('FC Jul-26',)
+- curated 19_scenario_rows: new version row ('FC Sep-26',)
+
+## Intended changes (measure: number of changed values, first example)
+
+- `ARR at forecast horizon vs today color`: 4 values, e.g. sweep sep26: '#D64545' -> '#667085'
+- `ARR at forecast horizon vs today label`: 5 values, e.g. sweep sep26: '▼ 100,0% vs Sep 2026' -> 'no forecast'
+- `ARR vs last year color`: 4 values, e.g. sweep all: '#D64545' -> '#667085'
+- `ARR vs last year label`: 4 values, e.g. sweep all: '▼ 100,0% vs last year' -> 'no actual yet'
+- `Capital Expenditure (ytd)`: 5 values, e.g. sweep sep26: 615856.96 -> 741829.53
+- `Cash Balance at forecast horizon vs today color`: 4 values, e.g. sweep sep26: '#D64545' -> '#667085'
+- `Cash Balance at forecast horizon vs today label`: 5 values, e.g. sweep sep26: '▼ 100,0% vs Sep 2026' -> 'no forecast'
+- `Cash Conversion (ytd) (%)`: 5 values, e.g. sweep sep26: 1.3256443162428686 -> 1.3713803186312983
+- `Cost of Goods Sold (ytd budget)`: 5 values, e.g. sweep sep26: 5186400.53 -> 6736182.77
+- `Cost of Goods Sold (ytd)`: 5 values, e.g. sweep sep26: 5223304.86 -> 6781411.26
+- `Cost variance color (ytd)`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `EBITDA (forecast horizon) vs actual color`: 4 values, e.g. sweep sep26: '#D64545' -> '#667085'
+- `EBITDA (forecast horizon) vs actual label`: 5 values, e.g. sweep sep26: '▼ 100,0% vs last 12 months' -> 'no forecast'
+- `EBITDA (ytd budget)`: 29 values, e.g. 03_pl_by_month ('Apr 2025',): 623520.6400000006 -> 1074035.089999998
+- `EBITDA (ytd ly)`: 7 values, e.g. sweep all: 2042841.9500000011 -> 2502220.5900000036
+- `EBITDA (ytd)`: 29 values, e.g. 03_pl_by_month ('Apr 2025',): 463922.4400000004 -> 838770.2999999989
+- `EBITDA (ytd) vs budget color`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `EBITDA (ytd) vs budget label`: 8 values, e.g. sweep all: 'no budget' -> 'no actual yet'
+- `EBITDA Margin (ytd budget) (%)`: 5 values, e.g. sweep sep26: 0.1274890006085185 -> 0.12396091818015803
+- `EBITDA Margin (ytd) (%)`: 29 values, e.g. 11_margins_by_month ('Apr 2025',): 0.06056029149199482 -> 0.06394255730267501
+- `EBITDA Margin (ytd) vs budget color`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `EBITDA Margin (ytd) vs budget label`: 8 values, e.g. sweep all: 'no budget' -> 'no actual yet'
+- `EBITDA Margin variance to budget (ytd) (pp)`: 5 values, e.g. sweep sep26: -3.5241223614061497 -> -3.697990641538494
+- `EBITDA growth (ytd) (%)`: 5 values, e.g. sweep sep26: 0.5505005134200788 -> 0.47851738767520585
+- `EBITDA variance to budget (ytd)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): -849856.8999999985 -> None
+- `EBITDA variance to budget (ytd) (%)`: 5 values, e.g. sweep sep26: -0.2937937697869923 -> -0.3158023955578431
+- `Free Cash Flow (ytd budget)`: 29 values, e.g. 10_cash_by_month ('Apr 2025',): 683641.9099999999 -> 1274848.8100000003
+- `Free Cash Flow (ytd)`: 29 values, e.g. 10_cash_by_month ('Apr 2025',): 693073.8599999999 -> 1140082.3599999999
+- `General and Administrative Expense (ytd budget)`: 5 values, e.g. sweep sep26: 3166868.64 -> 4130690.89
+- `General and Administrative Expense (ytd)`: 5 values, e.g. sweep sep26: 3159388.53 -> 4112951.33
+- `Gross Margin (ytd budget) (%)`: 5 values, e.g. sweep sep26: 0.7714214114182016 -> 0.7716744027139525
+- `Gross Margin (ytd) (%)`: 29 values, e.g. 11_margins_by_month ('Apr 2025',): 0.7585682519067215 -> 0.760724486898649
+- `Gross Margin (ytd) vs budget color`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `Gross Margin (ytd) vs budget label`: 6 values, e.g. sweep all: 'no budget' -> 'no actual yet'
+- `Gross Margin variance to budget (ytd) (pp)`: 5 values, e.g. sweep sep26: -0.7288049020461096 -> -0.7406621905636013
+- `Gross Profit (ytd budget)`: 5 values, e.g. sweep sep26: 17503391.029999997 -> 22766347.17
+- `Gross Profit (ytd ly)`: 7 values, e.g. sweep all: 16921856.97 -> 21986023.6
+- `Gross Profit (ytd)`: 5 values, e.g. sweep sep26: 16921856.97 -> 21986023.6
+- `Net New ARR (ytd budget)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): 4078118 -> None
+- `Net New ARR (ytd)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): 3980179 -> None
+- `Net New ARR (ytd) vs budget color`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `Net New ARR (ytd) vs budget label`: 8 values, e.g. sweep all: 'no budget' -> 'no actual yet'
+- `New Business ARR (ytd)`: 5 values, e.g. sweep sep26: 2619032 -> 3507913
+- `Operating Cash Flow (ytd)`: 5 values, e.g. sweep sep26: 2708081.82 -> 3431496.07
+- `Operating Expenses (ytd budget)`: 5 values, e.g. sweep sep26: 14610692.18 -> 19109186.47
+- `Operating Expenses (ytd)`: 5 values, e.g. sweep sep26: 14879015.019999998 -> 19483803.009999998
+- `Operating Expenses variance to budget (ytd)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): 268322.83999999985 -> None
+- `Operating Expenses variance to budget (ytd) (%)`: 5 values, e.g. sweep sep26: 0.018364827394508697 -> 0.019604002535017345
+- `P&L Basis Actual`: 10 values, e.g. 13_pl_matrix_sep26 ('COGS', 'Year to date'): 5223304.86 -> 6781411.26
+- `P&L Basis Budget`: 10 values, e.g. 13_pl_matrix_sep26 ('COGS', 'Year to date'): 5186400.53 -> 6736182.77
+- `P&L Basis Variance`: 10 values, e.g. 13_pl_matrix_sep26 ('COGS', 'Year to date'): -36904.330000000075 -> -45228.49000000022
+- `P&L YTD Actual`: 40 values, e.g. 13_pl_matrix_sep26 ('COGS', 'Month to date'): 5223304.86 -> 6781411.26
+- `P&L YTD Budget`: 40 values, e.g. 13_pl_matrix_sep26 ('COGS', 'Month to date'): 5186400.53 -> 6736182.77
+- `P&L YTD Variance`: 40 values, e.g. 13_pl_matrix_sep26 ('COGS', 'Month to date'): -36904.330000000075 -> -45228.49000000022
+- `Payroll Expense (ytd budget)`: 5 values, e.g. sweep sep26: 13820510.54 -> 17997142.28
+- `Payroll Expense (ytd)`: 5 values, e.g. sweep sep26: 13899038.91 -> 18097206.25
+- `Payroll Expense (ytd) share label`: 5 values, e.g. sweep sep26: '69,1% of total costs' -> '68.9% of total costs'
+- `Reporting Period`: 8 values, e.g. sweep all: 'MTD Sep 2027  •  QTD Jul–Sep 2027  •  YTD Jan–Sep 2027  •  R12M Oct 2026–Sep 2027' -> 'MTD Sep 2027  •  QTD Jul–Sep 2027  •  YTD Oct–Sep 2027  •  R12M Oct 2026–Sep 2027'
+- `Research and Development Expense (ytd budget)`: 5 values, e.g. sweep sep26: 5614753.11 -> 7315013.51
+- `Research and Development Expense (ytd)`: 5 values, e.g. sweep sep26: 5572593.1 -> 7276593.78
+- `Revenue (forecast horizon) vs actual color`: 4 values, e.g. sweep sep26: '#D64545' -> '#667085'
+- `Revenue (forecast horizon) vs actual label`: 5 values, e.g. sweep sep26: '▼ 100,0% vs last 12 months' -> 'no forecast'
+- `Revenue (ytd budget)`: 29 values, e.g. 03_pl_by_month ('Apr 2025',): 7880142.26 -> 13415733.129999999
+- `Revenue (ytd ly)`: 7 values, e.g. sweep all: 22145161.83 -> 28767434.86
+- `Revenue (ytd)`: 29 values, e.g. 03_pl_by_month ('Apr 2025',): 7660505.4 -> 13117559.5
+- `Revenue (ytd) vs budget color`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `Revenue (ytd) vs budget label`: 6 values, e.g. sweep all: 'no budget' -> 'no actual yet'
+- `Revenue growth (ytd) (%)`: 5 values, e.g. sweep sep26: 0.23289228960959688 -> 0.22837942267131245
+- `Revenue variance to budget (ytd)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): -544629.7300000004 -> None
+- `Revenue variance to budget (ytd) (%)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): -0.02400329366445711 -> None
+- `Sales and Marketing Expense (ytd budget)`: 5 values, e.g. sweep sep26: 5829070.43 -> 7663482.07
+- `Sales and Marketing Expense (ytd)`: 5 values, e.g. sweep sep26: 6147033.39 -> 8094257.9
+- `Total Costs (ytd budget)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): 19797092.71 -> None
+- `Total Costs (ytd)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): 20102319.879999995 -> None
+- `Total Costs (ytd) vs budget color`: 1 values, e.g. sweep year2026: '#D64545' -> '#667085'
+- `Total Costs (ytd) vs budget label`: 8 values, e.g. sweep all: 'no budget' -> 'no actual yet'
+- `Total Costs variance to budget (ytd)`: 29 values, e.g. 12_ytd_variances_by_month ('Dec 2026',): 305227.16999999434 -> None
+- `Total Costs variance to budget (ytd) (%)`: 5 values, e.g. sweep sep26: 0.015417777472235621 -> 0.0162444972676274

@@ -1,0 +1,21 @@
+/// Disconnected steps of the cash gap bridge on the Outlook Drivers page (the gap to budget, built up from zero).
+table 'Cash Gap Bridge Step'
+	lineageTag: 5be6f80b-2574-4366-9577-e831ff248565
+
+	column 'Cash Gap Bridge Step'
+		lineageTag: 0d616b8a-2907-4f25-bd47-6f9d1a527a58
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cash Gap Bridge Step]
+		sortByColumn: 'Cash Gap Bridge Step Order'
+
+	column 'Cash Gap Bridge Step Order'
+		isHidden
+		lineageTag: ed2e3f76-b75c-437d-9b4f-c38abaaa7c73
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cash Gap Bridge Step Order]
+
+	partition 'Cash Gap Bridge Step' = calculated
+		source = DATATABLE("Cash Gap Bridge Step", STRING, "Cash Gap Bridge Step Order", INTEGER, {{"Opening gap", 1}, {"EBITDA", 2}, {"Taxes", 3}, {"Interest", 4}, {"Working capital", 5}, {"Capex", 6}, {"Total cash gap", 7}})
+

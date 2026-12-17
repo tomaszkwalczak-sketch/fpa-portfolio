@@ -1,0 +1,15 @@
+/// What-if parameter: percentage change applied to forecast revenue in the sensitivity analysis (-10% to +10%). Disconnected from the facts.
+table 'Revenue Sensitivity'
+	lineageTag: 7f8d0bcd-6dbf-449b-b227-716dae104ccc
+
+	/// Percentage change applied to forecast revenue in the sensitivity grid.
+	column 'Revenue Sensitivity'
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: fba039ef-c0ea-41e3-b6e2-0f22c90e14c5
+		isNameInferred
+		sourceColumn: [Revenue Sensitivity]
+
+	partition 'Revenue Sensitivity' = calculated
+		mode: import
+		source = DATATABLE("Revenue Sensitivity", CURRENCY, {{-0.10}, {-0.05}, {0}, {0.05}, {0.10}})
+

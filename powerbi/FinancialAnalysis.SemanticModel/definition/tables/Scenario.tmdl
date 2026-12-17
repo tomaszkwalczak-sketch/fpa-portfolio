@@ -1,0 +1,523 @@
+/// Planning scenarios (Actual, Budget, Base, Upside, Downside) plus published forecast versions (Scenario Type = Version). SYNTHETIC.
+table Scenario
+	lineageTag: d27f806b-07a4-4309-8770-8cba939dd7a4
+
+	/// Key of the latest official version (blank when there is none). A visitor's version is never shown by default.
+	measure 'Latest Version Key' = VAR k = [FYO Default Source Key] RETURN IF(k <> 3, k)
+		formatString: 0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: b7305f19-05ba-4237-a61e-b5acab550d17
+
+	/// Key of the version chosen in the Version slicer; the latest official version when none is chosen (or only a group heading is).
+	measure 'Selected Version Key' = VAR k = SELECTEDVALUE('Version Selector'[Version Key]) RETURN IF(ISBLANK(k), [Latest Version Key], k)
+		formatString: 0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 259619d4-ecb4-4ec3-8c5f-8fcfba488403
+
+	/// Key of the scenario compared with: the one chosen in the Compare with slicer; otherwise the previous official forecast of the chosen version (Default Compare Key); the system Base forecast (key 3) when no version is chosen.
+	measure 'Compare Key' = VAR picked = SELECTEDVALUE('Compare With'[Compare Key]) RETURN IF(NOT ISBLANK(picked), picked, [Default Compare Key])
+		formatString: 0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: a182c6c3-355f-43c5-b65d-feb20f9d2b03
+
+	/// Name of the selected version (official versions carry a star).
+	measure 'Selected Version Name' = IF(ISBLANK([Selected Version Key]), "no version published", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], [Selected Version Key]))
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 746d449e-c3d2-4269-ac80-3d6ba88f2d28
+
+	/// Comment the selected version was published with (the latest official version when none is chosen), prefixed by its name; read in full in a wrapped one-row table.
+	measure 'Selected Version Comment' = VAR c = LOOKUPVALUE('Version List'[Comment], 'Version List'[Version Key], [Selected Version Key]) RETURN [Selected Version Name] & ": " & IF(ISBLANK(c) || c = "", "no comment was written for this version.", c)
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 6c1d7a52-3f0e-4b8a-9d41-5e2a7b9c0f13
+
+	/// Name of the scenario the selected version is compared with.
+	measure 'Compare Name' = IF([Compare Key] = 3, "System Base forecast", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], [Compare Key]))
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 20207ddc-f917-403a-bcd3-0d37ad241bf2
+
+	/// Last actual month the selected version was built on.
+	measure 'Selected Version As-of' = LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], [Selected Version Key])
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: f2b1b29d-93ae-47e0-84fc-25410460e1c3
+
+	/// Last actual month the compared scenario was built on (the current as-of month for the system Base forecast).
+	measure 'Compare As-of' = IF([Compare Key] = 3, [Last Actual Date], LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], [Compare Key]))
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: ad372fe0-dfaa-4642-b9c4-c1262d86ea4c
+
+	/// First forecast month of the selected version.
+	measure 'Version First Month' = EOMONTH([Selected Version As-of], 1)
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 3f0807ae-a459-4d04-b665-84e204fdcff3
+
+	/// Last forecast month of the selected version (12 months after its as-of month).
+	measure 'Version Last Month' = EOMONTH([Selected Version As-of], 12)
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: e5511bdb-90fe-4434-9383-07259d93dea8
+
+	/// Amount of the selected version over the selected dates, any account (building block).
+	measure 'Version Amount' = VAR k = [Selected Version Key] RETURN CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k)
+		formatString: #,##0.00
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 3e753949-1665-47ec-97b5-77c1924017e6
+
+	/// Revenue of the selected version over the selected dates.
+	measure 'Version Revenue' = CALCULATE([Version Amount], 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: cdedfbf8-d7c9-4dea-8b50-6d29ef083d64
+
+	/// Total costs of the selected version over the selected dates.
+	measure 'Version Costs' = CALCULATE([Version Amount], 'Account'[Account Group] <> "Revenue")
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 50e44de9-37b6-4080-aa90-d88eb3087da8
+
+	/// EBITDA of the selected version over the selected dates.
+	measure 'Version EBITDA' = IF(ISBLANK([Version Revenue]), BLANK(), [Version Revenue] - [Version Costs])
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: f5f43445-57ce-4894-94ac-29ecdaa97184
+
+	/// Closing ARR of the selected version at the last month-end of the selected dates.
+	measure 'Version ARR' = VAR k = [Selected Version Key] VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 9af1a73a-4269-4965-a0fd-8230bad09b77
+
+	/// Closing cash of the selected version at the last month-end of the selected dates.
+	measure 'Version Closing Cash' = VAR k = [Selected Version Key] VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 25c59ec7-c4e3-4193-9bdb-ba6e12753f2b
+
+	/// Amount of the compared scenario over the selected dates, any account (building block).
+	measure 'Compare Amount' = VAR k = [Compare Key] RETURN CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k)
+		formatString: #,##0.00
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 17343039-8fc4-49cb-9eda-a1aed4060a27
+
+	/// Revenue of the compared scenario over the selected dates.
+	measure 'Compare Revenue' = CALCULATE([Compare Amount], 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: f09d478d-c7fd-4bb3-b955-8f759cb62672
+
+	/// Total costs of the compared scenario over the selected dates.
+	measure 'Compare Costs' = CALCULATE([Compare Amount], 'Account'[Account Group] <> "Revenue")
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: d1e9f32a-d90a-4fbb-baa9-1cc69c82ef7b
+
+	/// EBITDA of the compared scenario over the selected dates.
+	measure 'Compare EBITDA' = IF(ISBLANK([Compare Revenue]), BLANK(), [Compare Revenue] - [Compare Costs])
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: c5377fbb-2594-4ee5-8552-8eede6983f61
+
+	/// Closing ARR of the compared scenario at the last month-end of the selected dates.
+	measure 'Compare ARR' = VAR k = [Compare Key] VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: add874c4-09d4-4894-8f08-066c5ba23e5e
+
+	/// Closing cash of the compared scenario at the last month-end of the selected dates.
+	measure 'Compare Closing Cash' = VAR k = [Compare Key] VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: ba408ed9-7c49-495b-9e77-be271f302069
+
+	/// Metric chosen for the version chart: Revenue, EBITDA, ARR or Cash.
+	measure 'Chart Metric Name' = SELECTEDVALUE('Chart Metric'[Metric], "Revenue")
+		formatString: @
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 6725b9e1-bf81-49cb-b208-b1f4f7b4081f
+
+	/// 1 for the 12 months up to the selected version's as-of month and its 12 forecast months, blank elsewhere (so the chart shows only that window).
+	measure 'Chart In Window' = VAR d = MAX('Date'[Date]) VAR a = [Selected Version As-of] RETURN IF(NOT ISBLANK(d) && NOT ISBLANK(a) && d > EOMONTH(a, -12) && d <= EOMONTH(a, 12), 1)
+		formatString: 0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 98254b2f-b75d-4dc0-9e46-343506c72e60
+
+	/// Actual values of the chosen metric in the chart window (solid line).
+	measure 'Chart Actual' = IF([Chart In Window] = 1, SWITCH([Chart Metric Name], "Revenue", [Revenue], "EBITDA", [EBITDA], "ARR", [ARR], "Cash", [Cash Balance]))
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 2e17c3d8-a86d-4d41-8ea5-72e10a0e7891
+
+	/// The selected version's values of the chosen metric (dashed line).
+	measure 'Chart Selected Version' = IF([Chart In Window] = 1, SWITCH([Chart Metric Name], "Revenue", [Version Revenue], "EBITDA", [Version EBITDA], "ARR", [Version ARR], "Cash", [Version Closing Cash]))
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 07bd75a5-764d-4979-9089-86ee4219a3ef
+
+	/// The compared scenario's values of the chosen metric (dotted line).
+	measure 'Chart Compare' = IF([Chart In Window] = 1, SWITCH([Chart Metric Name], "Revenue", [Compare Revenue], "EBITDA", [Compare EBITDA], "ARR", [Compare ARR], "Cash", [Compare Closing Cash]))
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: d600d362-eb92-42f3-bcd6-34a3d0e04d3b
+
+	/// Budget of the chosen metric in the chart window (grey line).
+	measure 'Chart Budget' = IF([Chart In Window] = 1, SWITCH([Chart Metric Name], "Revenue", [Revenue (budget)], "EBITDA", [EBITDA (budget)], "ARR", [ARR (budget)], "Cash", [Cash Balance (budget)]))
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 9e3b3063-fda0-4294-a884-c70951927aab
+
+	/// Number of the selected version's months for which the compared scenario also has a forecast (the months the comparison is made on).
+	measure 'Compare Overlap Months' = COUNTROWS(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])))
+		formatString: 0
+		displayFolder: Forecast versions
+		lineageTag: 7b26ce64-f26b-4d8c-be0c-aaccc634459a
+
+	/// Number of the selected version's months that also have a budget.
+	measure 'Budget Overlap Months' = COUNTROWS(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Revenue (budget)])))
+		formatString: 0
+		displayFolder: Forecast versions
+		lineageTag: d13dff66-6342-48f0-ba0b-b35f425553b2
+
+	/// Revenue of the selected version over the months both have a forecast.
+	measure 'Version Revenue (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Version Amount], 'Account'[Account Group] = "Revenue"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 0da90a00-d75b-4c60-8e7c-9bcb6805ea8e
+
+	/// Cost of Goods Sold of the selected version over the months both have a forecast.
+	measure 'Version COGS (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Version Amount], 'Account'[Account Group] = "Cost of Goods Sold"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: b768ecd7-0a9c-40ef-8dc7-e7d8dbdc408c
+
+	/// Sales & Marketing of the selected version over the months both have a forecast.
+	measure 'Version S&M (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Version Amount], 'Account'[Account Group] = "Sales & Marketing"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 28bcc680-92c1-48eb-b2dc-1d684ce555f2
+
+	/// Research & Development of the selected version over the months both have a forecast.
+	measure 'Version R&D (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Version Amount], 'Account'[Account Group] = "Research & Development"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 33296689-4933-4ec4-bedc-5406077e9564
+
+	/// General & Administrative of the selected version over the months both have a forecast.
+	measure 'Version G&A (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Version Amount], 'Account'[Account Group] = "General & Administrative"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 17d43d92-c1e3-475c-bbbe-b570d8aafc7f
+
+	/// Revenue of the compared scenario over the months both have a forecast.
+	measure 'Compare Revenue (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Compare Amount], 'Account'[Account Group] = "Revenue"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: fdeb6d6b-571b-4ffa-92f9-acfd752ad4c5
+
+	/// Cost of Goods Sold of the compared scenario over the months both have a forecast.
+	measure 'Compare COGS (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Compare Amount], 'Account'[Account Group] = "Cost of Goods Sold"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 60090e63-9742-4613-81db-2a6b6a4fc09a
+
+	/// Sales & Marketing of the compared scenario over the months both have a forecast.
+	measure 'Compare S&M (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Compare Amount], 'Account'[Account Group] = "Sales & Marketing"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 44554d6d-1fa6-4ca1-9d20-f05ed7ced7fa
+
+	/// Research & Development of the compared scenario over the months both have a forecast.
+	measure 'Compare R&D (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Compare Amount], 'Account'[Account Group] = "Research & Development"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 7e72a94f-2b30-4780-8846-b25e2660f7ac
+
+	/// General & Administrative of the compared scenario over the months both have a forecast.
+	measure 'Compare G&A (overlap)' = SUMX(FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])), CALCULATE([Compare Amount], 'Account'[Account Group] = "General & Administrative"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 9126fad9-ed64-4870-9cbb-083b16c3ff76
+
+	/// Number of published forecast versions.
+	measure 'Versions Published' = COUNTROWS('Version List')
+		formatString: 0
+		displayFolder: Forecast versions
+		lineageTag: 4e5f5869-aae7-4df7-81bf-fbda04f3e577
+
+	/// Number of official versions (published by the monthly system job).
+	measure 'Official Versions' = COUNTROWS(FILTER('Version List', 'Version List'[Official]))
+		formatString: 0
+		displayFolder: Forecast versions
+		lineageTag: da547e5f-c9d5-4388-b216-6b165370d3c1
+
+	/// Number of versions published by visitors in Forecast Studio.
+	measure 'Visitor Versions' = [Versions Published] - [Official Versions]
+		formatString: 0
+		displayFolder: Forecast versions
+		lineageTag: e04679d1-4eb1-454e-9d76-83ba510bf5eb
+
+	/// Tile subtitle: official and visitor versions.
+	measure 'Versions Subtitle' = [Official Versions] & " official · " & [Visitor Versions] & " visitor"
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 210fd984-da13-4e7c-9149-666557b5ce28
+
+	/// Name of the latest official version.
+	measure 'Latest Version' = IF(ISBLANK([Latest Version Key]), "none yet", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], [Latest Version Key]))
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 9acd398e-e0d8-4cfb-8e2a-be2f632cc0b9
+
+	/// Tile subtitle: when the latest official version was published. Power BI shows a new version after the next refresh.
+	measure 'Latest Version Published' = IF(ISBLANK([Latest Version Key]), "", "published " & FORMAT(LOOKUPVALUE('Version List'[Published At (UTC)], 'Version List'[Version Key], [Latest Version Key]), "yyyy-mm-dd hh:mm") & " UTC · visible after refresh")
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 0b457b73-8d43-43bf-b3d7-db0005651b26
+
+	/// Revenue of the selected version over its 12 forecast months.
+	measure 'Version Revenue (12m)' = CALCULATE([Version Revenue], REMOVEFILTERS('Date'))
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 02963e9a-49c1-4d57-b9bc-e14ffdbb1c98
+
+	/// EBITDA of the selected version over its 12 forecast months.
+	measure 'Version EBITDA (12m)' = CALCULATE([Version EBITDA], REMOVEFILTERS('Date'))
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 05e63d21-9916-47c5-be4b-017c5df6444d
+
+	/// Selected version's revenue against budget in percent, on the months both have (budget may not cover all 12 months).
+	measure 'Version Revenue vs Budget (%)' = VAR mm = FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Revenue (budget)])) VAR v = SUMX(mm, [Version Revenue]) VAR o = SUMX(mm, [Revenue (budget)]) RETURN IF(COUNTROWS(mm) = 0, BLANK(), DIVIDE(v - o, ABS(o)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast versions
+		lineageTag: ec13a905-cb84-4b3f-8e4b-89282159f2d7
+
+	/// Selected version's revenue against the compared scenario in percent, on the months both have a forecast.
+	measure 'Version Revenue vs Compare (%)' = VAR mm = FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare Revenue])) VAR v = SUMX(mm, [Version Revenue]) VAR o = SUMX(mm, [Compare Revenue]) RETURN IF(COUNTROWS(mm) = 0, BLANK(), DIVIDE(v - o, ABS(o)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast versions
+		lineageTag: 2ade04ef-a079-420e-84f4-ca49852596f2
+
+	/// Selected version's EBITDA against budget in percent, on the months both have.
+	measure 'Version EBITDA vs Budget (%)' = VAR mm = FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([EBITDA (budget)])) VAR v = SUMX(mm, [Version EBITDA]) VAR o = SUMX(mm, [EBITDA (budget)]) RETURN IF(COUNTROWS(mm) = 0, BLANK(), DIVIDE(v - o, ABS(o)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast versions
+		lineageTag: 79ff4d9f-0635-426c-aa55-3d6e09298c67
+
+	/// Selected version's EBITDA against the compared scenario in percent, on the months both have a forecast.
+	measure 'Version EBITDA vs Compare (%)' = VAR mm = FILTER(CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], [Version First Month], [Version Last Month])), NOT ISBLANK([Version Revenue]) && NOT ISBLANK([Compare EBITDA])) VAR v = SUMX(mm, [Version EBITDA]) VAR o = SUMX(mm, [Compare EBITDA]) RETURN IF(COUNTROWS(mm) = 0, BLANK(), DIVIDE(v - o, ABS(o)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast versions
+		lineageTag: 8cb68e38-e30d-425b-9611-25b06f69a707
+
+	/// Tile subtitle: the selected version's revenue against the compared scenario, with the number of months compared (no budget here: the tile is a 12-month forecast, the budget is read on the Full-Year Outlook page, fiscal year against fiscal year).
+	measure 'Version Revenue Subtitle' = VAR vc = [Version Revenue vs Compare (%)] RETURN "vs " & [Compare Short Name] & " " & IF(ISBLANK(vc), "n/a", FORMAT(vc, "+0.0%;-0.0%;0.0%") & " (" & [Compare Overlap Months] & " mo)")
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 733f23a9-2397-4517-be26-94e6ba731ae8
+
+	/// Tile subtitle: the selected version's ebitda against the compared scenario, with the number of months compared (no budget here: the tile is a 12-month forecast, the budget is read on the Full-Year Outlook page, fiscal year against fiscal year).
+	measure 'Version EBITDA Subtitle' = VAR vc = [Version EBITDA vs Compare (%)] RETURN "vs " & [Compare Short Name] & " " & IF(ISBLANK(vc), "n/a", FORMAT(vc, "+0.0%;-0.0%;0.0%") & " (" & [Compare Overlap Months] & " mo)")
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: b7fc3201-e681-4d48-a838-a7e8a297ce4d
+
+	/// Revenue of the version in the row over its 12 forecast months.
+	measure 'Row Revenue (12m)' = VAR k = SELECTEDVALUE('Version List'[Version Key]) RETURN CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), REMOVEFILTERS('Date'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 97ed4622-1d77-4794-a12b-2f60e35ff079
+
+	/// EBITDA of the version in the row over its 12 forecast months.
+	measure 'Row EBITDA (12m)' = VAR k = SELECTEDVALUE('Version List'[Version Key]) VAR r = CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), REMOVEFILTERS('Date'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue") VAR c = CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), REMOVEFILTERS('Date'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] <> "Revenue") RETURN IF(ISBLANK(r), BLANK(), r - c)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 9fa3e3c4-0df8-4daa-8fd3-13e96872692c
+
+	/// EBITDA margin of the version in the row over its 12 forecast months.
+	measure 'Row EBITDA Margin (%)' = DIVIDE([Row EBITDA (12m)], [Row Revenue (12m)])
+		formatString: 0.0%
+		displayFolder: Forecast versions
+		lineageTag: d8acece0-7a45-466a-98d8-8c356a86bf36
+
+	/// Closing ARR of the version in the row at the end of its 12 forecast months.
+	measure 'Row ARR at End' = VAR k = SELECTEDVALUE('Version List'[Version Key]) VAR d = EOMONTH(SELECTEDVALUE('Version List'[As-of Date]), 12) RETURN CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), REMOVEFILTERS('Date'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 21df025a-c3f0-4a47-9e7c-7f010bf801fb
+
+	/// Closing cash of the version in the row at the end of its 12 forecast months.
+	measure 'Row Cash at End' = VAR k = SELECTEDVALUE('Version List'[Version Key]) VAR d = EOMONTH(SELECTEDVALUE('Version List'[As-of Date]), 12) RETURN CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), REMOVEFILTERS('Date'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		displayFolder: Forecast versions
+		lineageTag: 910efaac-c4dc-4bb0-9226-89363ec964b4
+
+	/// Title of the version line chart.
+	measure 'Chart Title' = [Chart Metric Name] & ": " & [Selected Version Name] & " vs " & [Compare Name]
+		formatString: @
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 51574448-04de-4100-9a53-60fe44239050
+
+	/// Title of the what-changed matrix.
+	measure 'What Changed Title' = "What changed: " & [Selected Version Name] & " vs " & [Compare Name]
+		formatString: @
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: c3e90e89-fad7-49bd-b3c1-d12ed5ef299d
+
+	/// Subtitle of the what-changed matrix: how many months the two forecasts share.
+	measure 'What Changed Subtitle' = "Same months in both: " & [Compare Overlap Months] & " of 12 · costs are shown as positive amounts"
+		formatString: @
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 9e96fc0f-4d98-421b-8028-4bdfc197fa8c
+
+	/// Short name of the compared scenario for tile subtitles (Base, or the version name).
+	measure 'Compare Short Name' = IF([Compare Key] = 3, "Base", [Compare Name])
+		formatString: @
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: 2841e171-ab6e-45ff-9b10-c6d5778df9d1
+
+	/// Compare key used when nothing is chosen in the Compare with slicer. No version chosen: the system Base (3). A version chosen: the latest official forecast made for the same or an earlier month, other than the chosen one; the system Base when there is none.
+	measure 'Default Compare Key' = VAR chosen = SELECTEDVALUE('Version Selector'[Version Key]) VAR chosenAsOf = LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], chosen) VAR prev = TOPN(1, FILTER(ALL('Version List'), 'Version List'[Official] && 'Version List'[Version Key] <> chosen && 'Version List'[As-of Date] <= chosenAsOf), 'Version List'[As-of Date], DESC, 'Version List'[Version Key], DESC) RETURN IF(ISBLANK(chosen) || COUNTROWS(prev) = 0, 3, MAXX(prev, 'Version List'[Version Key]))
+		formatString: 0
+		isHidden
+		displayFolder: Forecast versions
+		lineageTag: ccb52930-8cdc-4ff7-829b-d64f831a8f68
+
+	/// One plain sentence under the slicers that says what is compared with what, and why.
+	measure 'Compare Note' = VAR picked = SELECTEDVALUE('Compare With'[Compare Key]) VAR chosen = SELECTEDVALUE('Version Selector'[Version Key]) RETURN IF(NOT ISBLANK(picked), "Comparing " & [Selected Version Name] & " with " & [Compare Name], IF(ISBLANK(chosen), "Nothing selected = latest official version vs the system Base, on Revenue", IF([Compare Key] = 3, "No earlier official forecast exists, so " & [Selected Version Name] & " is compared with the system Base", "Compare with not chosen = " & [Selected Version Name] & " vs " & [Compare Name] & ", the previous official forecast")))
+		formatString: @
+		displayFolder: Forecast versions
+		lineageTag: 5c481207-87be-4b35-8a37-c0ebd7133a4b
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a9a5f672-18b4-43b0-b196-f7c8f8fd9c37
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	/// Scenario name, for example Forecast - Upside.
+	column Scenario
+		dataType: string
+		lineageTag: 15908586-1b76-45ca-981d-766976cd0cdb
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: 'Scenario Sort'
+
+	/// Actual, Budget or Forecast.
+	column 'Scenario Type'
+		dataType: string
+		lineageTag: 35b15ddd-6b28-4479-9451-1dceaa6fd5fb
+		summarizeBy: none
+		sourceColumn: ScenarioType
+
+	/// Actual, Budget, or the forecast case: Base, Upside or Downside.
+	column 'Scenario Case'
+		dataType: string
+		lineageTag: 6c290d01-7ec6-4b77-92ad-6307f02bc0d0
+		summarizeBy: none
+		sourceColumn: ScenarioCase
+		sortByColumn: 'Scenario Sort'
+
+	column 'Scenario Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 10a9bb6a-bb86-42fe-811a-52e62b54ea70
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	/// Published version name, for example FC Nov-26 (same text as Scenario). Empty for the five planning scenarios. Technical: hidden.
+	column 'Version Name'
+		dataType: string
+		isHidden
+		lineageTag: 2fb85e33-3536-4d5a-a772-231d71f5d701
+		summarizeBy: none
+		sourceColumn: VersionName
+
+	/// Case the version was built from: Base, Upside, Downside or Custom. Empty for the five planning scenarios.
+	column 'Forecast Case'
+		dataType: string
+		lineageTag: 0177fbbe-0d17-4941-a871-763265c4ce0f
+		summarizeBy: none
+		sourceColumn: ForecastCase
+
+	/// Last actual month-end the published version was built on. Empty for the five planning scenarios.
+	column 'As-of Date'
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: e8d488a0-7fab-4cd7-bf04-074308716517
+		summarizeBy: none
+		sourceColumn: AsOfDate
+
+	/// When the version was published (UTC). Empty for the five planning scenarios.
+	column 'Published At (UTC)'
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 4facce13-ab59-46bd-b596-8991eaf31208
+		summarizeBy: none
+		sourceColumn: PublishedAtUtc
+
+	/// Who published the version: System (monthly job) or a visitor session label. Empty for the five planning scenarios.
+	column 'Published By'
+		dataType: string
+		lineageTag: 4b49be49-9f38-43ea-879c-a84ebcdc0be8
+		summarizeBy: none
+		sourceColumn: PublishedBy
+
+	/// True for the official monthly versions published by the system job. Empty for the five planning scenarios.
+	column 'Is Official'
+		dataType: boolean
+		lineageTag: f3633fc1-463d-48d9-8981-ad9ab973341a
+		summarizeBy: none
+		sourceColumn: IsOfficial
+
+	/// Free-text comment the publisher added. Empty for the five planning scenarios.
+	column 'Version Comment'
+		dataType: string
+		lineageTag: 0d938af2-3b7c-475e-a07b-950762b10687
+		summarizeBy: none
+		sourceColumn: VersionComment
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Scenario"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"ScenarioKey", "Scenario", "ScenarioType", "ScenarioCase", "SortOrder", "VersionName", "ForecastCase", "AsOfDate", "PublishedAtUtc", "PublishedBy", "IsOfficial", "VersionComment"})
+				in
+				    Selected
+

@@ -1,0 +1,342 @@
+/// Layout of the management P&L (rows of the profit and loss matrix, including subtotals and margin lines). Disconnected from the facts: the P&L measures in this table pick the right calculation for each line.
+table 'Profit and Loss Line'
+	lineageTag: 605ce701-56eb-4a10-8cd9-b9141628ffc4
+
+	/// Actual result for the profit and loss line on the row (EUR thousands; margin lines as %). Use with Profit and Loss Line on rows.
+	measure 'P&L Actual' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Revenue], "COGS", [Cost of Goods Sold], "GP", [Gross Profit], "GM", [Gross Margin (%)], "SM", [Sales and Marketing Expense], "RD", [Research and Development Expense], "GA", [General and Administrative Expense], "OPEX", [Operating Expenses], "EBITDA", [EBITDA], "EM", [EBITDA Margin (%)])
+		displayFolder: Profit and loss
+		lineageTag: 7f5ad8c4-cee2-4472-a9bf-01c7675c1723
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Budgeted result for the profit and loss line on the row.
+	measure 'P&L Budget' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Revenue (budget)], "COGS", [Cost of Goods Sold (budget)], "GP", [Gross Profit (budget)], "GM", [Gross Margin (budget) (%)], "SM", [Sales and Marketing Expense (budget)], "RD", [Research and Development Expense (budget)], "GA", [General and Administrative Expense (budget)], "OPEX", [Operating Expenses (budget)], "EBITDA", [EBITDA (budget)], "EM", [EBITDA Margin (budget) (%)])
+		displayFolder: Profit and loss
+		lineageTag: ea3f4049-30cc-44fb-863e-e19f0ba81d43
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Budgeted result for the profit and loss line, for the months that already have an actual only. Used by P&L Variance.
+	measure 'P&L Budget (comparable)' = CALCULATE([P&L Budget], KEEPFILTERS('Date'[Period Type] = "Actual"))
+		isHidden
+		displayFolder: Profit and loss
+		lineageTag: 1dbebeda-54ff-4437-af95-64d66939e1b9
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Actual result for the same period one year earlier.
+	measure 'P&L Prior Year' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Revenue (ly)], "COGS", [Cost of Goods Sold (ly)], "GP", [Gross Profit (ly)], "GM", [Gross Margin (ly) (%)], "SM", [Sales and Marketing Expense (ly)], "RD", [Research and Development Expense (ly)], "GA", [General and Administrative Expense (ly)], "OPEX", [Operating Expenses (ly)], "EBITDA", [EBITDA (ly)], "EM", [EBITDA Margin (ly) (%)])
+		displayFolder: Profit and loss
+		lineageTag: cd2218a5-ec15-4a91-9498-a30f30412369
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Actual minus budget, signed so that positive is always favourable: costs show budget minus actual. Margin lines are in percentage points.
+	measure 'P&L Variance' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) VAR a = [P&L Actual] VAR b = [P&L Budget (comparable)] VAR isCost = lc IN {"COGS", "SM", "RD", "GA", "OPEX"} VAR isPct = lc IN {"GM", "EM"} RETURN IF(ISBLANK(a) || ISBLANK(b), BLANK(), IF(isCost, b - a, a - b) * IF(isPct, 100, 1))
+		displayFolder: Profit and loss
+		lineageTag: 007742a0-b2ac-4a3b-960d-550e4853daf0
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "+0.0 \p\p;-0.0 \p\p;0.0 \p\p", "+#,##0,;-#,##0,;0")
+
+	/// Favourable variance to budget as a percentage of budget. Blank for margin lines (shown in percentage points instead).
+	measure 'P&L Variance (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L Variance], ABS([P&L Budget (comparable)])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Profit and loss
+		lineageTag: e14fe09e-cbd2-48f0-92cf-a0083959ae4f
+
+	/// Change versus the same period one year earlier as a percentage. Positive = higher than last year (for costs a higher cost is not favourable). Blank for margin lines.
+	measure 'P&L vs Prior Year (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L Actual] - [P&L Prior Year], ABS([P&L Prior Year])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Profit and loss
+		lineageTag: 06f630b3-9b33-4641-842e-ef935eb2eceb
+
+	/// Actual year-to-date result for the profit and loss line on the row.
+	measure 'P&L YTD Actual' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Revenue (ytd)], "COGS", [Cost of Goods Sold (ytd)], "GP", [Gross Profit (ytd)], "GM", [Gross Margin (ytd) (%)], "SM", [Sales and Marketing Expense (ytd)], "RD", [Research and Development Expense (ytd)], "GA", [General and Administrative Expense (ytd)], "OPEX", [Operating Expenses (ytd)], "EBITDA", [EBITDA (ytd)], "EM", [EBITDA Margin (ytd) (%)])
+		displayFolder: Profit and loss
+		lineageTag: 0f43b785-4c33-4314-bab7-44cec7eee6a2
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Budgeted year-to-date result for the profit and loss line on the row.
+	measure 'P&L YTD Budget' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Revenue (ytd budget)], "COGS", [Cost of Goods Sold (ytd budget)], "GP", [Gross Profit (ytd budget)], "GM", [Gross Margin (ytd budget) (%)], "SM", [Sales and Marketing Expense (ytd budget)], "RD", [Research and Development Expense (ytd budget)], "GA", [General and Administrative Expense (ytd budget)], "OPEX", [Operating Expenses (ytd budget)], "EBITDA", [EBITDA (ytd budget)], "EM", [EBITDA Margin (ytd budget) (%)])
+		displayFolder: Profit and loss
+		lineageTag: c8364651-94e1-4e8e-b22d-abbc81f51097
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Year-to-date actual minus budget, signed so that positive is always favourable. Margin lines are in percentage points.
+	measure 'P&L YTD Variance' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) VAR a = [P&L YTD Actual] VAR b = [P&L YTD Budget] VAR isCost = lc IN {"COGS", "SM", "RD", "GA", "OPEX"} VAR isPct = lc IN {"GM", "EM"} RETURN IF(ISBLANK(a) || ISBLANK(b), BLANK(), IF(isCost, b - a, a - b) * IF(isPct, 100, 1))
+		displayFolder: Profit and loss
+		lineageTag: c960b7ab-bf71-4ec7-aac2-20c96cd5da84
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "+0.0 \p\p;-0.0 \p\p;0.0 \p\p", "+#,##0,;-#,##0,;0")
+
+	/// Year-to-date favourable variance to budget as a percentage of budget. Blank for margin lines.
+	measure 'P&L YTD Variance (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L YTD Variance], ABS([P&L YTD Budget])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Profit and loss
+		lineageTag: 79e4313d-2a16-4e64-84eb-a92e6831750e
+
+	/// Year-to-date change versus the same window one year earlier. Blank for margin lines.
+	measure 'P&L YTD vs Prior Year (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) VAR py = CALCULATE(CALCULATE([P&L YTD Actual], SAMEPERIODLASTYEAR('Date'[Date])), KEEPFILTERS('Date'[Period Type] = "Actual")) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L YTD Actual] - py, ABS(py)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Profit and loss
+		lineageTag: 859b18e2-0442-4936-aa04-06b0897d201b
+
+	/// Year-to-date favourable variance to budget in EUR for the amount lines of the P&L (margin lines are blank). Positive = favourable. Use in bar charts of variance by P&L line.
+	measure 'P&L YTD Variance Chart' = IF(SELECTEDVALUE('Profit and Loss Line'[Line Type]) = "Percent", BLANK(), [P&L YTD Variance])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Profit and loss
+		lineageTag: 6f5b424f-c2c4-4730-adf0-e559ccbfef36
+
+	/// Favourable part of the year-to-date variance to budget (EUR) for the P&L amount lines. Blank when the variance is unfavourable. Pairs with the unfavourable measure to colour bars green/red.
+	measure 'P&L YTD Variance Favourable' = VAR v = [P&L YTD Variance Chart] RETURN IF(ISBLANK(v), BLANK(), IF(v > 0, v, BLANK()))
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Profit and loss
+		lineageTag: eff1e9f9-2f3f-47f8-b8d3-caa12946fc19
+
+	/// Unfavourable part of the year-to-date variance to budget (EUR) for the P&L amount lines. Blank when the variance is favourable.
+	measure 'P&L YTD Variance Unfavourable' = VAR v = [P&L YTD Variance Chart] RETURN IF(ISBLANK(v), BLANK(), IF(v < 0, v, BLANK()))
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Profit and loss
+		lineageTag: 18466141-04ec-4f41-bf37-1515be1e5886
+
+	/// Helper: the period basis picked in the Period basis slicer; defaults to Year to date when nothing is selected.
+	measure 'P&L Basis' = SELECTEDVALUE('Period Basis'[Period Basis], "Year to date")
+		formatString: @
+		isHidden
+		displayFolder: Profit and loss
+		lineageTag: 8bd27f78-2795-4458-bf98-9fa6da78c0c2
+
+	/// Actual result for the profit and loss line over the selected period basis (month, quarter or year to date, or rolling 12 months), ending at the last month of the current selection. EUR thousands; margin lines as %.
+	measure 'P&L Basis Actual' = VAR b = [P&L Basis] RETURN SWITCH(b, "Month to date", CALCULATE([P&L Actual], DATESMTD('Date'[Date])), "Quarter to date", CALCULATE([P&L Actual], DATESQTD('Date'[Date])), "Rolling 12 months", CALCULATE([P&L Actual], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)), CALCULATE([P&L Actual], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date])))
+		displayFolder: Profit and loss
+		lineageTag: 39bfed57-800a-49f7-bc60-f0575044df50
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Budgeted result for the profit and loss line over the same period basis.
+	measure 'P&L Basis Budget' = VAR b = [P&L Basis] RETURN SWITCH(b, "Month to date", CALCULATE([P&L Budget], DATESMTD('Date'[Date]), KEEPFILTERS('Date'[Period Type] = "Actual")), "Quarter to date", CALCULATE([P&L Budget], DATESQTD('Date'[Date]), KEEPFILTERS('Date'[Period Type] = "Actual")), "Rolling 12 months", CALCULATE([P&L Budget], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH), KEEPFILTERS('Date'[Period Type] = "Actual")), CALCULATE([P&L Budget], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual")))
+		displayFolder: Profit and loss
+		lineageTag: 13c51bfa-2907-4264-aeac-c355e1803691
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Actual result for the same period basis one year earlier (like for like window), over the months that have an actual.
+	measure 'P&L Basis Prior Year' = CALCULATE(CALCULATE([P&L Basis Actual], SAMEPERIODLASTYEAR('Date'[Date])), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		displayFolder: Profit and loss
+		lineageTag: ef351327-31a6-4cb4-81d5-143324764419
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Actual minus budget on the selected period basis, signed so that positive is always favourable (costs: budget minus actual). Margin lines are in percentage points.
+	measure 'P&L Basis Variance' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) VAR a = [P&L Basis Actual] VAR b = [P&L Basis Budget] VAR isCost = lc IN {"COGS", "SM", "RD", "GA", "OPEX"} VAR isPct = lc IN {"GM", "EM"} RETURN IF(ISBLANK(a) || ISBLANK(b), BLANK(), IF(isCost, b - a, a - b) * IF(isPct, 100, 1))
+		displayFolder: Profit and loss
+		lineageTag: 8d402aa9-addb-4cf5-b844-b56b53295509
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "+0.0 \p\p;-0.0 \p\p;0.0 \p\p", "+#,##0,;-#,##0,;0")
+
+	/// Favourable variance to budget as a percentage of budget, on the selected period basis. Blank for margin lines.
+	measure 'P&L Basis Variance (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L Basis Variance], ABS([P&L Basis Budget])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Profit and loss
+		lineageTag: dbea7e67-300c-46a3-a444-728fb1af18ab
+
+	/// Change versus the same window one year earlier. Positive = higher than last year (not necessarily favourable for costs). Blank for margin lines and when no prior-year window exists.
+	measure 'P&L Basis vs Prior Year (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L Basis Actual] - [P&L Basis Prior Year], ABS([P&L Basis Prior Year])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Profit and loss
+		lineageTag: c6e6aa7e-77be-45e0-85ad-51fab88d6ed2
+
+	/// Line amount as a percentage of revenue on the selected period basis. Blank for margin lines.
+	measure 'P&L Basis % of Revenue' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) VAR rev = CALCULATE([P&L Basis Actual], REMOVEFILTERS('Profit and Loss Line'), 'Profit and Loss Line'[Line Code] = "REV") RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L Basis Actual], rev))
+		formatString: 0.0%
+		displayFolder: Profit and loss
+		lineageTag: 03a6b41f-1199-44d9-9139-5e7cfcc7fc8e
+
+	/// Conditional-formatting colour for the favourable-signed variance: green when favourable, red when unfavourable, grey when zero or not available.
+	measure 'P&L Basis Variance color' = VAR v = [P&L Basis Variance] RETURN IF(ISBLANK(v), "#667085", IF(v > 0, "#1E9E6A", IF(v < 0, "#D64545", "#667085")))
+		formatString: @
+		isHidden
+		displayFolder: Profit and loss
+		lineageTag: db5cbbb8-5033-467a-8b15-ea88787f31e0
+
+	/// Conditional-formatting colour for the year-to-date favourable-signed variance: green favourable, red unfavourable, grey zero or n/a.
+	measure 'P&L YTD Variance color' = VAR v = [P&L YTD Variance] RETURN IF(ISBLANK(v), "#667085", IF(v > 0, "#1E9E6A", IF(v < 0, "#D64545", "#667085")))
+		formatString: @
+		isHidden
+		displayFolder: Profit and loss
+		lineageTag: 1e6339ac-9aee-4c45-bd77-5154984b30ff
+
+	/// Profit and loss line of the selected version over the months it shares with the compared scenario.
+	measure 'P&L Version' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Version Revenue (overlap)], "COGS", [Version COGS (overlap)], "GP", [Version Revenue (overlap)] - [Version COGS (overlap)], "GM", DIVIDE([Version Revenue (overlap)] - [Version COGS (overlap)], [Version Revenue (overlap)]), "SM", [Version S&M (overlap)], "RD", [Version R&D (overlap)], "GA", [Version G&A (overlap)], "OPEX", [Version S&M (overlap)] + [Version R&D (overlap)] + [Version G&A (overlap)], "EBITDA", [Version Revenue (overlap)] - [Version COGS (overlap)] - [Version S&M (overlap)] - [Version R&D (overlap)] - [Version G&A (overlap)], "EM", DIVIDE([Version Revenue (overlap)] - [Version COGS (overlap)] - [Version S&M (overlap)] - [Version R&D (overlap)] - [Version G&A (overlap)], [Version Revenue (overlap)]))
+		displayFolder: Forecast versions
+		lineageTag: 6b0bf733-df7e-46a3-a0a5-b61f5fc710a1
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Profit and loss line of the compared scenario over the same months.
+	measure 'P&L Compare' = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Code]), "REV", [Compare Revenue (overlap)], "COGS", [Compare COGS (overlap)], "GP", [Compare Revenue (overlap)] - [Compare COGS (overlap)], "GM", DIVIDE([Compare Revenue (overlap)] - [Compare COGS (overlap)], [Compare Revenue (overlap)]), "SM", [Compare S&M (overlap)], "RD", [Compare R&D (overlap)], "GA", [Compare G&A (overlap)], "OPEX", [Compare S&M (overlap)] + [Compare R&D (overlap)] + [Compare G&A (overlap)], "EBITDA", [Compare Revenue (overlap)] - [Compare COGS (overlap)] - [Compare S&M (overlap)] - [Compare R&D (overlap)] - [Compare G&A (overlap)], "EM", DIVIDE([Compare Revenue (overlap)] - [Compare COGS (overlap)] - [Compare S&M (overlap)] - [Compare R&D (overlap)] - [Compare G&A (overlap)], [Compare Revenue (overlap)]))
+		displayFolder: Forecast versions
+		lineageTag: 30e118dd-fe38-41b8-a11c-6dc067ede1e0
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// What changed: selected version minus compared scenario for the profit and loss line (percentage points for margin lines). Costs are shown as positive amounts, so a positive cost difference means higher cost.
+	measure 'P&L Version vs Compare' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) VAR a = [P&L Version] VAR b = [P&L Compare] RETURN IF(ISBLANK(a) || ISBLANK(b), BLANK(), (a - b) * IF(lc IN {"GM", "EM"}, 100, 1))
+		displayFolder: Forecast versions
+		lineageTag: 0724364e-6c9c-4845-89b7-8aa2fe659514
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Profit and Loss Line'[Line Type]), "Percent", "+0.0 \p\p;-0.0 \p\p;0.0 \p\p", "+#,##0,;-#,##0,;0")
+
+	/// What changed in percent of the compared scenario. Blank for margin lines (shown in percentage points instead).
+	measure 'P&L Version vs Compare (%)' = VAR lc = SELECTEDVALUE('Profit and Loss Line'[Line Code]) RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE([P&L Version] - [P&L Compare], ABS([P&L Compare])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast versions
+		lineageTag: 5d0b4af9-e1b4-4a75-acf3-46d77e055ca0
+
+	/// Actual result of the profit and loss line (or account) from the start of the fiscal year to the last actual month. Lines open to their accounts (table 'Outlook P&L Row').
+	measure 'P&L FY Actual YTD' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR acct = SELECTEDVALUE('Outlook P&L Row'[Account]) VAR isAcct = NOT ISBLANK(acct) VAR opened = ISFILTERED('Outlook Expand'[Line to open]) && CONTAINSROW(VALUES('Outlook Expand'[Line to open]), SELECTEDVALUE('Outlook P&L Row'[Line])) VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR vr = CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) VAR vc = CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) VAR vco = CALCULATE([Actual Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, t)) VAR whole = SWITCH(lc, "REV", vr, "COGS", vc, "GP", vr - vc, "GM", DIVIDE(vr - vc, vr), "SM", CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)), "RD", CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)), "GA", CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)), "OPEX", vco - vc, "EBITDA", vr - vco, "EM", DIVIDE(vr - vco, vr)) RETURN IF(isAcct, IF(opened, CALCULATE(SWITCH(lc, "REV", CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)), "COGS", CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)), "SM", CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)), "RD", CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)), "GA", CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t))), TREATAS({acct}, 'Account'[Account]))), whole)
+		displayFolder: Full-year outlook
+		lineageTag: 9a13072a-b3ce-4298-9d77-e9878195163f
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Budget of the same months. Lines open to their accounts (table 'Outlook P&L Row').
+	measure 'P&L FY Budget YTD' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR acct = SELECTEDVALUE('Outlook P&L Row'[Account]) VAR isAcct = NOT ISBLANK(acct) VAR opened = ISFILTERED('Outlook Expand'[Line to open]) && CONTAINSROW(VALUES('Outlook Expand'[Line to open]), SELECTEDVALUE('Outlook P&L Row'[Line])) VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR vr = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) VAR vc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) VAR vco = CALCULATE([Budget Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, t)) VAR whole = SWITCH(lc, "REV", vr, "COGS", vc, "GP", vr - vc, "GM", DIVIDE(vr - vc, vr), "SM", CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)), "RD", CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)), "GA", CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)), "OPEX", vco - vc, "EBITDA", vr - vco, "EM", DIVIDE(vr - vco, vr)) RETURN IF(isAcct, IF(opened, CALCULATE(SWITCH(lc, "REV", CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)), "COGS", CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)), "SM", CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)), "RD", CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)), "GA", CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t))), TREATAS({acct}, 'Account'[Account]))), whole)
+		displayFolder: Full-year outlook
+		lineageTag: fd45394f-8113-4c63-88cf-4956313e17c8
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Forecast of the source (latest official version by default) for the rest of the fiscal year. Lines open to their accounts (table 'Outlook P&L Row').
+	measure 'P&L FY Remaining' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR acct = SELECTEDVALUE('Outlook P&L Row'[Account]) VAR isAcct = NOT ISBLANK(acct) VAR opened = ISFILTERED('Outlook Expand'[Line to open]) && CONTAINSROW(VALUES('Outlook Expand'[Line to open]), SELECTEDVALUE('Outlook P&L Row'[Line])) VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR vr = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) VAR vc = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) VAR vco = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) VAR whole = SWITCH(lc, "REV", vr, "COGS", vc, "GP", vr - vc, "GM", DIVIDE(vr - vc, vr), "SM", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))), "RD", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))), "GA", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))), "OPEX", vco - vc, "EBITDA", vr - vco, "EM", DIVIDE(vr - vco, vr)) RETURN IF(isAcct, IF(opened, CALCULATE(SWITCH(lc, "REV", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))), "COGS", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))), "SM", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))), "RD", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))), "GA", IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye))))), TREATAS({acct}, 'Account'[Account]))), whole)
+		displayFolder: Full-year outlook
+		lineageTag: be857ba6-13b7-4327-b178-ed3ce0c06280
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Full-year outlook: actual to date plus the remaining forecast. Lines open to their accounts (table 'Outlook P&L Row').
+	measure 'P&L FY Outlook' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR acct = SELECTEDVALUE('Outlook P&L Row'[Account]) VAR isAcct = NOT ISBLANK(acct) VAR opened = ISFILTERED('Outlook Expand'[Line to open]) && CONTAINSROW(VALUES('Outlook Expand'[Line to open]), SELECTEDVALUE('Outlook P&L Row'[Line])) VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR vr = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR vc = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR vco = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR whole = SWITCH(lc, "REV", vr, "COGS", vc, "GP", vr - vc, "GM", DIVIDE(vr - vc, vr), "SM", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)), "RD", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)), "GA", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)), "OPEX", vco - vc, "EBITDA", vr - vco, "EM", DIVIDE(vr - vco, vr)) RETURN IF(isAcct, IF(opened, CALCULATE(SWITCH(lc, "REV", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)), "COGS", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)), "SM", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)), "RD", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)), "GA", (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r))), TREATAS({acct}, 'Account'[Account]))), whole)
+		displayFolder: Full-year outlook
+		lineageTag: 04900d27-29bb-492d-9a05-95223226e282
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// The full fiscal-year budget (uncapped). Lines open to their accounts (table 'Outlook P&L Row').
+	measure 'P&L FY Budget' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR acct = SELECTEDVALUE('Outlook P&L Row'[Account]) VAR isAcct = NOT ISBLANK(acct) VAR opened = ISFILTERED('Outlook Expand'[Line to open]) && CONTAINSROW(VALUES('Outlook Expand'[Line to open]), SELECTEDVALUE('Outlook P&L Row'[Line])) VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR vr = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR vc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR vco = CALCULATE([Budget Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR whole = SWITCH(lc, "REV", vr, "COGS", vc, "GP", vr - vc, "GM", DIVIDE(vr - vc, vr), "SM", CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)), "RD", CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)), "GA", CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)), "OPEX", vco - vc, "EBITDA", vr - vco, "EM", DIVIDE(vr - vco, vr)) RETURN IF(isAcct, IF(opened, CALCULATE(SWITCH(lc, "REV", CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)), "COGS", CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)), "SM", CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)), "RD", CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)), "GA", CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye))), TREATAS({acct}, 'Account'[Account]))), whole)
+		displayFolder: Full-year outlook
+		lineageTag: 6d25b3b6-0a21-4694-a4b4-c1de04caa5d6
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Actual of the previous fiscal year. Lines open to their accounts (table 'Outlook P&L Row').
+	measure 'P&L FY Prior Year' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR acct = SELECTEDVALUE('Outlook P&L Row'[Account]) VAR isAcct = NOT ISBLANK(acct) VAR opened = ISFILTERED('Outlook Expand'[Line to open]) && CONTAINSROW(VALUES('Outlook Expand'[Line to open]), SELECTEDVALUE('Outlook P&L Row'[Line])) VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR vr = CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))) VAR vc = CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))) VAR vco = CALCULATE([Actual Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))) VAR whole = SWITCH(lc, "REV", vr, "COGS", vc, "GP", vr - vc, "GM", DIVIDE(vr - vc, vr), "SM", CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "RD", CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "GA", CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "OPEX", vco - vc, "EBITDA", vr - vco, "EM", DIVIDE(vr - vco, vr)) RETURN IF(isAcct, IF(opened, CALCULATE(SWITCH(lc, "REV", CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "COGS", CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "SM", CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "RD", CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12))), "GA", CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], EDATE(fys, -12), EDATE(fye, -12)))), TREATAS({acct}, 'Account'[Account]))), whole)
+		displayFolder: Full-year outlook
+		lineageTag: b77cbac3-395f-43fd-82b2-4bf29007dd6a
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "0.0%", "#,##0,;-#,##0,;0")
+
+	/// Year-to-date variance to budget, signed so that positive is always favourable (costs: budget minus actual; margin lines in percentage points).
+	measure 'P&L FY Var YTD' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR a = [P&L FY Actual YTD] VAR b = [P&L FY Budget YTD] VAR isCost = lc IN {"COGS", "SM", "RD", "GA", "OPEX"} VAR isPct = lc IN {"GM", "EM"} RETURN IF(ISBLANK(a) || ISBLANK(b), BLANK(), IF(isCost, b - a, a - b) * IF(isPct, 100, 1))
+		displayFolder: Full-year outlook
+		lineageTag: c7a370fd-bc0d-46c3-99a6-fef80788c760
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "+0.0 \p\p;-0.0 \p\p;0.0 \p\p", "+#,##0,;-#,##0,;0")
+
+	/// Full-year outlook minus the full-year budget, signed so that positive is always favourable (costs: budget minus outlook; margin lines in percentage points). Blank when the outlook is blank.
+	measure 'P&L FY Var' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR a = [P&L FY Outlook] VAR b = [P&L FY Budget] VAR isCost = lc IN {"COGS", "SM", "RD", "GA", "OPEX"} VAR isPct = lc IN {"GM", "EM"} RETURN IF(ISBLANK(a) || ISBLANK(b), BLANK(), IF(isCost, b - a, a - b) * IF(isPct, 100, 1))
+		displayFolder: Full-year outlook
+		lineageTag: 5586114a-52b7-4929-8c12-851e78ff85d6
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Outlook P&L Row'[Line Type]), "Percent", "+0.0 \p\p;-0.0 \p\p;0.0 \p\p", "+#,##0,;-#,##0,;0")
+
+	/// Favourable variance of the outlook as a percentage of the full-year budget. Blank for margin lines.
+	measure 'P&L FY Var %' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR v = [P&L FY Var] VAR b = [P&L FY Budget] RETURN IF(lc IN {"GM", "EM"}, BLANK(), DIVIDE(v, ABS(b)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Full-year outlook
+		lineageTag: 6af69b24-a8ce-41ac-96d8-382b2318ce16
+
+	/// Outlook against the previous fiscal year's actual, in percent. Blank for margin lines and whenever the outlook is blank (a missing outlook is never read as 0).
+	measure 'P&L FY vs PY %' = VAR lc = SELECTEDVALUE('Outlook P&L Row'[Line Code]) VAR o = [P&L FY Outlook] VAR p = [P&L FY Prior Year] RETURN IF(lc IN {"GM", "EM"} || ISBLANK(o), BLANK(), DIVIDE(o - p, ABS(p)))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Full-year outlook
+		lineageTag: c5f580f3-4c75-4e49-82db-c22ef65af239
+
+	/// Colour of the variance: green favourable, red unfavourable (same rule as the P&L Analysis page).
+	measure 'P&L FY Var color' = VAR v = [P&L FY Var] RETURN IF(ISBLANK(v), "#667085", IF(v > 0, "#1E9E6A", IF(v < 0, "#D64545", "#667085")))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b328c89a-2e50-43d9-9d71-7bb3de054831
+
+	/// Colour of the variance: green favourable, red unfavourable (same rule as the P&L Analysis page).
+	measure 'P&L FY Var YTD color' = VAR v = [P&L FY Var YTD] RETURN IF(ISBLANK(v), "#667085", IF(v > 0, "#1E9E6A", IF(v < 0, "#D64545", "#667085")))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: a48b388d-bb70-4b31-b855-9eff2c78692b
+
+	column 'Line Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 26d651bd-c2cc-409f-8985-c4ce094a17a3
+		summarizeBy: none
+		sourceColumn: LineKey
+
+	column 'Line Code'
+		dataType: string
+		isHidden
+		lineageTag: 91000e32-eea0-4c5b-9f87-4e9ab2bdc915
+		summarizeBy: none
+		sourceColumn: LineCode
+
+	/// P&L row label.
+	column 'Profit and Loss Line'
+		dataType: string
+		lineageTag: 59e1e5c3-0258-437e-8a58-bf93a7646e19
+		summarizeBy: none
+		sourceColumn: ProfitAndLossLine
+		sortByColumn: 'Line Order'
+
+	column 'Line Type'
+		dataType: string
+		isHidden
+		lineageTag: 79094fbd-e2ee-4b2c-8a8d-834c5adb743a
+		summarizeBy: none
+		sourceColumn: LineType
+
+	column 'Line Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 40a53c33-9180-487e-bf3e-e23c827b3566
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	column 'Indent Level'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9004ad11-a563-4efe-8e94-df066ec05009
+		summarizeBy: none
+		sourceColumn: IndentLevel
+
+	column 'Is Subtotal'
+		dataType: boolean
+		isHidden
+		lineageTag: 002ef16c-323e-48a3-bf99-0e6d591b59bb
+		summarizeBy: none
+		sourceColumn: IsSubtotal
+
+	partition 'Profit and Loss Line' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "ProfitAndLossLine"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"LineKey", "LineCode", "ProfitAndLossLine", "LineType", "SortOrder", "IndentLevel", "IsSubtotal"})
+				in
+				    Selected
+

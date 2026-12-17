@@ -1,0 +1,230 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1055.9373349410612,
+            "y": 408.32481759885758
+          },
+          "nodeIndex": "Cash Flow",
+          "nodeLineageTag": "8d225479-d777-40fe-9a28-4d5d94b2dfc6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.281782449105,
+            "y": 577.13370794472223
+          },
+          "nodeIndex": "Financials",
+          "nodeLineageTag": "a0199c10-2fdf-4891-95c5-06bf2c770827",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 896.61546386850284,
+            "y": 761.94956049957045
+          },
+          "nodeIndex": "Headcount",
+          "nodeLineageTag": "31c403a9-f057-4d1d-a666-19ded38bf2a7",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 392.88366442069446,
+            "y": 223.49237629104073
+          },
+          "nodeIndex": "Recurring Revenue",
+          "nodeLineageTag": "8299e317-3838-414d-a9bc-c6657afdba8b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 83.746923056614378,
+            "y": 930.49474225128608
+          },
+          "nodeIndex": "Account",
+          "nodeLineageTag": "c83c6270-ec7e-448d-b8e0-a05090630169",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1289.9373349410612,
+            "y": 538.247371125643
+          },
+          "nodeIndex": "ARR Bridge Step",
+          "nodeLineageTag": "f7e723ce-e571-41a7-a5f0-4986fb0a595a",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1573.9373349410612,
+            "y": 502.247371125643
+          },
+          "nodeIndex": "Cost Sensitivity",
+          "nodeLineageTag": "932682b6-c8f2-42da-9b0f-d9663324b2bf",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 106.31981397507434,
+            "y": 133.09562021513966
+          },
+          "nodeIndex": "Customer Segment",
+          "nodeLineageTag": "6f1ccbf9-2d67-4621-a555-b20704e2933f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 679.94854486745953,
+            "y": 408.4473664837376
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "269410ac-87bc-4b2e-89cf-65d64800e0f4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 517.99788669537054,
+            "y": 930.26421292450232
+          },
+          "nodeIndex": "Department",
+          "nodeLineageTag": "aaf02fa0-f03d-467e-85d0-181318c76204",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 393.31006173771596,
+            "y": -50
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "496f48fc-1022-4726-85c9-154c97083e6e",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1857.9373349410612,
+            "y": 452.247371125643
+          },
+          "nodeIndex": "Profit and Loss Line",
+          "nodeLineageTag": "605ce701-56eb-4a10-8cd9-b9141628ffc4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 374.87718106855675
+          },
+          "nodeIndex": "Region",
+          "nodeLineageTag": "a4e8cbf4-b213-44a1-8b86-3d0ec1a29061",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2141.9373349410612,
+            "y": 502.247371125643
+          },
+          "nodeIndex": "Revenue Sensitivity",
+          "nodeLineageTag": "7f8d0bcd-6dbf-449b-b227-716dae104ccc",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 708.04793801704545,
+            "y": 155.35319990319567
+          },
+          "nodeIndex": "Scenario",
+          "nodeLineageTag": "d27f806b-07a4-4309-8770-8cba939dd7a4",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2375.9373349410612,
+            "y": 538.247371125643
+          },
+          "nodeIndex": "Period Basis",
+          "nodeLineageTag": "8c4f47ba-0d40-46c1-9c39-5df21aa44250",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Wszystkie tabele",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Wszystkie tabele",
+  "defaultDiagram": "Wszystkie tabele"
+}

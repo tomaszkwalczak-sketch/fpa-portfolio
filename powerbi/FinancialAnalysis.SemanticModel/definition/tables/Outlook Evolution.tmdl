@@ -1,0 +1,34 @@
+/// Disconnected list for the outlook evolution chart: the full-year budget first, then every official version in time order. Versions whose 12 months do not reach the fiscal year end have no value and drop out of the chart.
+table 'Outlook Evolution'
+	lineageTag: c727b893-8563-4fbd-94c2-ccb8847777f8
+
+	column Item
+		lineageTag: 6ebeaaee-8748-4c7d-bc09-f15b67f10a92
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item]
+		sortByColumn: 'Item Order'
+
+	column 'Item Order'
+		isHidden
+		lineageTag: 7b45e293-0df9-4fc9-88e6-96a34afed537
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item Order]
+
+	column 'Version Key'
+		isHidden
+		lineageTag: 4f431d67-ca6c-4235-95d9-27579928b062
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version Key]
+
+	partition 'Outlook Evolution' = calculated
+		mode: import
+		source =
+				UNION(
+				    ROW("Item", "FY budget", "Item Order", 0, "Version Key", -1),
+				    SELECTCOLUMNS(FILTER('Version List', 'Version List'[Official]), "Item", 'Version List'[Version Label], "Item Order", 'Version List'[Version Key], "Version Key", 'Version List'[Version Key]),
+				    ROW("Item", "System Base (today)", "Item Order", 9999, "Version Key", 3)
+				)
+

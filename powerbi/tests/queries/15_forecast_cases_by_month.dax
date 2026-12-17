@@ -1,0 +1,4 @@
+// keys: 2
+// Forecast cases by month
+EVALUATE
+CALCULATETABLE(SUMMARIZECOLUMNS(Scenario[Scenario Case], 'Date'[Year Month], "Revenue (forecast)", [Revenue (forecast)], "EBITDA (forecast)", [EBITDA (forecast)], "ARR (forecast)", [ARR (forecast)], "Cash Balance (forecast)", [Cash Balance (forecast)], "Headcount (forecast)", [Headcount (forecast)]), Scenario[Scenario Type] = "Forecast")

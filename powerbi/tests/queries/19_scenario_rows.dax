@@ -1,0 +1,4 @@
+// keys: 1
+// Scenario table rows (version rows are new and listed as an expected difference once samples are loaded)
+EVALUATE
+SELECTCOLUMNS(Scenario, "Scenario", Scenario[Scenario], "Type", Scenario[Scenario Type], "Case", Scenario[Scenario Case])

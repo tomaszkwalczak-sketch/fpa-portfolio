@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  database-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: database
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Lint
+        run: ruff check .
+      - name: Lint the landing page's figures script (read-only database tool)
+        run: ruff check --config ruff.toml ../apps/landing/tools
+      # Tests marked "db" need a local SQL Server and are skipped here until Phase 3.
+      - name: Unit tests (no database)
+        run: pytest -m "not db"
+
+  infra-bicep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile and lint the Bicep (no Azure login, nothing is deployed)
+        run: |
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep lint --file infra/main.bicep
+
+  forecast-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/forecast-studio/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint (the API and the tests, smoke test included)
+        run: ruff check . ../tests
+      # Tests marked "db" need a FinanceHub database and are skipped here (they run on the owner's PC and in the deploy smoke test).
+      - name: Tests (no database)
+        run: pytest -q
+
+  # The baseline job's real statistics library (statsforecast) on Python 3.12, the Python of the job image: the numbers tests that
+  # check the methods against known patterns and against statsmodels, and the job logic tests. (The database tests of the job need a
+  # SQL Server and run on the owner's PC.) The job's pinned packages are installed exactly as the image installs them.
+  forecast-baseline-job:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/forecast-studio
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the job's packages (pinned) and the test tools
+        run: pip install -r jobs/baseline/requirements.txt pytest==9.2.0 ruff==0.17.6
+      - name: Lint
+        run: ruff check --config api/ruff.toml jobs tools tests/test_baselinelib.py tests/test_baseline_numbers.py
+      - name: Tests (job logic, numbers against known patterns and statsmodels)
+        run: pytest -q -p no:cacheprovider tests/test_baselinelib.py tests/test_baseline_numbers.py -rs
+
+  forecast-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/forecast-studio/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/forecast-studio/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build
+        run: npm run build
+
+  # The landing page (Phase 7): lint, types, unit tests (they also guard the site's rules: nothing inline, nothing from a CDN) and the build.
+  landing:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/landing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/landing/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build
+        run: npm run build
+
+  # FS-53: the whole app in a real browser, from opening it to the success card. A SQL Server that lives only for this run (its
+  # password is made up here and never stored), the real API and website build, Cloudflare's test keys and a stand-in for Claude:
+  # no Azure, no key, no cost.
+  forecast-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/forecast-studio/web/package-lock.json
+      - name: Install the SQL Server ODBC driver
+        run: |
+          curl -sSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o /tmp/ms-prod.deb
+          sudo dpkg -i /tmp/ms-prod.deb
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev
+      - name: Start a throw-away SQL Server
+        run: |
+          PASSWORD="Aa1-$(openssl rand -hex 20)"
+          echo "::add-mask::$PASSWORD"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$PASSWORD" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          echo "FINANCEHUB_CONN=Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,1433;Database=master;UID=sa;PWD=$PASSWORD;Encrypt=yes;TrustServerCertificate=yes" >> "$GITHUB_ENV"
+      - name: Install the packages and the browser
+        run: |
+          pip install -r apps/forecast-studio/e2e/requirements.txt
+          python -m playwright install --with-deps chromium
+          npm ci --prefix apps/forecast-studio/web
+      - name: Wait for SQL Server
+        run: |
+          python - <<'PY'
+          import os, time, pyodbc
+          for attempt in range(60):
+              try:
+                  pyodbc.connect(os.environ["FINANCEHUB_CONN"], timeout=5).close()
+                  break
+              except pyodbc.Error as exc:
+                  if attempt == 59 or "open lib" in str(exc):  # no ODBC driver: waiting will not help
+                      raise
+                  time.sleep(3)
+          PY
+      - name: Lint
+        working-directory: apps/forecast-studio
+        run: ruff check --config api/ruff.toml e2e
+      - name: End-to-end tests
+        working-directory: apps/forecast-studio
+        run: pytest -q -p no:cacheprovider e2e --show-capture=no
+      - name: Keep the screenshot, the trace and the logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure
+          path: apps/forecast-studio/e2e/out
+          retention-days: 7

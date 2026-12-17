@@ -1,0 +1,17 @@
+# Deny by default: only the files the Dockerfile copies may enter the build context at all.
+*
+!database/jobs/requirements.txt
+!database/jobs/jobcommon.py
+!database/jobs/rolllib.py
+!database/jobs/rollforward.py
+!database/jobs/nightly_cleanup.py
+!database/seed/derive_new_tables.py
+!database/seed/load_seed.py
+!database/seed/load_settings.py
+!database/seed/seedlib.py
+!database/seed/plan_settings.json
+!database/tools/migrate.py
+!database/tools/azure_auth.py
+!database/tools/guards.py
+**/__pycache__
+**/.env*

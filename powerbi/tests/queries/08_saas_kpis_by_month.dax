@@ -1,0 +1,4 @@
+// keys: 1
+// NRR, GRR, CAC, LTV, LTV:CAC, Rule of 40 by month
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "Net Revenue Retention (%)", [Net Revenue Retention (%)], "Gross Revenue Retention (%)", [Gross Revenue Retention (%)], "Customer Acquisition Cost", [Customer Acquisition Cost], "CAC Payback (months)", [CAC Payback (months)], "Customer Lifetime Value", [Customer Lifetime Value], "LTV to CAC Ratio", [LTV to CAC Ratio], "Rule of 40 (%)", [Rule of 40 (%)], "Logo Churn (r12m) (%)", [Logo Churn (r12m) (%)], "Average ARR per Customer", [Average ARR per Customer])

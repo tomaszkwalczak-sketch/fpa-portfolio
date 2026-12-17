@@ -1,0 +1,38 @@
+/// Sales regions. SYNTHETIC.
+table Region
+	lineageTag: a4e8cbf4-b213-44a1-8b86-3d0ec1a29061
+
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d50b2c1e-3913-4a82-ba4c-30cae8b3c31f
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	/// Sales region: EMEA, North America, APAC or LATAM.
+	column Region
+		dataType: string
+		lineageTag: a4c32414-2845-4060-8eb2-215d3a11c449
+		summarizeBy: none
+		sourceColumn: Region
+		sortByColumn: 'Region Sort'
+
+	column 'Region Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b575527d-0ab6-4f75-8542-fdf29f6a18dd
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Region"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"RegionKey", "Region", "SortOrder"})
+				in
+				    Selected
+

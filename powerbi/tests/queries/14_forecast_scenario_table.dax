@@ -1,0 +1,4 @@
+// keys: 1
+// Scenario comparison table of the Forecasting & Scenarios page
+EVALUATE
+CALCULATETABLE(SUMMARIZECOLUMNS(Scenario[Scenario Case], "Revenue (forecast horizon)", [Revenue (forecast horizon)], "EBITDA (forecast horizon)", [EBITDA (forecast horizon)], "EBITDA Margin (forecast horizon) (%)", [EBITDA Margin (forecast horizon) (%)], "EBITDA (forecast horizon) vs Base", [EBITDA (forecast horizon) vs Base], "Net New ARR (forecast horizon)", [Net New ARR (forecast horizon)], "Net Revenue Retention (forecast horizon) (%)", [Net Revenue Retention (forecast horizon) (%)], "ARR at forecast horizon", [ARR at forecast horizon], "Cash Balance at forecast horizon", [Cash Balance at forecast horizon], "Headcount at forecast horizon", [Headcount at forecast horizon]), Scenario[Scenario Type] = "Forecast")

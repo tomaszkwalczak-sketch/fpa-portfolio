@@ -1,0 +1,22 @@
+/// Disconnected steps of the EBITDA bridge on the Full-Year Outlook page: full-year budget EBITDA, the gap of revenue and of each cost group, outlook EBITDA.
+table 'EBITDA Bridge Step'
+	lineageTag: d2924b31-5172-4ce3-9467-17e178cf4be2
+
+	column 'EBITDA Bridge Step'
+		lineageTag: 2e2b5a77-f615-4a99-bbd6-6cd8b27b575f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [EBITDA Bridge Step]
+		sortByColumn: 'EBITDA Bridge Step Order'
+
+	column 'EBITDA Bridge Step Order'
+		isHidden
+		lineageTag: 9247237d-42c6-46ca-b83d-305d8d594ef3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [EBITDA Bridge Step Order]
+
+	partition 'EBITDA Bridge Step' = calculated
+		mode: import
+		source = DATATABLE("EBITDA Bridge Step", STRING, "EBITDA Bridge Step Order", INTEGER, {{"FY budget EBITDA", 1}, {"Revenue", 2}, {"COGS", 3}, {"Sales & Marketing", 4}, {"R&D", 5}, {"G&A", 6}, {"Outlook EBITDA", 7}})
+

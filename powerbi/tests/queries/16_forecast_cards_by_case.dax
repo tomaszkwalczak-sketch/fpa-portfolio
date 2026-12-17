@@ -1,0 +1,4 @@
+// keys: 1
+// Card measures per forecast case
+EVALUATE
+CALCULATETABLE(SUMMARIZECOLUMNS(Scenario[Scenario Case], "Revenue (base)", [Revenue (base)], "Revenue (upside)", [Revenue (upside)], "Revenue (downside)", [Revenue (downside)], "Cash Balance (base)", [Cash Balance (base)], "Cash Balance (upside)", [Cash Balance (upside)], "Cash Balance (downside)", [Cash Balance (downside)], "EBITDA (base)", [EBITDA (base)]), Scenario[Scenario Type] = "Forecast")

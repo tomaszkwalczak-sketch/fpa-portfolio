@@ -1,0 +1,3842 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "profit_and_loss_line.pl_ytd_variance_favourable": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD Variance Favourable"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Favourable": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_ytd_variance_unfavourable": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD Variance Unfavourable"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Unfavourable": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_ytd_actual": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD Actual"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_ytd_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD Budget"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_ytd_variance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD Variance"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variance": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_ytd_variance_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD Variance (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var. %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_ytd_vs_prior_year_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L YTD vs Prior Year (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs PY %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_actual": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Actual"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "profit_and_loss_line.pl_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Budget"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "profit_and_loss_line.pl_variance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Variance"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "profit_and_loss_line.pl_variance_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Variance (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "profit_and_loss_line.pl_vs_prior_year_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L vs Prior Year (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (budget)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.revenue": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (budget)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_ly": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (ly)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.gross_margin_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Gross Margin (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.gross_margin_budget_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Gross Margin (budget) (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_margin_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_margin_budget_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (budget) (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.total_costs": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.total_costs_ytd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs (ytd)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Cost YTD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_ytd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (ytd)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_ytd_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (ytd budget)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.total_costs_ytd_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs (ytd budget)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.total_costs_variance_to_budget_ytd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs variance to budget (ytd)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variance to budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Variance": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_margin_ytd_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (ytd) (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_sensitivity": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (sensitivity)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.revenue_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (base)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_upside": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (upside)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Upside": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_downside": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (downside)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Downside": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (base)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_upside": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (upside)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_downside": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (downside)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.revenue_outlook_r12m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (outlook r12m)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Revenue R12M (left axis)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_outlook_r12m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (outlook r12m)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA R12M (right axis)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.arr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "recurring_revenue.arr_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR (budget)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "recurring_revenue.mrr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "MRR"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "recurring_revenue.arr_bridge_amount": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR Bridge Amount"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "recurring_revenue.net_revenue_retention_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "Net Revenue Retention (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "recurring_revenue.gross_revenue_retention_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "Gross Revenue Retention (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "cash_flow.cash_balance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Cash Flow",
+			          "ConceptualProperty": "Cash Balance"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "cash_flow.cash_balance_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Cash Flow",
+			          "ConceptualProperty": "Cash Balance (budget)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "cash_flow.cash_balance_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Cash Flow",
+			          "ConceptualProperty": "Cash Balance (base)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "cash_flow.cash_balance_upside": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Cash Flow",
+			          "ConceptualProperty": "Cash Balance (upside)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Upside": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "cash_flow.cash_balance_downside": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Cash Flow",
+			          "ConceptualProperty": "Cash Balance (downside)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Downside": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis_actual": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis Actual"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis Budget"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis_variance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis Variance"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var.": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis_variance_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis Variance (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var. %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis_prior_year": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis Prior Year"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis_vs_prior_year_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis vs Prior Year (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs PY %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_basis__of_revenue": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Basis % of Revenue"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "% of rev.": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_margin_r12m_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (r12m) (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA margin": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_sensitivity_eur_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (sensitivity) (EUR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_forecast_horizon_eur_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (forecast horizon) (EUR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Revenue": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_forecast_horizon_eur_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (forecast horizon) (EUR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_margin_forecast_horizon_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (forecast horizon) (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_forecast_horizon_vs_base_eur_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (forecast horizon) vs Base (EUR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.total_costs_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs (budget)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "recurring_revenue.arr_bridge_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR Bridge Base"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.arr_bridge_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR Bridge Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ARR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.arr_bridge_increase": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR Bridge Increase"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Increase": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.arr_bridge_decrease": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR Bridge Decrease"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Decrease": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.net_new_arr_forecast_horizon_eur_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "Net New ARR (forecast horizon) (EUR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net new ARR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.net_revenue_retention_forecast_horizon_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "Net Revenue Retention (forecast horizon) (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "NRR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_variance_to_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA variance to budget"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_variance_to_budget_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA variance to budget (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_margin_outlook_r12m_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (outlook r12m) (%)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "financials.ebitda_r12m_with_margin_label": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA R12M (with margin label)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Labels: EBITDA margin R12M": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_version": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Version"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Selected": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_compare": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Compare"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Compare with": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_version_vs_compare": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Version vs Compare"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Change": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_version_vs_compare_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L Version vs Compare (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Change %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_actual_ytd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Actual YTD"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual YTD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_budget_ytd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Budget YTD"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget YTD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_var_ytd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Var YTD"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var YTD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_remaining": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Remaining"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Remaining forecast": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_outlook": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Outlook"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Outlook FY": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Budget"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget FY": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_var": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Var"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var FY": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_var_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Var %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_prior_year": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY Prior Year"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Prior FY actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "profit_and_loss_line.pl_fy_vs_py_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Profit and Loss Line",
+			          "ConceptualProperty": "P&L FY vs PY %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs PY %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_budget_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA (budget) (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_variance_to_budget_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA variance to budget (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variance to budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_variance_to_budget__axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA variance to budget (%) (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variance to budget (%)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_budget_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (budget) (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_ly_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (ly) (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_margin_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual (solid)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_margin_budget_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (budget) (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget (dashed)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.ebitda_margin_selected_month": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "EBITDA Margin (selected month)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chosen month": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.costs_cogs_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Costs COGS (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cost of Goods Sold": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.costs_sm_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Costs S&M (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Sales & Marketing": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.costs_rd_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Costs R&D (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Research & Development": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.costs_ga_axis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Costs G&A (axis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "General & Administrative": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.gross_margin_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Gross Margin (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual (solid)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.gross_margin_budget_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Gross Margin (budget) (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget (dashed)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.gross_margin_selected_month": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Gross Margin (selected month)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chosen month": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.total_costs_basis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs (basis)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cost": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.revenue_ytd_by_segment": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Revenue (ytd) by segment"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Revenue YTD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.total_costs_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total costs": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_account_top10_favourable": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Account Top10 Favourable"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Favourable": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_account_top10_unfavourable": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Account Top10 Unfavourable"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Unfavourable": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_account_top10_size": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Account Top10 Size"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Absolute gap, EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_evolution_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Evolution Budget"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "FY budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_evolution_outlook": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Evolution Outlook"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Outlook as published": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_evolution_reference": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Evolution Reference"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "System Base today (reference)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_bridge_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Bridge Base"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_bridge_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Bridge Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_bridge_increase": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Bridge Increase"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Increase": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_bridge_decrease": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Bridge Decrease"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Decrease": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_bridge_label_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Bridge Label Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Label": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_gap_above": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Gap Above"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Above budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_gap_below": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Gap Below"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Below budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_phase_actual": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Phase Actual"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_phase_forecast": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Phase Forecast"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Forecast": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_phase_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Phase Budget"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_phase_gap_above": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Phase Gap Above"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Above": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_phase_gap_below": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Phase Gap Below"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Below": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_phase_cum_gap": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO Phase Cum Gap"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cumulative": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Base"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total cash gap": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_up_neg": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Up Neg"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Better than budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_up_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Up Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Better than budget (above 0)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_down_neg": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Down Neg"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Worse than budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_down_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Down Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Worse than budget (above 0)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_cashg_label_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO CASHG Label Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Label": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_base": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Base"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total ARR gap": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_up_neg": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Up Neg"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Better than budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_up_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Up Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Better than budget (above 0)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_down_neg": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Down Neg"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Worse than budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_down_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Down Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Worse than budget (above 0)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.fyo_arrg_label_pos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "FYO ARRG Label Pos"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Label": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "financials.total_costs_budget_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Financials",
+			          "ConceptualProperty": "Total Costs (budget) (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.arr_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual ARR (solid)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.arr_budget_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "ARR (budget) (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget ARR (dashed)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.mrr_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "MRR (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "MRR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.net_revenue_retention_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "Net Revenue Retention (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "NRR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "recurring_revenue.gross_revenue_retention_trend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Recurring Revenue",
+			          "ConceptualProperty": "Gross Revenue Retention (trend)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "GRR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.chart_actual": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Chart Actual"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.chart_selected_version": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Chart Selected Version"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Selected version": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.chart_compare": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Chart Compare"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Compare with": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.chart_budget": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Chart Budget"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Budget": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.row_revenue_12m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Row Revenue (12m)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Revenue 12m": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.row_ebitda_12m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Row EBITDA (12m)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA 12m": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.row_ebitda_margin_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Row EBITDA Margin (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EBITDA %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.row_arr_at_end": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Row ARR at End"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ARR at end": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "scenario.row_cash_at_end": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Scenario",
+			          "ConceptualProperty": "Row Cash at End"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cash at end": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.version_label": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "Version Label"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Version": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.kind": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "Kind"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Type": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.asof_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "As-of Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "As-of": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.published_at_utc": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "Published At (UTC)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Published (UTC)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.published_by": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "Published By"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Published by": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.forecast_case": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "Forecast Case"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Case": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "version_list.comment": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Version List",
+			          "ConceptualProperty": "Comment"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Comment": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "forecast_accuracy.forecast_value_added_pp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Forecast Accuracy",
+			          "ConceptualProperty": "Forecast Value Added (pp)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Value added (pp)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "forecast_accuracy.wape_by_method": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Forecast Accuracy",
+			          "ConceptualProperty": "WAPE by method"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "WAPE": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "outlook_pl_row.row_label": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Outlook P&L Row",
+			          "ConceptualProperty": "Row Label"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "P&L line": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.invoice_key": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Invoice Key"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "#": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.invoice_number": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Invoice Number"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Invoice": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.vendor_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Vendor Name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Vendor": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.posting_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Posting Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Posted": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.gross_amount_eur": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Gross Amount EUR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Gross EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.status": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Status"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Status": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.extraction_confidence": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Extraction Confidence"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Confidence": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.source": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "Source"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Source": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.ap_invoices_posted": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "AP Invoices Posted"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Posted": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice.ap_invoices_reversed": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice",
+			          "ConceptualProperty": "AP Invoices Reversed"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reversed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.ap_vendor_spend_top_10": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "AP Vendor Spend (top 10)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net spend": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.ap_spend_net": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "AP Spend (net)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net spend": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.ap_account_invoices": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "AP Account Invoices"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Invoices": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.ap_account_net_spend": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "AP Account Net Spend"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net spend EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.ap_line_net_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "AP Line Net Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net on this account, EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.line_number": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Line Number"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "#": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.description": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Description"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Description": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.quantity": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Quantity"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Qty": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.net_amount": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Net Amount"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.coding_confidence": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Coding Confidence"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "AI confidence": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.coding_reason": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Coding Reason"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "AI reason": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_invoice_line.coding_outcome": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Invoice Line",
+			          "ConceptualProperty": "Coding Outcome"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Coding": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "account.account": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Account",
+			          "ConceptualProperty": "Account"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Account": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_journal_line.posted_at_utc": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Journal Line",
+			          "ConceptualProperty": "Posted At (UTC)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Posted at (UTC)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_journal_line.entry_type": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Journal Line",
+			          "ConceptualProperty": "Entry Type"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Entry": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_journal_line.journal_entry_key": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Journal Line",
+			          "ConceptualProperty": "Journal Entry Key"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Entry #": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_journal_line.ap_debit_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Journal Line",
+			          "ConceptualProperty": "AP Debit Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Debit EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_journal_line.ap_credit_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Journal Line",
+			          "ConceptualProperty": "AP Credit Total"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Credit EUR": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ap_journal_line.line_number": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "AP Journal Line",
+			          "ConceptualProperty": "Line Number"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Line": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "department.department": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Department",
+			          "ConceptualProperty": "Department"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Department": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "region.region": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Region",
+			          "ConceptualProperty": "Region"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Region": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ledger_account.ledger_account_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Ledger Account",
+			          "ConceptualProperty": "Ledger Account Code"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Ledger code": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ledger_account.ledger_account_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Ledger Account",
+			          "ConceptualProperty": "Ledger Account Name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Ledger account": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

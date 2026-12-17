@@ -1,0 +1,67 @@
+/// Chart of accounts for the management P&L (revenue, cost of goods sold, sales and marketing, research and development, general and administrative). SYNTHETIC.
+table Account
+	lineageTag: c83c6270-ec7e-448d-b8e0-a05090630169
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5b4d0ce9-b5da-43c1-97ea-29cf829d42d3
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	/// General ledger account code.
+	column 'Account Code'
+		dataType: string
+		lineageTag: 44b6702c-9f69-4496-a1a0-e693b0859494
+		summarizeBy: none
+		sourceColumn: AccountCode
+
+	/// General ledger account name.
+	column Account
+		dataType: string
+		lineageTag: 567f4974-4398-4230-a4d5-d6316203eb6d
+		summarizeBy: none
+		sourceColumn: Account
+		sortByColumn: 'Account Code'
+
+	/// P&L section: Revenue, Cost of Goods Sold, Sales & Marketing, Research & Development or General & Administrative.
+	column 'Account Group'
+		dataType: string
+		lineageTag: 78652b06-0f89-4aaa-8da2-d1ba31691c83
+		summarizeBy: none
+		sourceColumn: AccountGroup
+		sortByColumn: 'Account Group Sort'
+
+	column 'Account Group Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 45a4f06b-b63f-430b-a4c9-8551da902ac8
+		summarizeBy: none
+		sourceColumn: AccountGroupSort
+
+	/// Revenue, Payroll (salaries, bonuses, commissions) or Non-Payroll.
+	column 'Cost Type'
+		dataType: string
+		lineageTag: d4a8b933-b3c4-4a41-b24d-646aa10071df
+		summarizeBy: none
+		sourceColumn: CostType
+
+	/// Account name for charts that must sort by a measure (the Account column sorts by account code, which overrides a measure sort).
+	column 'Account Label' = 'Account'[Account]
+		dataType: string
+		isHidden
+		lineageTag: 6d5d54f6-daab-41d6-95ee-f1da9ce36539
+		summarizeBy: none
+
+	partition Account = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Account"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"AccountKey", "AccountCode", "Account", "AccountGroup", "AccountGroupSort", "CostType"})
+				in
+				    Selected
+

@@ -1,0 +1,4 @@
+// keys: 1
+// Closing cash and cash flow by month
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "Cash Balance", [Cash Balance], "Cash Balance (budget)", [Cash Balance (budget)], "Cash Balance (forecast)", [Cash Balance (forecast)], "Free Cash Flow", [Free Cash Flow], "Free Cash Flow (budget)", [Free Cash Flow (budget)], "Free Cash Flow (forecast)", [Free Cash Flow (forecast)], "Operating Cash Flow", [Operating Cash Flow], "Capital Expenditure", [Capital Expenditure], "Free Cash Flow (ytd)", [Free Cash Flow (ytd)], "Free Cash Flow (ytd budget)", [Free Cash Flow (ytd budget)])

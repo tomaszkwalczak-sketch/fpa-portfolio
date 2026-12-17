@@ -1,0 +1,36 @@
+{
+  "captured": "2026-12-16",
+  "source": "the public Publish-to-web report, opened with &language=en-US",
+  "data_as_of": "Nov 2026 (YTD Oct-Nov 2026); latest official forecast FC Dec-26",
+  "powerbi_folder_last_commit": "1dfaeae",
+  "pages": [
+    {
+      "key": "executive",
+      "title": "Executive Overview",
+      "pageName": "a2587ca73bd46f238779",
+      "width": 1000,
+      "height": 1220
+    },
+    {
+      "key": "pl",
+      "title": "P&L Analysis",
+      "pageName": "a3a19b399b5b45d6d457",
+      "width": 1000,
+      "height": 1368
+    },
+    {
+      "key": "forecast",
+      "title": "Forecast & Scenarios",
+      "pageName": "71e1d3fcd824e8adfe1a",
+      "width": 1000,
+      "height": 1356
+    },
+    {
+      "key": "outlook",
+      "title": "Full-Year Outlook",
+      "pageName": "c82278ab8eb2229be9cd",
+      "width": 1000,
+      "height": 1456
+    }
+  ]
+}

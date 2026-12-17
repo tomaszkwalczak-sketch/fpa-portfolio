@@ -1,0 +1,29 @@
+/// Disconnected list for the 'Compare with' slicer: the system Base forecast (default) and every published version.
+table 'Compare With'
+	lineageTag: d1c1abc2-8545-4bed-ae65-c7ea0e31e40c
+
+	column 'Compare Key'
+		isHidden
+		lineageTag: fc3cb47c-df1a-4aae-9bdd-a89f0a802936
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Compare Key]
+
+	column 'Compare With'
+		lineageTag: 1af45367-383c-4527-911b-6839cd0d26de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Compare With]
+		sortByColumn: 'Compare Order'
+
+	column 'Compare Order'
+		isHidden
+		lineageTag: a97d1e85-10c9-440d-9694-f0e778b59eda
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Compare Order]
+
+	partition 'Compare With' = calculated
+		mode: import
+		source = UNION(ROW("Compare Key", 3, "Compare With", "System Base forecast", "Compare Order", 0), SELECTCOLUMNS('Version List', "Compare Key", 'Version List'[Version Key], "Compare With", 'Version List'[Version Label], "Compare Order", 'Version List'[Newest First]))
+

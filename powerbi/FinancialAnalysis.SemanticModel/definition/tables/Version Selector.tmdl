@@ -1,0 +1,42 @@
+/// Disconnected copy of the version list for the single-select 'Version' slicer. Official versions are marked with a star. Group heading rows (blank Version Key: Latest official, Earlier official forecasts, Visitor versions) sit above their versions; choosing a heading means no version is chosen.
+table 'Version Selector'
+	lineageTag: 52685009-09a4-48ca-bd6f-86a059199f09
+
+	column 'Version Key'
+		isHidden
+		lineageTag: aafc030c-9282-4232-9633-38c62162d811
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version Key]
+
+	column Version
+		isHidden
+		lineageTag: 175f0847-a49f-434e-b47f-a50968ba968b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version]
+
+	column Official
+		isHidden
+		lineageTag: f320354a-d0b7-419e-9674-1e2f4bf765ff
+		isNameInferred
+		sourceColumn: [Official]
+
+	column 'Version Label'
+		lineageTag: aa47ace1-fd54-4122-b185-aad8f7ee8e05
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version Label]
+		sortByColumn: 'List Order'
+
+	column 'List Order'
+		isHidden
+		lineageTag: a9b970ea-253d-4011-be9d-b89449e2789c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [List Order]
+
+	partition 'Version Selector' = calculated
+		mode: import
+		source = VAR base = SELECTCOLUMNS(FILTER(Scenario, Scenario[Scenario Type] = "Version"), "Version Key", Scenario[Scenario Key], "Version", Scenario[Scenario], "Official", Scenario[Is Official], "As-of Date", Scenario[As-of Date]) VAR latestAsOf = MAXX(FILTER(base, [Official]), [As-of Date]) VAR latestKey = MAXX(FILTER(base, [Official] && [As-of Date] = latestAsOf), [Version Key]) VAR withGroup = ADDCOLUMNS(base, "Version Label", IF([Official], "★ ", "") & [Version], "Group Order", IF([Version Key] = latestKey, 1, IF([Official], 2, 3)), "Newest First", RANKX(base, [Version Key], , DESC, DENSE)) VAR versions = SELECTCOLUMNS(withGroup, "Version Key", [Version Key], "Version", [Version], "Official", [Official], "Version Label", [Version Label], "List Order", [Group Order] * 1000 + [Newest First]) VAR headings = SELECTCOLUMNS(DISTINCT(SELECTCOLUMNS(withGroup, "go", [Group Order])), "Version Key", BLANK(), "Version", BLANK(), "Official", BLANK(), "Version Label", SWITCH([go], 1, "── Latest official ──", 2, "── Earlier official forecasts ──", "── Visitor versions ──"), "List Order", [go] * 1000) RETURN UNION(versions, headings)
+

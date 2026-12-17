@@ -1,0 +1,28 @@
+/// Disconnected month axis for the trend charts of Revenue & SaaS. With one month chosen in the Month slicer, the charts show the 12 months that end at that month.
+table 'Trend Month'
+	lineageTag: 020d77a3-51aa-4fbe-bdf8-1c2e78053f76
+
+	column Month
+		lineageTag: cda91ada-782b-4e20-a1b8-0f4f0f7be5bb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Sort'
+
+	column 'Month Sort'
+		isHidden
+		lineageTag: 3ac65e0c-4480-4d87-909b-9c32ae5751ea
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Sort]
+
+	column 'Month Index'
+		isHidden
+		lineageTag: 0572c927-e714-4b7e-8414-84d39a3ba866
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Index]
+
+	partition 'Trend Month' = calculated
+		source = VAR m = SUMMARIZE('Date', 'Date'[Year Month], 'Date'[Year Month Sort]) RETURN SELECTCOLUMNS(m, "Month", [Year Month], "Month Sort", [Year Month Sort], "Month Index", VAR s = [Year Month Sort] RETURN COUNTROWS(FILTER(m, [Year Month Sort] <= s)))
+

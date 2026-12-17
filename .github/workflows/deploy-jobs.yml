@@ -1,0 +1,111 @@
+name: Deploy jobs
+
+# Builds the image of the two Container Apps Jobs (database/jobs/Dockerfile), pushes it to GHCR and moves the jobs to the new tag.
+#   pull request           : build and inspect only (proves the Dockerfile builds and the image holds only what the jobs need).
+#                            Nothing is pushed.
+#   push to main           : build, inspect, push (tag = commit SHA, and "latest"), update job-rollforward and job-cleanup.
+#   The Azure login uses the custom role fpa-app-deployer. (During milestone 3.3 a temporary branch trigger and credential existed;
+#   both were removed after the merge, docs/DEPLOYMENT.md section 12.)
+#   manual (main only)     : "image_tag" re-deploys an older tag (rollback), no build.
+
+on:
+  pull_request:
+    paths:
+      - "database/jobs/**"
+      - "database/seed/*.py"
+      - "database/seed/plan_settings.json"
+      - "database/tools/migrate.py"
+      - "database/tools/azure_auth.py"
+      - "database/tools/guards.py"
+      - ".github/scripts/inspect_job_image.sh"
+      - ".github/workflows/deploy-jobs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "database/jobs/**"
+      - "database/seed/*.py"
+      - "database/seed/plan_settings.json"
+      - "database/tools/migrate.py"
+      - "database/tools/azure_auth.py"
+      - "database/tools/guards.py"
+      - ".github/scripts/inspect_job_image.sh"
+      - ".github/workflows/deploy-jobs.yml"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Existing tag of ghcr.io/<owner>/fpa-jobs to deploy (a 40-character commit SHA)"
+        required: true
+
+concurrency:
+  group: azure-jobs
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-fpa-portfolio
+
+jobs:
+  image:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.names.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Image name and tag
+        id: names
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${OWNER}/fpa-jobs" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: docker build -f database/jobs/Dockerfile -t "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" .
+      - name: Inspect the image (file list; fails if anything unexpected is inside)
+        run: bash .github/scripts/inspect_job_image.sh "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" job-image-files.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: job-image-files
+          path: job-image-files.txt
+      - name: Push to GHCR (not on pull requests)
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          docker push "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}"
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            docker tag "${{ steps.names.outputs.image }}:${{ steps.names.outputs.tag }}" "${{ steps.names.outputs.image }}:latest"
+            docker push "${{ steps.names.outputs.image }}:latest"
+          fi
+
+  deploy:
+    needs: image
+    if: >-
+      always() && (needs.image.result == 'success' || github.event_name == 'workflow_dispatch') && (
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write # OIDC login to Azure, no stored secret
+      contents: read
+    steps:
+      - name: Which image
+        id: which
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.image_tag || needs.image.outputs.tag }}"
+          if ! echo "$TAG" | grep -qE '^[0-9a-f]{40}$'; then echo "::error::The tag must be a 40-character commit SHA"; exit 1; fi
+          echo "image=ghcr.io/${OWNER}/fpa-jobs:${TAG}" >> "$GITHUB_OUTPUT"
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Move both jobs to the new image
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt extension.dynamic_install_allow_preview=false
+          for JOB in job-rollforward job-cleanup; do
+            az containerapp job update --name "$JOB" --resource-group "$RESOURCE_GROUP" --image "${{ steps.which.outputs.image }}" --output none
+            echo "$JOB runs: $(az containerapp job show --name "$JOB" --resource-group "$RESOURCE_GROUP" --query 'properties.template.containers[0].image' -o tsv)"
+          done

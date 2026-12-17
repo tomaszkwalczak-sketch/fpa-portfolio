@@ -1,0 +1,4 @@
+// keys: 1
+// Revenue and EBITDA by month, with year-to-date
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "Revenue", [Revenue], "Revenue (budget)", [Revenue (budget)], "Revenue (forecast)", [Revenue (forecast)], "EBITDA", [EBITDA], "EBITDA (budget)", [EBITDA (budget)], "EBITDA (forecast)", [EBITDA (forecast)], "Revenue (ytd)", [Revenue (ytd)], "Revenue (ytd budget)", [Revenue (ytd budget)], "EBITDA (ytd)", [EBITDA (ytd)], "EBITDA (ytd budget)", [EBITDA (ytd budget)])

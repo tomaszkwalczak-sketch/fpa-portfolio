@@ -1,0 +1,4 @@
+// keys: 1
+// Revenue, EBITDA, costs for actual, budget and forecast by year
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Revenue", [Revenue], "Revenue (budget)", [Revenue (budget)], "Revenue (forecast)", [Revenue (forecast)], "EBITDA", [EBITDA], "EBITDA (budget)", [EBITDA (budget)], "EBITDA (forecast)", [EBITDA (forecast)], "Gross Profit", [Gross Profit], "Total Costs", [Total Costs], "Operating Expenses", [Operating Expenses], "Payroll Expense", [Payroll Expense])

@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forecast Studio mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--line2:#d1d5db;--tx:#0f172a;--tx2:#5b6474;--tx3:#8a93a3;--acc:#2563eb;--accbg:#eef3ff;--pos:#15803d;--posbg:#e8f6ed;--neg:#dc2626;--negbg:#fdeaea;--amb:#b45309;--ambbg:#fdf3e1;--pur:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:13.5px;line-height:1.5}
+.app{display:flex;min-height:100vh}
+.rail{width:80px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:12px 8px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--tx);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;margin:0 auto 14px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;cursor:pointer;color:var(--tx3);font-size:11.5px;margin-bottom:2px}
+.ri i{font-size:20px}.ri:hover{background:#f1f3f6}.ri.on{background:var(--accbg);color:var(--acc)}
+.main{flex:1;min-width:0}
+.top{height:58px;display:flex;align-items:center;gap:16px;padding:0 28px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{font-weight:600;font-size:15px}
+.pillw{position:relative}
+.pill{border:1px solid var(--line);background:#f8f9fb;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pop{display:none;position:absolute;top:42px;left:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.12);padding:14px;min-width:300px;z-index:30}
+.pop.on{display:block}
+.pi{padding:7px 8px;border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer}.pi:hover{background:#f3f4f6}
+.sp{flex:1}
+.lbl{font-size:12px;color:var(--tx2)}
+.mut{color:var(--tx2)}
+.ic{font-size:19px;color:var(--tx2);cursor:pointer}
+.av{width:30px;height:30px;border-radius:50%;background:#e8eaef;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.page{padding:24px 28px 60px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.hrow{display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.prog{min-width:220px}.bar{height:6px;border-radius:3px;background:#e8eaef;margin-top:6px}.bar i{display:block;height:6px;border-radius:3px;background:var(--tx)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kv{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:2px 0}
+.up{color:var(--pos)}.dn{color:var(--neg)}.amb{color:var(--amb)}
+.seg{display:inline-flex;background:#eef0f3;border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;color:var(--tx2);font:inherit;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:7px 14px;font:inherit;cursor:pointer;white-space:nowrap;color:var(--tx)}
+.btn:hover{background:#f8f9fb}.btn.p{background:var(--tx);color:#fff;border-color:var(--tx)}.btn.sm{padding:4px 10px;font-size:12.5px}
+.crow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:10px;padding:5px 11px;background:#fafbfc}
+.chip b{font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}
+table.t th,table.t td{padding:6px 9px;text-align:right;border-bottom:1px solid #eff1f4;white-space:nowrap}
+table.t th{color:var(--tx3);font-weight:500;font-size:11.5px}
+table.t .st{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:190px}
+table.t tr.b td{font-weight:600}
+table.t tr.sep td{color:var(--tx3);font-size:11.5px;padding-top:14px;border-bottom:0;text-transform:none}
+table.t td.tot,table.t th.tot{background:#f8f9fb}
+table.t td.a,table.t th.a{background:#fafbfc;color:#374151}
+table.t tr:hover td{background:#f8faff}
+.num{border:1px solid var(--line2);border-radius:7px;padding:4px 6px;font:inherit;text-align:right;width:64px;background:#fff}
+.num:focus{outline:2px solid var(--accbg);border-color:var(--acc)}
+.num.err{border-color:var(--neg)}
+select{border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:inherit;background:#fff}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.nrow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eff1f4;cursor:pointer}
+.nrow:hover{background:#f8faff}
+.q{position:relative;display:inline-flex;color:var(--tx3);cursor:help}
+.q .tip{display:none;position:absolute;left:22px;top:-6px;width:320px;background:var(--tx);color:#fff;font-size:12.5px;font-weight:400;line-height:1.5;padding:10px 12px;border-radius:10px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.q:hover .tip{display:block}
+.foot{color:var(--tx3);font-size:12px;margin-top:6px;display:flex;align-items:center;gap:6px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:9px;background:#f1f3f6;color:var(--tx2)}
+.t-pos{background:var(--posbg);color:var(--pos)}.t-neg{background:var(--negbg);color:var(--neg)}.t-amb{background:var(--ambbg);color:var(--amb)}.t-acc{background:var(--accbg);color:var(--acc)}
+.sw{width:30px;height:17px;border-radius:9px;background:var(--tx);position:relative;cursor:pointer;flex-shrink:0;display:inline-block}
+.sw:after{content:'';position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.sw.off{background:var(--line2)}.sw.off:after{left:2px;right:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:50}
+.form{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px 12px;align-items:start}
+.stepn{width:24px;height:24px;border-radius:50%;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-top:3px}
+.mchip{border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;background:#fff;font:inherit;font-size:12px}
+.mchip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.chart{width:100%}
+.hide{display:none}
+.kstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kstrip .kpi{padding:10px 14px}.kstrip .kv{font-size:19px}
+.inrow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.inrow label{min-width:200px;color:var(--tx2)}
+.cellsel{outline:2px solid var(--acc);outline-offset:-2px}
+.clk{cursor:pointer}
+.grp{cursor:pointer;color:var(--tx2)}.grp:hover{color:var(--acc)}
+.mock{position:fixed;right:14px;bottom:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--tx3);z-index:5}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <div class="main">
+    <header class="top" id="top"></header>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="mock">Mockup v3 · synthetic data · AI simulated</div>
+<script>
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const sum=a=>a.reduce((x,y)=>x+(y||0),0);
+const z12=()=>Array(12).fill(0);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fM=v=>(v<0?'−':'')+'€'+(Math.abs(v)/1e6).toFixed(1)+'M';
+const fK=v=>{const r=Math.round(v/1000);return (r<0?'−':'')+Math.abs(r).toLocaleString('en-US')};
+const fI=v=>Math.round(v).toLocaleString('en-US');
+const fP=(v,d=1)=>(v<0?'−':'')+Math.abs(v).toFixed(d)+'%';
+const sP=(v,d=1)=>(v>0.0001?'+':v<-0.0001?'−':'')+Math.abs(v).toFixed(d)+'%';
+const sM=v=>(v>0?'+':v<0?'−':'')+'€'+(Math.abs(v)/1e6).toFixed(1)+'M';
+const sK=v=>(v>0?'+':v<0?'−':'')+'€'+Math.round(Math.abs(v)/1000).toLocaleString('en-US')+'k';
+const aF=v=>{if(v==null)return '–';const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+'€'+(a/1e6).toFixed(1)+'M':a>=1e3?s+'€'+Math.round(a/1e3)+'k':s+'€'+Math.round(a)};
+function seeded(i){const x=Math.sin(i*9301+49297)*233280;return x-Math.floor(x)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>e.style.display='none',2600)}
+function tip(t){return `<span class="q"><i class="ti ti-help-circle"></i><span class="tip">${t}</span></span>`}
+
+/* ============ calendar and master data ============ */
+const MA=['Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26'];
+const MF=['Oct 26','Nov 26','Dec 26','Jan 27','Feb 27','Mar 27','Apr 27','May 27','Jun 27','Jul 27','Aug 27','Sep 27'];
+const QA=['Q4 25','Q1 26','Q2 26','Q3 26'],QF=['Q4 26','Q1 27','Q2 27','Q3 27'];
+const JAN=3;
+const REG=['EMEA','North America','APAC','LATAM'],RSH=[.42,.35,.16,.07];
+const PROD=['Core Platform','Analytics Suite','Automation Add-ons'],PSH=[.55,.30,.15];
+const DEPTS=[
+ {k:'sales',n:'Sales',fn:'S&M',acc:'6010',hc0:28,cph:9250},
+ {k:'mkt',n:'Marketing',fn:'S&M',acc:'6030',hc0:14,cph:8380},
+ {k:'cs',n:'Customer Success',fn:'COGS',acc:'5020',hc0:27,cph:7030},
+ {k:'ps',n:'Professional Services',fn:'COGS',acc:'5040',hc0:16,cph:7840},
+ {k:'rd',n:'Research and Development',fn:'R&D',acc:'6110',hc0:55,cph:9950},
+ {k:'ga',n:'General and Administrative',fn:'G&A',acc:'6210',hc0:18,cph:8600}];
+const HIRES={sales:[1,1,0,1,1,0,1,1,0,1,1,0],mkt:[0,1,0,0,1,0,0,1,0,0,1,0],cs:[1,0,1,1,0,1,1,0,1,1,0,1],ps:[0,1,0,0,1,0,0,1,0,0,1,0],rd:[1,1,1,2,1,1,1,1,1,2,1,1],ga:[0,0,1,0,0,1,0,0,1,0,0,1]};
+const ACC=[
+ {c:'4010',n:'Subscription revenue',t:'rev'},{c:'4020',n:'Usage and overage revenue',t:'rev'},{c:'4030',n:'Professional services revenue',t:'rev'},
+ {c:'5010',n:'Hosting and infrastructure',t:'np',fn:'COGS'},{c:'5020',n:'Customer success payroll',t:'pay',fn:'COGS'},{c:'5030',n:'Third-party licences',t:'np',fn:'COGS'},{c:'5040',n:'Services delivery payroll',t:'pay',fn:'COGS'},
+ {c:'6010',n:'Sales payroll',t:'pay',fn:'S&M'},{c:'6020',n:'Sales commissions',t:'pay',fn:'S&M'},{c:'6030',n:'Marketing payroll',t:'pay',fn:'S&M'},{c:'6040',n:'Marketing programs',t:'np',fn:'S&M'},{c:'6050',n:'Travel and events',t:'np',fn:'S&M'},
+ {c:'6110',n:'R&D payroll',t:'pay',fn:'R&D'},{c:'6120',n:'R&D tools and cloud',t:'np',fn:'R&D'},
+ {c:'6210',n:'G&A payroll',t:'pay',fn:'G&A'},{c:'6220',n:'Professional fees',t:'np',fn:'G&A'},{c:'6230',n:'Rent and facilities',t:'np',fn:'G&A'},{c:'6240',n:'Software and other G&A',t:'np',fn:'G&A'}];
+const AN=c=>{const a=ACC.find(x=>x.c===c);return a?a.c+' '+a.n:c};
+const FNS=['COGS','S&M','R&D','G&A'],FNN={'COGS':'Cost of goods sold','S&M':'Sales and marketing','R&D':'Research and development','G&A':'General and administrative'};
+const REVC=['4010','4020','4030'];
+/* seasonality: index 0 = October ... 11 = September, taken from the same month last year */
+const SEAS_NB=[0.95,1.05,1.34,0.82,0.90,1.18,0.88,0.95,1.15,0.80,0.78,1.20];
+const S_MKT=[1.00,1.05,1.30,0.80,0.95,1.15,0.95,1.00,1.10,0.80,0.70,1.20];
+const S_TRV=[1.10,1.00,0.85,0.70,0.90,1.20,1.00,1.05,1.15,0.80,0.70,1.25];
+const S_FEE=[0.80,0.80,1.00,0.80,1.70,1.90,1.20,0.80,0.80,0.70,0.70,0.90];
+const S_UTIL=[1.04,1.03,0.88,0.92,0.96,1.02,0.98,1.00,1.03,0.95,0.85,1.03];
+const FLAT=Array(12).fill(1);
+const NPDEF={
+ '5010':{method:'pctRev',val:9.2,seas:FLAT.slice(),py:FLAT.slice()},
+ '5030':{method:'pctRev',val:2.5,seas:FLAT.slice(),py:FLAT.slice()},
+ '6040':{method:'pctRev',val:8.2,seas:S_MKT.slice(),py:S_MKT.slice()},
+ '6050':{method:'perHead',val:480,seas:S_TRV.slice(),py:S_TRV.slice()},
+ '6120':{method:'perHead',val:700,seas:FLAT.slice(),py:FLAT.slice()},
+ '6220':{method:'fixed',val:31000,seas:S_FEE.slice(),py:S_FEE.slice()},
+ '6230':{method:'perHead',val:470,seas:FLAT.slice(),py:FLAT.slice()},
+ '6240':{method:'perHead',val:335,seas:FLAT.slice(),py:FLAT.slice()}};
+const NB0=[105000,110000,45000,18000];
+const DEF0={
+ regions:REG.map((r,i)=>({method:'runrate',nb:NB0[i],monthly:SEAS_NB.map(s=>Math.round(NB0[i]*s/1000)*1000),pipe:{created:Array(12).fill(Math.round(NB0[i]/0.22/1000)*1000),win:22,cycle:3},expA:[13.5,15,14,11][i],contrA:[2,1.6,1.9,2.6][i],churnA:[5,4.2,4.8,6.5][i],note:''})),
+ deals:[{name:'Nordic bank',region:0,product:1,arr:400000,month:5,prob:50},{name:'US retail chain',region:1,product:0,arr:250000,month:3,prob:40}],
+ seasNB:SEAS_NB.slice(),prodMix:[45,33,22],uplift:3,usagePct:3.5,psRate:11400,seasUtil:S_UTIL.slice(),
+ people:{depts:DEPTS.map(d=>({hires:HIRES[d.k].slice(),attrA:10,cph:d.cph})),merit:4,commission:9.5},
+ costs:{acc:clone(NPDEF),oneoffs:[{acc:'6230',month:6,amt:60000,desc:'Office move, Lisbon'}]},
+ capex:{pct:1.2,perHire:1800,oneoffs:[{month:6,amt:220000,desc:'Office fit-out, Lisbon'}]},
+ fx:{start:1.08,end:1.08,naUsd:100,hostUsd:60}};
+function nbMult(D,k){D.regions.forEach(g=>{g.nb*=k;g.monthly=g.monthly.map(v=>v*k);g.pipe.created=g.pipe.created.map(v=>v*k)})}
+
+/* ============ calculation engine ============ */
+function engine(D,S,opt){opt=opt||{};
+ const o={pl:{},br:REG.map(()=>({open:z12(),nb:z12(),exp:z12(),up:z12(),con:z12(),churn:z12(),close:z12()})),arr:{open:z12(),nb:z12(),exp:z12(),up:z12(),con:z12(),churn:z12(),close:z12()},
+  subProd:PROD.map(()=>z12()),hc:DEPTS.map(()=>({open:z12(),hires:z12(),leave:z12(),close:z12(),cph:z12(),pay:z12()})),hcTot:z12(),hcAvg:z12(),hiresTot:z12(),
+  capex:{pct:z12(),hire:z12(),one:z12(),tot:z12()},fx:{rate:z12(),naUsd:z12(),naEur:z12(),revImp:z12(),hostImp:z12()}};
+ ACC.forEach(a=>o.pl[a.c]=z12());
+ const arr=S.arr.map(r=>r.slice()),hc=S.hc.slice(),mix=sum(D.prodMix)||1,mer=D.people.merit/100;
+ for(let m=0;m<12;m++){
+  const rate=D.fx.start+(D.fx.end-D.fx.start)*m/11,fxF=1.08/rate,us=D.fx.naUsd/100,naF=(1-us)+us*fxF;
+  o.fx.rate[m]=rate;let sub=0,subC=0;
+  D.regions.forEach((g,r)=>{let nR;
+   if(g.method==='runrate')nR=g.nb*D.seasNB[m];
+   else if(g.method==='monthly')nR=g.monthly[m];
+   else{const s=m-g.pipe.cycle;nR=(s>=0?g.pipe.created[s]:g.pipe.created[0])*g.pipe.win/100;}
+   const B=o.br[r];
+   PROD.forEach((p,j)=>{const op=arr[r][j];let n=nR*D.prodMix[j]/mix;
+    if(g.method==='pipeline')D.deals.forEach(d=>{if(d.region===r&&d.product===j&&d.month===m)n+=d.arr*d.prob/100});
+    const e=op*g.expA/1200,c=op*g.contrA/1200,ch=op*g.churnA/1200,u=m===JAN?op*D.uplift/100:0,cl=op+n+e+u-c-ch;
+    let s=(op+cl)/24;subC+=s;if(r===1){o.fx.naUsd[m]+=s*1.08;s*=naF;o.fx.naEur[m]+=s;}
+    arr[r][j]=cl;B.open[m]+=op;B.nb[m]+=n;B.exp[m]+=e;B.up[m]+=u;B.con[m]+=c;B.churn[m]+=ch;B.close[m]+=cl;o.subProd[j][m]+=s;sub+=s;});
+   ['open','nb','exp','up','con','churn','close'].forEach(k=>o.arr[k][m]+=B[k][m]);});
+  o.fx.revImp[m]=sub-subC;
+  const usage=sub*D.usagePct/100,usageC=subC*D.usagePct/100;
+  let avgT=0,hT=0,cT=0,rdA=0,psA=0;
+  DEPTS.forEach((d,i)=>{const P=D.people.depts[i],H=o.hc[i],op=hc[i],h=P.hires[m],lv=op*P.attrA/1200,cl=op+h-lv;
+   const f=opt.hist?(m>=JAN?1:1/(1+mer)):(m>=JAN?1+mer:1),cph=P.cph*f,avg=(op+cl)/2,pay=avg*cph;
+   hc[i]=cl;H.open[m]=op;H.hires[m]=h;H.leave[m]=lv;H.close[m]=cl;H.cph[m]=cph;H.pay[m]=pay;o.pl[d.acc][m]=pay;
+   avgT+=avg;hT+=h;cT+=cl;if(d.k==='rd')rdA=avg;if(d.k==='ps')psA=avg;});
+  o.hcTot[m]=cT;o.hcAvg[m]=avgT;o.hiresTot[m]=hT;
+  const ps=psA*D.psRate*D.seasUtil[m],rev=sub+usage+ps;
+  o.pl['4010'][m]=sub;o.pl['4020'][m]=usage;o.pl['4030'][m]=ps;
+  o.pl['6020'][m]=(o.arr.nb[m]+o.arr.exp[m])*D.people.commission/100;
+  Object.keys(D.costs.acc).forEach(c=>{const A=D.costs.acc[c];let v;
+   if(A.method==='pctRev')v=(c==='5010'?subC+usageC:rev)*A.val/100;else if(A.method==='perHead')v=(c==='6120'?rdA:avgT)*A.val;else v=A.val;
+   v*=A.seas[m];
+   if(c==='5010'){const hs=D.fx.hostUsd/100,v2=v*((1-hs)+hs*fxF);o.fx.hostImp[m]=v2-v;v=v2;}
+   D.costs.oneoffs.forEach(x=>{if(x.acc===c&&x.month===m)v+=x.amt});
+   o.pl[c][m]=v;});
+  const cp=rev*D.capex.pct/100,chp=hT*D.capex.perHire;let co=0;D.capex.oneoffs.forEach(x=>{if(x.month===m)co+=x.amt});
+  o.capex.pct[m]=cp;o.capex.hire[m]=chp;o.capex.one[m]=co;o.capex.tot[m]=cp+chp+co;
+  if(opt.noise)ACC.forEach((a,k)=>{o.pl[a.c][m]*=1+(seeded(k*31+m)-0.5)*(a.t==='rev'?0.012:0.06)});
+ }
+ o.end={arr,hc};return o;}
+const revA=pl=>z12().map((_,m)=>REVC.reduce((s,c)=>s+pl[c][m],0));
+const costA=(pl,f)=>z12().map((_,m)=>ACC.filter(a=>a.t!=='rev'&&(!f||f(a))).reduce((s,a)=>s+pl[a.c][m],0));
+const ebA=pl=>{const r=revA(pl),c=costA(pl);return r.map((v,i)=>v-c[i])};
+const npFn=(pl,f,m)=>ACC.filter(a=>a.t==='np'&&a.fn===f).reduce((s,a)=>s+pl[a.c][m],0);
+
+function applyAdj(pl0,list){const pl={};Object.keys(pl0).forEach(c=>pl[c]=pl0[c].slice());const cell={};
+ list.filter(a=>a.on).forEach(a=>{const c=a.acc,ms=a.months;
+  const add=(m,d)=>{pl[c][m]+=d;(cell[c+'|'+m]=cell[c+'|'+m]||[]).push({a,d})};
+  const amt=m=>a.unit==='pct'?pl0[c][m]*a.amount/100:(a.spread==='total'?a.amount/ms.length:a.amount);
+  if(a.type==='increase')ms.forEach(m=>add(m,amt(m)));
+  else if(a.type==='decrease')ms.forEach(m=>add(m,-amt(m)));
+  else if(a.type==='replace')ms.forEach(m=>add(m,a.amount-pl0[c][m]));
+  else if(a.type==='shift'){let t=0;ms.forEach(m=>{const d=amt(m);add(m,-d);t+=d});add(a.target,t)}});
+ return{pl,cell}}
+
+/* cash: working-capital assumptions are derived from the last 12 months of actuals, not typed in */
+const DSO=48,DPO=35,UPF=0.62,TAX=0.10,INT=0.024;
+const DEF_IDX=[0.42,0.40,0.52,0.60,0.56,0.53,0.50,0.48,0.47,0.45,0.44,0.43];
+function cashCalc(pl,o,S){
+ const r={open:z12(),rcS:z12(),rcU:z12(),rcP:z12(),rc:z12(),pay:z12(),sup:{},supT:z12(),tax:z12(),capex:z12(),int:z12(),net:z12(),close:z12(),fcf:z12()};
+ FNS.forEach(f=>r.sup[f]=z12());
+ /* collection: 42% of an invoice is paid 1 month later, 58% 2 months later (average 48 days);
+    suppliers: 85% paid 1 month later, 15% 2 months later (average 35 days) */
+ let cash=S.cash,def=S.def!=null?S.def:UPF*o.arr.open[0]*DEF_IDX[11];
+ const pb=S.bills||null,pc=S.costs||null,eb=ebA(pl),B={s:[],u:[],p:[]},C={};FNS.forEach(f=>C[f]=[]);
+ const prevB=(k,m,l)=>{const i=m-l;return i>=0?B[k][i]:(pb?pb[k][2+i]:B[k][m])};
+ const prevC=(f,m,l)=>{const i=m-l;return i>=0?C[f][i]:(pc?pc[f][2+i]:C[f][m])};
+ for(let m=0;m<12;m++){r.open[m]=cash;const dN=UPF*o.arr.close[m]*DEF_IDX[m];B.s[m]=pl['4010'][m]+dN-def;def=dN;B.u[m]=pl['4020'][m];B.p[m]=pl['4030'][m];
+  const rc={};['s','u','p'].forEach(x=>rc[x]=0.42*prevB(x,m,1)+0.58*prevB(x,m,2));
+  r.rcS[m]=rc.s;r.rcU[m]=rc.u;r.rcP[m]=rc.p;r.rc[m]=rc.s+rc.u+rc.p;
+  r.pay[m]=ACC.filter(a=>a.t==='pay').reduce((s,a)=>s+pl[a.c][m],0);
+  FNS.forEach(f=>{C[f][m]=npFn(pl,f,m);r.sup[f][m]=0.85*prevC(f,m,1)+0.15*prevC(f,m,2);r.supT[m]+=r.sup[f][m]});
+  r.tax[m]=Math.max(0,eb[m])*TAX;r.capex[m]=o.capex.tot[m];r.int[m]=cash*INT/12;
+  r.net[m]=r.rc[m]-r.pay[m]-r.supT[m]-r.tax[m]-r.capex[m]+r.int[m];r.fcf[m]=r.net[m]-r.int[m];cash+=r.net[m];r.close[m]=cash}
+ const last2=a=>[a[10],a[11]],bills={s:last2(B.s),u:last2(B.u),p:last2(B.p)},costs={};FNS.forEach(f=>costs[f]=last2(C[f]));
+ r.end={cash,def,bills,costs};return r}
+
+/* ============ fixed series: actuals, budget, last published, statistics ============ */
+const H0={arr:REG.map((r,i)=>PROD.map((p,j)=>23.0e6*RSH[i]*PSH[j])),hc:DEPTS.map(d=>d.hc0)};
+const DH=clone(DEF0);DH.costs.oneoffs=[];DH.capex.oneoffs=[];
+const HIST=engine(DH,H0,{hist:true,noise:true});
+const HCASH=cashCalc(HIST.pl,HIST,{cash:13.0e6});
+const HEB=ebA(HIST.pl);
+const S0={arr:HIST.end.arr,hc:HIST.end.hc};
+const CS0=HCASH.end;
+const DB=clone(DH);nbMult(DB,0.95);const BH=engine(DB,H0,{hist:true});const BHC=cashCalc(BH.pl,BH,{cash:13.0e6});
+const DBF=clone(DEF0);nbMult(DBF,0.93);DBF.costs.oneoffs=[];const BF=engine(DBF,BH.end,{});const BFC=cashCalc(BF.pl,BF,BHC.end);
+const DLP=clone(DEF0);nbMult(DLP,1.03);DLP.regions.forEach(g=>g.churnA*=0.92);const LP=engine(DLP,S0,{});const LPC=cashCalc(LP.pl,LP,CS0);
+const STAT0=engine(DEF0,S0,{});const STATREV=revA(STAT0.pl).map(v=>v*0.988);
+const COV={eb:1.95e6,liq:5e6,lev:3.0};
+const fM2=v=>(v<0?'−':'')+'€'+(Math.abs(v)/1e6).toFixed(2)+'M';
+const sM2=v=>(v>0?'+':v<0?'−':'')+'€'+(Math.abs(v)/1e6).toFixed(2)+'M';
+
+/* ============ state ============ */
+const ST={page:'home',scen:'base',D:clone(DEF0),ack:{},ackOpen:null,metric:'rev',drvTab:'rev',drvReg:0,costSel:'6040',plCmp:'budget',plColl:{},plOpen:{rev:1,sub:0,cogs:0,opex:1,'S&M':0,'R&D':0,'G&A':0,pay:0,np:0},plView:'fn',plCell:null,cashScen:'base',bFrom:'base',bTo:'down',scMetric:'rev',customScen:[],aiProp:false,vt:0,showForm:false,blSel:0,blSer:0,blHide:{},pub:false,form:null,
+ adj:[
+ {id:1,acc:'6040',months:[3,4,5],type:'decrease',unit:'pct',amount:5,spread:'perMonth',target:6,where:'All regions',comment:'Q1 campaign moved to Q2',source:'Manual',on:true},
+ {id:2,acc:'6220',months:[4],type:'increase',unit:'eur',amount:40000,spread:'perMonth',target:6,where:'G&A',comment:'Audit of new subsidiary',source:'Manual',on:true},
+ {id:3,acc:'4010',months:[2],type:'increase',unit:'eur',amount:60000,spread:'perMonth',target:6,where:'North America',comment:'Early price increase signed with 3 enterprise customers',source:'Manual',on:true},
+ {id:4,acc:'6040',months:[4],type:'increase',unit:'eur',amount:25000,spread:'perMonth',target:6,where:'EMEA',comment:'Trade fair stand, Berlin',source:'Manual',on:true},
+ {id:5,acc:'5010',months:[0,1,2,3,4,5,6,7,8,9,10,11],type:'increase',unit:'pct',amount:2,spread:'perMonth',target:6,where:'EMEA',comment:'AI scenario: new data-centre pricing',source:'AI',on:false}]};
+let NEXTID=6;
+function newForm(){return{kind:'cost',ctype:'all',fn:'S&M',acc:'6040',where:'All',from:3,to:5,pick:false,months:[],type:'increase',unit:'eur',amount:'',spread:'perMonth',target:6,comment:'',err:''}}
+ST.form=newForm();
+
+let R={};
+function scenDefs(){return[
+ {id:'base',n:'Base',f:()=>{}},
+ {id:'up',n:'Upside',f:D=>{nbMult(D,1.15);D.regions.forEach(g=>{g.churnA*=0.85;g.expA*=1.1})}},
+ {id:'down',n:'Downside',f:D=>{nbMult(D,0.7);D.regions.forEach(g=>{g.churnA*=1.6;g.expA*=0.8});D.fx.end=1.2}}].concat(ST.customScen)}
+function compute(){R={};scenDefs().forEach(s=>{const D=clone(ST.D);s.f(D);const o=engine(D,S0,{});const A=applyAdj(o.pl,ST.adj);R[s.id]={id:s.id,n:s.n,o,pl:A.pl,cell:A.cell,cash:cashCalc(A.pl,o,CS0)}});
+ R.budget={id:'budget',n:'Budget',o:BF,pl:BF.pl,cell:{},cash:BFC};R.lp={id:'lp',n:'FC Sep-26',o:LP,pl:LP.pl,cell:{},cash:LPC}}
+function K(x){const rev=revA(x.pl),eb=ebA(x.pl),cl=x.cash.close;let mi=0;cl.forEach((v,i)=>{if(v<cl[mi])mi=i});
+ return{rev:sum(rev),eb:sum(eb),ebm:sum(eb)/sum(rev)*100,arr:x.o.arr.close[11],low:cl[mi],lowM:MF[mi],end:cl[11],fcf:sum(x.cash.fcf),gm:(sum(rev)-sum(costA(x.pl,a=>a.fn==='COGS')))/sum(rev)*100,hc:x.o.hcTot[11]}}
+function cov(x){const eb=HEB.concat(ebA(x.pl)),cl=x.cash.close;
+ return QF.map((q,qi)=>{const e=12+qi*3+2,ltm=sum(eb.slice(e-11,e+1)),mc=Math.min(...cl.slice(qi*3,qi*3+3));return{q,ltm,mc,ok1:ltm>=COV.eb,ok2:mc>=COV.liq}})}
+function anomalies(id){const r=revA(R[id].pl);return r.map((v,m)=>Math.abs(v-STATREV[m])>STATREV[m]*(0.02+0.003*m)?m:-1).filter(m=>m>=0)}
+function band(m){return[STATREV[m]*(1-(0.02+0.003*m)),STATREV[m]*(1+(0.02+0.003*m))]}
+function overlaps(){const L=[],on=ST.adj.filter(a=>a.on);
+ for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++)if(on[i].acc===on[j].acc)on[i].months.forEach(m=>{if(on[j].months.includes(m))L.push({acc:on[i].acc,m,ids:[on[i].id,on[j].id]})});return L}
+
+/* ============ notifications ============ */
+function notes(){const L=[];
+ L.push({id:'act',sev:'amb',t:'September actuals: EMEA subscription revenue was 4.1% below FC Jun-26',go:"nav('pl')"});
+ const an=anomalies(ST.scen);if(an.length)L.push({id:'anom',sev:'amb',t:an.length+(an.length>1?' forecast months are':' forecast month is')+' outside the statistical range ('+an.map(m=>MF[m]).join(', ')+')',go:"ST.plCell={row:'rev',m:"+an[0]+"};nav('pl')"});
+ scenDefs().forEach(s=>{const b=cov(R[s.id]).find(q=>!q.ok1||!q.ok2);if(b)L.push({id:'cov'+s.id,sev:'red',t:s.n+' scenario breaks a covenant in '+b.q+(b.ok1?' (minimum liquidity)':' (EBITDA last 12 months '+fM2(b.ltm)+', limit '+fM2(COV.eb)+')'),go:"ST.cashScen='"+s.id+"';nav('cash')"})});
+ ST.D.regions.forEach((g,r)=>{const b=DEF0.regions[r];[['churnA','churn'],['expA','expansion'],['contrA','contraction']].forEach(([k,n])=>{const d=(g[k]-b[k])/b[k];if(Math.abs(d)>0.25&&!g.note)L.push({id:'drv'+r+k,sev:'amb',t:REG[r]+' '+n+' of '+fP(g[k])+' a year is '+Math.round(Math.abs(d)*100)+'% '+(d>0?'above':'below')+' the last 12 months, with no comment',go:"ST.drvTab='rev';ST.drvReg="+r+";nav('drivers')"})})});
+ const gap=(sum(revA(R[ST.scen].pl))-sum(STATREV))/sum(STATREV)*100;if(Math.abs(gap)>3)L.push({id:'gap',sev:'amb',t:'Driver-based revenue is '+sP(gap)+' vs the statistical forecast',go:"nav('baseline')"});
+ const seen={};overlaps().forEach(o=>{const k=o.acc+o.m;if(seen[k])return;seen[k]=1;L.push({id:'ov'+k,sev:'amb',t:'Two adjustments both change '+AN(o.acc)+' in '+MF[o.m],go:"nav('adjust')"})});
+ L.push({id:'fb',sev:'info',t:'ARIMA could not fit 3 of 44 series. Exponential smoothing was used for them.',go:"nav('baseline')"});
+ return L.filter(n=>!ST.ack[n.id])}
+
+/* ============ charts ============ */
+const CH={};
+function chart(id,opt){const el=document.getElementById(id);if(!el)return;let c=CH[id];if(!c||c.getDom()!==el){if(c)c.dispose();c=echarts.init(el);CH[id]=c}c.setOption(opt,true)}
+window.addEventListener('resize',()=>Object.values(CH).forEach(c=>{try{c.resize()}catch(e){}}));
+const COL={act:'#0f172a',fc:'#2563eb',bud:'#9ca3af',lp:'#7c3aed',up:'#16a34a',down:'#dc2626',ai:'#d97706'};
+function baseOpt(cats,series,extra){return Object.assign({animation:false,textStyle:{fontFamily:'Inter'},grid:{left:70,right:28,top:44,bottom:36},
+ tooltip:{trigger:'axis',valueFormatter:v=>aF(v)},legend:{top:4,left:0,icon:'roundRect',itemWidth:16,itemHeight:4,textStyle:{color:'#5b6474'}},
+ xAxis:{type:'category',data:cats,boundaryGap:false,axisLine:{lineStyle:{color:'#d1d5db'}},axisTick:{show:false},axisLabel:{color:'#8a93a3'}},
+ yAxis:{type:'value',scale:true,axisLabel:{color:'#8a93a3',formatter:v=>aF(v)},splitLine:{lineStyle:{color:'#eff1f4'}}},series},extra||{})}
+const QIDX=[2,5,8,11,14,17,20,23];
+function lab(skip){return{show:true,position:'top',fontSize:11,color:'#374151',formatter:p=>(QIDX.includes(p.dataIndex)&&p.dataIndex!==skip&&p.value!=null)?aF(p.value):''}}
+
+/* ============ metric series ============ */
+const MET={rev:'Revenue',arr:'ARR',eb:'EBITDA',cash:'Cash balance'};
+function ser(x,m){return m==='rev'?revA(x.pl):m==='arr'?x.o.arr.close:m==='eb'?ebA(x.pl):x.cash.close}
+function hser(m){return m==='rev'?revA(HIST.pl):m==='arr'?HIST.arr.close:m==='eb'?HEB:HCASH.close}
+function bser(m){return(m==='rev'?revA(BH.pl):m==='arr'?BH.arr.close:m==='eb'?ebA(BH.pl):BHC.close).concat(ser(R.budget,m))}
+
+/* ============ shell ============ */
+const PAGES=[['home','ti-home','Home'],['baseline','ti-chart-dots','Baseline'],['drivers','ti-adjustments-horizontal','Drivers'],['adjust','ti-stack-2','Adjust'],['scen','ti-git-branch','Scenarios'],['cash','ti-cash','Cash'],['pl','ti-table','P&L'],['publish','ti-send','Publish']];
+function nav(p){ST.page=p;render();window.scrollTo(0,0)}
+function renderRail(){$('#rail').innerHTML='<div class="logo">FS</div>'+PAGES.map(p=>`<div class="ri ${ST.page===p[0]?'on':''}" onclick="nav('${p[0]}')"><i class="ti ${p[1]}"></i><span>${p[2]}</span></div>`).join('')}
+function setScen(id){ST.scen=id;render()}
+function renderTop(){const sc=scenDefs().find(s=>s.id===ST.scen)||scenDefs()[0];
+ $('#top').innerHTML=`<span class="brand">Forecast Studio</span>
+ <div class="pillw"><button class="pill" onclick="event.stopPropagation();$('#pop').classList.toggle('on')">FC Nov-26 · ${sc.n} · <span class="amb">Draft</span> <i class="ti ti-chevron-down"></i></button>
+ <div class="pop" id="pop" onclick="event.stopPropagation()"><div class="lbl">Scenario shown on every page</div><div class="seg" style="margin:6px 0 12px">${scenDefs().map(s=>`<button class="${s.id===ST.scen?'on':''}" onclick="setScen('${s.id}')">${s.n}</button>`).join('')}</div>
+ <div class="lbl">Version</div><div class="pi"><span class="dot" style="background:#d97706"></span>FC Nov-26 · your draft</div><div class="pi"><span class="dot" style="background:#16a34a"></span>FC Sep-26 (9+3) · published</div><div class="pi"><span class="dot" style="background:#9ca3af"></span>Budget 2026 · locked</div><div class="pi"><i class="ti ti-plus"></i>New version from…</div></div></div>
+ <div class="sp"></div><span class="lbl"><i class="ti ti-cloud-check"></i> Saved</span><span class="lbl"><i class="ti ti-sparkles"></i> 7 AI runs left this hour</span><i class="ti ti-help-circle ic" title="Guided tour"></i><span class="av">G</span>`}
+document.addEventListener('click',()=>{const p=$('#pop');if(p)p.classList.remove('on')});
+function render(){renderRail();renderTop();const f={home:pgHome,baseline:pgBase,drivers:pgDrv,adjust:pgAdj,scen:pgScen,cash:pgCash,pl:pgPL,publish:pgPub}[ST.page];$('#page').innerHTML=f();(AFTER[ST.page]||(()=>{}))()}
+const AFTER={};
+
+/* ============ generic table ============ */
+function tbl(rows,opt){opt=opt||{};const hd=opt.cols||MF;
+ let h=`<div class="tw"><table class="t"><thead><tr><th class="st">${opt.title||'€ thousands'}</th>${hd.map(c=>`<th>${c}</th>`).join('')}${opt.noTot?'':`<th class="tot">${opt.totLbl||'12 months'}</th>`}</tr></thead><tbody>`;
+ rows.forEach(r=>{if(r.sep){h+=`<tr class="sep"><td class="st" colspan="${hd.length+2}">${r.sep}</td></tr>`;return}
+  const f=r.f||fK,t=r.t==='last'?r.v[r.v.length-1]:r.t==='avg'?sum(r.v)/r.v.length:r.t==='none'?null:sum(r.v);
+  h+=`<tr class="${r.c||''}"><td class="st">${r.l}</td>${r.v.map(v=>`<td>${f(v)}</td>`).join('')}${opt.noTot?'':`<td class="tot">${t==null?'':f(t)}</td>`}</tr>`});
+ return h+'</tbody></table></div>'}
+function kpi(l,v,sub,cls,t){return `<div class="kpi"><div class="lbl">${l} ${t?tip(t):''}</div><div class="kv">${v}</div><div class="lbl ${cls||''}">${sub}</div></div>`}
+function dcls(d,good){return Math.abs(d)<1e-9?'':(d>0)===good?'up':'dn'}
+
+/* ============ HOME ============ */
+function pgHome(){const x=R[ST.scen],k=K(x),lp=K(R.lp),done=3,N=notes();window._N=N;
+ return `<div class="hrow"><div><div class="h1">Next 12 months · Oct 26 – Sep 27</div><div class="lbl">${x.n} scenario · changes shown against the last published forecast (FC Sep-26)</div></div><div class="sp"></div>
+ <div class="prog"><div class="lbl">${done} of 7 steps done</div><div class="bar"><i style="width:${done/7*100}%"></i></div></div><button class="btn p" onclick="nav('adjust')">Continue: Adjustments <i class="ti ti-arrow-right"></i></button></div>
+ <div class="kpis">
+ ${kpi('Revenue',fM(k.rev),sP((k.rev/lp.rev-1)*100)+' vs FC Sep-26',dcls(k.rev-lp.rev,true))}
+ ${kpi('EBITDA',fM(k.eb),fP(k.ebm)+' margin · '+sM(k.eb-lp.eb),dcls(k.eb-lp.eb,true))}
+ ${kpi('ARR at Sep 27',fM(k.arr),sM(k.arr-lp.arr)+' vs FC Sep-26',dcls(k.arr-lp.arr,true))}
+ ${kpi('Lowest cash point',fM(k.low),'in '+k.lowM,'','The lowest month-end cash balance in the next 12 months, and the month it happens. Annual upfront billing makes cash peak in January and dip before it.')}
+ ${kpi('Cash at Sep 27',fM(k.end),sM(k.end-lp.end)+' vs FC Sep-26',dcls(k.end-lp.end,true))}
+ ${kpi('Free cash flow',fM(k.fcf),'next 12 months · '+fP(k.fcf/k.eb*100,0)+' of EBITDA','','Cash generated after operating costs, working capital, taxes and capex, before interest. If it turns negative, this tile switches to cash burn.')}
+ </div>
+ <div class="card"><div class="crow"><div class="seg">${Object.keys(MET).map(m=>`<button class="${ST.metric===m?'on':''}" onclick="ST.metric='${m}';render()">${MET[m]}</button>`).join('')}</div><div class="sp"></div><div class="chips" id="chips"></div></div>
+ <div id="hc" class="chart" style="height:360px"></div></div>
+ <div class="grid2"><div class="card"><h3>Last 4 quarters vs next 4 quarters ${tip('Actual quarters on the left, forecast quarters on the right. The last column compares the next 12 months with the last 12 months; for balances (ARR, headcount, cash) it compares Sep 27 with Sep 26.')}</h3>${qTable(x)}</div>
+ <div class="card"><h3>Needs attention ${tip('Recalculated after every change. Click an item to go where you fix it. Amber items can be acknowledged with a comment; they then appear in the Publish checks.')}</h3>${N.map((n,i)=>noteRow(n,i)).join('')||'<div class="lbl">Nothing needs attention.</div>'}</div></div>
+ <div class="foot"><i class="ti ti-refresh"></i>Power BI refreshes at 08:00, 10:00, 12:00, 14:00, 16:00, 18:00, 20:00 and 23:00 CET. Published versions appear after the next refresh.</div>`}
+function noteRow(n,i){const c=n.sev==='red'?'#dc2626':n.sev==='amb'?'#d97706':'#2563eb';
+ return `<div class="nrow" onclick="${n.go}"><span class="dot" style="background:${c}"></span><span style="flex:1">${n.t}</span>${n.sev==='amb'?`<button class="btn sm" onclick="event.stopPropagation();ST.ackOpen=${i};render()">Acknowledge</button>`:''}<i class="ti ti-arrow-right mut"></i></div>
+ ${ST.ackOpen===i?`<div class="inrow" style="padding:4px 4px 10px"><input id="ackc" class="num" style="width:100%;text-align:left" placeholder="Why is this acceptable? It's shown in the Publish checks."><button class="btn sm p" onclick="saveAck(${i})">Save</button></div>`:''}`}
+function saveAck(i){const n=window._N[i],c=$('#ackc').value.trim();if(!c){$('#ackc').classList.add('err');return}ST.ack[n.id]={t:n.t,c};ST.ackOpen=null;render()}
+function qTable(x){const hr=revA(HIST.pl),fr=revA(x.pl),he=HEB,fe=ebA(x.pl),hg=costA(HIST.pl,a=>a.fn==='COGS'),fg=costA(x.pl,a=>a.fn==='COGS');
+ const qs=(a,q)=>sum(a.slice(q*3,q*3+3)),qe=(a,q)=>a[q*3+2];
+ const row=(l,fa,ff,fmt,kind)=>{const A=[0,1,2,3].map(q=>fa(q)),F=[0,1,2,3].map(q=>ff(q));let d;
+  if(kind==='flow'){d=sP((sum(F)/sum(A)-1)*100)}else if(kind==='pct'){const a=fa(-1),f=ff(-1);d=(f-a>=0?'+':'−')+Math.abs(f-a).toFixed(1)+'pp'}else{d=sP((F[3]/A[3]-1)*100)}
+  return `<tr><td class="st">${l}</td>${A.map(v=>`<td class="a">${fmt(v)}</td>`).join('')}${F.map(v=>`<td>${fmt(v)}</td>`).join('')}<td class="tot">${d}</td></tr>`};
+ const gmA=q=>q<0?(sum(hr)-sum(hg))/sum(hr)*100:(qs(hr,q)-qs(hg,q))/qs(hr,q)*100,gmF=q=>q<0?(sum(fr)-sum(fg))/sum(fr)*100:(qs(fr,q)-qs(fg,q))/qs(fr,q)*100;
+ const emA=q=>q<0?sum(he)/sum(hr)*100:qs(he,q)/qs(hr,q)*100,emF=q=>q<0?sum(fe)/sum(fr)*100:qs(fe,q)/qs(fr,q)*100;
+ return `<div class="tw"><table class="t"><thead><tr><th class="st"></th>${QA.map(q=>`<th class="a">${q} A</th>`).join('')}${QF.map(q=>`<th>${q} F</th>`).join('')}<th class="tot">Next 4Q vs last 4Q</th></tr></thead><tbody>
+ ${row('Revenue',q=>qs(hr,q),q=>qs(fr,q),fM,'flow')}
+ ${row('Gross margin',gmA,gmF,v=>fP(v),'pct')}
+ ${row('EBITDA',q=>qs(he,q),q=>qs(fe,q),fM,'flow')}
+ ${row('EBITDA margin',emA,emF,v=>fP(v),'pct')}
+ ${row('ARR, end of quarter',q=>qe(HIST.arr.close,q),q=>qe(x.o.arr.close,q),fM,'stock')}
+ ${row('Headcount, end of quarter',q=>qe(HIST.hcTot,q),q=>qe(x.o.hcTot,q),fI,'stock')}
+ ${row('Cash, end of quarter',q=>qe(HCASH.close,q),q=>qe(x.cash.close,q),fM,'stock')}
+ </tbody></table></div>`}
+AFTER.home=()=>{const m=ST.metric,x=R[ST.scen],a=hser(m),f=ser(x,m),b=bser(m),l=ser(R.lp,m),cats=MA.concat(MF);
+ const flow=m==='rev'||m==='eb',base=a[11];
+ $('#chips').innerHTML=[[1,0],[3,2],[6,5],[12,11]].map(([n,i])=>{const v=f[i],d=v-base;return `<span class="chip">+${n}M <b class="${d>=0?'up':'dn'}">${sK(d)} · ${sP((v/base-1)*100)}</b></span>`}).join('')+tip(flow?'Change of the monthly value 1, 3, 6 and 12 months ahead, compared with the last actual month (Sep 26).':'Change of the balance 1, 3, 6 and 12 months ahead, compared with Sep 26.');
+ const N=Array(11).fill(null);
+ chart('hc',baseOpt(cats,[
+  {name:'Actual',type:'line',data:a.concat(Array(12).fill(null)),lineStyle:{width:2.5,color:COL.act},itemStyle:{color:COL.act},symbolSize:5,label:lab(-1)},
+  {name:'Forecast · '+x.n,type:'line',data:N.concat([base]).concat(f),lineStyle:{width:2.5,type:'dashed',color:COL.fc},itemStyle:{color:COL.fc},symbolSize:5,label:lab(11),markArea:{silent:true,itemStyle:{color:'rgba(37,99,235,0.04)'},data:[[{xAxis:'Oct 26'},{xAxis:'Sep 27'}]]}},
+  {name:'Budget',type:'line',data:b,lineStyle:{width:1.5,color:COL.bud},itemStyle:{color:COL.bud},symbol:'none'},
+  {name:'FC Sep-26',type:'line',data:N.concat([base]).concat(l),lineStyle:{width:1.5,type:'dotted',color:COL.lp},itemStyle:{color:COL.lp},symbol:'none'}]))};
+
+/* ============ BASELINE ============ */
+const SEASB=[0,-3,4,-2,1,3,-4,-6,5,0,2,6];
+const BSER=[{n:'Subscription revenue · EMEA',s:1},{n:'Subscription revenue · North America',s:0.83},{n:'Subscription revenue · APAC',s:0.38},{n:'Hosting and infrastructure · all regions',s:0.21}];
+const BM=[{k:'Exponential smoothing',d:'Learns the trend and the yearly pattern, giving recent months more weight.',g:0.0068,w:0.035,bt:[0.012,-0.018,0.025,-0.01,0.02,-0.015],wape:2.1,mase:0.38,bias:0.4,c:'#2563eb'},
+ {k:'Ensemble',d:'Average of the other methods. Rarely the best, rarely bad.',g:0.0066,w:0.04,bt:[0.02,-0.02,0.03,-0.015,0.03,-0.02],wape:2.4,mase:0.43,bias:0.1,c:'#7c3aed'},
+ {k:'Theta',d:'Separates the long-term trend from short-term swings.',g:0.0055,w:0.045,bt:[-0.03,-0.02,0.035,-0.04,0.02,-0.03],wape:3.0,mase:0.54,bias:-1.2,c:'#0d9488'},
+ {k:'ARIMA',d:'Finds how each month follows from the previous ones. Needs long history.',g:0.0085,w:0.06,bt:[0.04,0.02,0.05,-0.02,0.04,0.03],wape:3.8,mase:0.68,bias:2.0,c:'#ea580c',warn:1},
+ {k:'Same as last year',d:'Repeats the same month from last year. The lazy guess every method must beat.',naive:1,w:0.07,wape:5.6,mase:1.0,bias:-3.1,c:'#9ca3af'}];
+function bH(){const s=BSER[ST.blSer].s;const H=[];for(let i=0;i<24;i++)H.push((560*Math.pow(1.0087,i)+SEASB[i%12])*s*1000);return H}
+function bF(m,H){const o=[];for(let k=0;k<12;k++)o.push(m.naive?H[12+k]:H[23]*Math.pow(1+m.g,k+1));return o}
+function bB(m,H){const o=[];for(let j=0;j<6;j++)o.push(m.naive?H[6+j]:H[18+j]*(1+m.bt[j]));return o}
+function pgBase(){const m=BM[ST.blSel],H=bH(),F=bF(m,H),r8=m.w;const end=F[11],lo=end*(1-r8),hi=end*(1+r8);
+ const statT=sum(STATREV),drvT=sum(revA(R[ST.scen].pl)),gap=(drvT-statT)/statT*100;
+ return `<div class="hrow"><div><div class="h1">Statistical baseline ${tip('Before anyone adjusts a number, statistics predicts the future from history alone. This neutral starting point is what human judgement is measured against.')}</div><div class="lbl">Step 1 of 7</div></div><div class="sp"></div>
+ <select onchange="ST.blSer=+this.value;render()">${BSER.map((s,i)=>`<option value="${i}" ${i===ST.blSer?'selected':''}>${s.n}</option>`).join('')}</select>
+ <span class="lbl">Last run tonight 02:00 · 44 series</span><button class="btn" onclick="toast('Re-running 5 methods on 44 series… done in 6.2 s')"><i class="ti ti-refresh"></i>Re-run</button></div>
+ <div class="card"><h3>What does statistics expect? ${tip('Solid line: real history. Coloured lines: each method’s forecast; in the shaded test period they show the blind guesses compared with reality. The band around the selected method is its 80% likely range: it widens because the further ahead we look, the less certain we are.')}</h3>
+ <div class="chips" style="margin:6px 0">${BM.map((b,i)=>`<button class="mchip ${ST.blHide[i]?'':'on'}" style="${ST.blHide[i]?'':'background:'+b.c+';border-color:'+b.c}" onclick="ST.blHide[${i}]=!ST.blHide[${i}];render()">${b.k}</button>`).join('')}</div>
+ <div id="bc" style="height:360px"></div>
+ <div class="chip" style="margin-top:8px;display:block"><b>${m.naive?'Repeating last year':m.k}</b> expects ${BSER[ST.blSer].n.toLowerCase()} to move from <b>${aF(H[23])}</b> a month today to <b>${aF(end)}</b> by Sep 27 (${sP((end/H[23]-1)*100)}). 80% chance it lands between ${aF(lo)} and ${aF(hi)}. In the 6-month test it missed reality by ${m.wape.toFixed(1)}% on average${m.naive?', the bar the other methods must clear.':', a '+Math.round((1-m.mase)*100)+'% smaller error than repeating last year.'}</div></div>
+ <div class="card"><h3>Which method predicts best? ${tip('We hid the last 6 months, asked each method to predict them blind, then compared with what really happened. The most accurate method is picked automatically; click another to use it instead.<br><br><b>Average miss (WAPE)</b>: total size of the misses as % of actual revenue. 2.1% ≈ €21k off per €1M.<br><b>vs benchmark (MASE)</b>: error divided by the error of repeating last year. 0.38× = 62% smaller.<br><b>Tilt (bias)</b>: whether misses lean one way. +2% = tends to forecast too high.')}</h3>
+ ${BM.map((b,i)=>`<div class="nrow" style="${i===ST.blSel?'background:#f8faff;border-radius:10px':''}" onclick="ST.blSel=${i};render()"><i class="ti ${i===ST.blSel?'ti-circle-dot':'ti-circle'}" style="font-size:18px"></i>
+ <div style="flex:1.6"><div><span class="dot" style="background:${b.c};margin-right:6px"></span>${b.k} ${i===0?'<span class="tag t-pos">Most accurate</span>':''}${b.naive?'<span class="tag">Benchmark</span>':''}${b.warn?'<span class="tag t-amb">Fallback on 3 series</span>':''}</div><div class="lbl">${b.d}</div></div>
+ <div style="flex:1"><div class="inrow" style="margin:0"><div class="bar" style="flex:1;margin:0"><i style="width:${b.wape/6*100}%;background:${b.naive?'#d1d5db':b.c}"></i></div><span>${b.wape.toFixed(1)}%</span></div><div class="lbl">${Math.abs(b.bias)<0.5?'no clear tilt':b.bias>0?'tends to forecast too high':'tends to forecast too low'} (${sP(b.bias)})</div></div>
+ <div style="width:120px;text-align:right">${b.naive?'1.00×<div class="lbl">the bar to beat</div>':b.mase.toFixed(2)+'×<div class="lbl up">'+Math.round((1-b.mase)*100)+'% smaller error</div>'}</div></div>`).join('')}</div>
+ <div class="card"><h3>Does it agree with the business view? ${tip('Statistics only knows history. The business view (Drivers) is built from sales, churn, pricing and hiring assumptions. When both point to a similar number, the forecast is more credible. Gaps above 3% are flagged.')}</h3>
+ <div class="inrow"><label>Statistics</label><div class="bar" style="flex:1;margin:0"><i style="width:${statT/Math.max(statT,drvT)*90}%;background:#2563eb"></i></div><b style="width:90px;text-align:right">${fM(statT)}</b></div>
+ <div class="inrow"><label>Business drivers</label><div class="bar" style="flex:1;margin:0"><i style="width:${drvT/Math.max(statT,drvT)*90}%"></i></div><b style="width:90px;text-align:right">${fM(drvT)}</b></div>
+ <div class="inrow"><span class="tag ${Math.abs(gap)>3?'t-amb':'t-pos'}">Gap ${sP(gap)}</span><span class="lbl">Total revenue, next 12 months. ${Math.abs(gap)>3?'The views disagree; review drivers.':'The two views agree.'}</span><div class="sp"></div><span class="lbl">Final forecast uses</span><select><option>Business drivers</option><option>Statistics</option></select></div></div>`}
+AFTER.baseline=()=>{const H=bH(),cats=MA.map(s=>s.replace('25','24').replace('26','25')).concat(MA).concat(MF);const S=[];
+ S.push({name:'Actual',type:'line',data:H.concat(Array(12).fill(null)),lineStyle:{width:2.5,color:'#0f172a'},itemStyle:{color:'#0f172a'},areaStyle:{color:'rgba(15,23,42,0.05)'},symbolSize:4,markArea:{silent:true,itemStyle:{color:'rgba(15,23,42,0.04)'},label:{show:true,position:'insideTop',color:'#8a93a3',formatter:'Test period'},data:[[{xAxis:cats[18]},{xAxis:cats[23]}]]}});
+ BM.forEach((m,i)=>{if(ST.blHide[i])return;const F=bF(m,H),B=bB(m,H),sel=i===ST.blSel;
+  const d=Array(18).fill(null).concat(B).concat(F);
+  S.push({name:m.k,type:'line',data:d,lineStyle:{width:sel?3:1.3,color:m.c,opacity:sel?1:0.75},itemStyle:{color:m.c},symbol:sel?'circle':'none',symbolSize:4,z:sel?5:2});
+  if(sel){const lo=F.map((v,k)=>v*(1-m.w*Math.sqrt((k+1)/12))),hi=F.map((v,k)=>v*(1+m.w*Math.sqrt((k+1)/12)));
+   S.push({name:'80% range low',type:'line',data:Array(24).fill(null).concat(lo),lineStyle:{opacity:0},symbol:'none',stack:'band',tooltip:{show:false}});
+   S.push({name:'80% likely range',type:'line',data:Array(24).fill(null).concat(hi.map((v,k)=>v-lo[k])),lineStyle:{opacity:0},symbol:'none',stack:'band',areaStyle:{color:m.c,opacity:0.15},tooltip:{show:false}})}});
+ chart('bc',baseOpt(cats,S,{legend:{show:false},xAxis:{type:'category',data:cats,boundaryGap:false,axisLabel:{color:'#8a93a3',interval:2},axisTick:{show:false},axisLine:{lineStyle:{color:'#d1d5db'}}}}))};
+
+/* ============ DRIVERS ============ */
+function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
+function getPath(o,p){return p.split('.').reduce((t,k)=>t[k],o)}
+function inp(el){const v=parseFloat(el.value);if(isNaN(v)){el.classList.add('err');return}el.classList.remove('err');setPath(ST.D,el.dataset.p,v*(parseFloat(el.dataset.s)||1));compute();updDrv()}
+function num(p,s,w,d){const v=getPath(ST.D,p)/(s||1);return `<input class="num" style="width:${w||64}px" data-p="${p}" data-s="${s||1}" value="${d!=null?(+v).toFixed(d):Math.round(v*100)/100}" oninput="inp(this)">`}
+function setD(p,v){setPath(ST.D,p,v);compute();render()}
+const REFK=(()=>{const D=clone(DEF0);const o=engine(D,S0,{});const A=applyAdj(o.pl,ST.adj);return K({o,pl:A.pl,cash:cashCalc(A.pl,o,CS0)})})();
+function drvK(){const k=K(R[ST.scen]);const d=(a,b,g)=>`<span class="lbl ${dcls(a-b,g)}">${sM(a-b)} vs default drivers</span>`;
+ return `${kpi('ARR at Sep 27',fM(k.arr),d(k.arr,REFK.arr,true))}${kpi('Revenue, 12 months',fM(k.rev),d(k.rev,REFK.rev,true))}${kpi('EBITDA, 12 months',fM(k.eb),d(k.eb,REFK.eb,true))}${kpi('Lowest cash point',fM(k.low),'in '+k.lowM)}`}
+const DTABS={rev:'Revenue',people:'People',costs:'Costs',capex:'Capex',fx:'FX'};
+function pgDrv(){return `<div class="hrow"><div><div class="h1">Drivers ${tip('The business view of the forecast. Every number below drives the P&L, ARR and cash. Each tab shows a 12-month table of what your inputs produce.')}</div><div class="lbl">Step 2 of 7 · ${(scenDefs().find(s=>s.id===ST.scen)||{}).n} scenario</div></div><div class="sp"></div><div class="seg">${Object.keys(DTABS).map(t=>`<button class="${ST.drvTab===t?'on':''}" onclick="ST.drvTab='${t}';render()">${DTABS[t]}</button>`).join('')}</div><button class="btn" onclick="ST.D=clone(DEF0);compute();render()"><i class="ti ti-refresh"></i>Reset all to last 12 months</button></div>
+ <div class="kstrip" id="drvK">${drvK()}</div>${{rev:drvRevIn,people:drvPeoIn,costs:drvCostIn,capex:drvCapIn,fx:drvFxIn}[ST.drvTab]()}<div class="card"><div id="drvOut">${drvOut()}</div></div>`}
+function updDrv(){$('#drvK').innerHTML=drvK();$('#drvOut').innerHTML=drvOut();if(ST.drvTab==='rev')AFTER.drivers()}
+function seasRow(path,pyArr,label){const a=getPath(ST.D,path);return `<div class="inrow"><label>${label} ${tip('Multiplies the monthly amount. 1.00 = an average month. Default: the pattern of the same months last year. Type your own if you know better, e.g. a big December campaign.')}</label>${MF.map((m,i)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px;color:#8a93a3">${m.slice(0,3)}<input class="num" style="width:52px" data-p="${path}.${i}" value="${a[i].toFixed(2)}" oninput="inp(this)"></span>`).join('')}<button class="btn sm" onclick="setD('${path}',${JSON.stringify(pyArr)})">Reset to last year</button><button class="btn sm" onclick="setD('${path}',${JSON.stringify(FLAT)})">Flat</button></div>`}
+function drvRevIn(){const r=ST.drvReg,g=ST.D.regions[r],b=DEF0.regions[r],p='regions.'+r;
+ let body='';
+ if(g.method==='runrate')body=`<div class="inrow"><label>New ARR signed per month</label>€ ${num(p+'.nb',1000,80)} k <span class="lbl">Last 12 months average: €${Math.round(b.nb/1000)}k · multiplied by the seasonality below</span></div>`;
+ else if(g.method==='monthly')body=`<div class="inrow"><label>New ARR signed (€k)</label>${MF.map((m,i)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px;color:#8a93a3">${m.slice(0,3)}${num(p+'.monthly.'+i,1000,58)}</span>`).join('')}</div>`;
+ else body=`<div class="inrow"><label>Qualified pipeline created (€k)</label>${MF.map((m,i)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px;color:#8a93a3">${m.slice(0,3)}${num(p+'.pipe.created.'+i,1000,58)}</span>`).join('')}</div>
+ <div class="inrow"><label>Win rate</label>${num(p+'.pipe.win',1,56)} % <label style="min-width:auto;margin-left:20px">Sales cycle</label><select onchange="setD('${p}.pipe.cycle',+this.value)">${[1,2,3,4,5,6].map(c=>`<option ${c===g.pipe.cycle?'selected':''} value="${c}">${c} months</option>`).join('')}</select><span class="lbl">New ARR in a month = pipeline created ${g.pipe.cycle} months earlier × win rate</span></div>
+ <div style="margin-top:10px"><div class="lbl" style="margin-bottom:4px">Named deals in ${REG[r]} (added on top, weighted by probability)</div><table class="t"><thead><tr><th class="st">Deal</th><th>Product</th><th>ARR €k</th><th>Close month</th><th>Probability</th><th>Weighted</th><th></th></tr></thead><tbody>
+ ${ST.D.deals.map((d,i)=>d.region!==r?'':`<tr><td class="st">${d.name}</td><td><select onchange="setD('deals.${i}.product',+this.value)">${PROD.map((n,j)=>`<option value="${j}" ${j===d.product?'selected':''}>${n}</option>`).join('')}</select></td><td>${num('deals.'+i+'.arr',1000,70)}</td><td><select onchange="setD('deals.${i}.month',+this.value)">${MF.map((n,j)=>`<option value="${j}" ${j===d.month?'selected':''}>${n}</option>`).join('')}</select></td><td>${num('deals.'+i+'.prob',1,52)} %</td><td>${aF(d.arr*d.prob/100)}</td><td><i class="ti ti-trash clk mut" onclick="ST.D.deals.splice(${i},1);compute();render()"></i></td></tr>`).join('')}
+ </tbody></table><button class="btn sm" style="margin-top:6px" onclick="ST.D.deals.push({name:'New deal',region:${r},product:0,arr:100000,month:6,prob:50});compute();render()"><i class="ti ti-plus"></i>Add deal</button></div>`;
+ return `<div class="card"><div class="crow"><div class="seg">${REG.map((n,i)=>`<button class="${i===r?'on':''}" onclick="ST.drvReg=${i};render()">${n}</button>`).join('')}</div><div class="sp"></div></div>
+ <div class="grid2"><div><h3 style="margin:6px 0">New business · ${REG[r]} ${tip('New business = annual contract value (ARR) of new customers signed in the month. It adds 1/12 of its value to monthly revenue from the month it is signed. Choose how to forecast it: run-rate (average × seasonality), type each month, or build it from pipeline and named deals.')}</h3>
+ <div class="seg" style="margin-bottom:6px">${[['runrate','Run-rate'],['monthly','Monthly entry'],['pipeline','From pipeline']].map(([k,n])=>`<button class="${g.method===k?'on':''}" onclick="setD('${p}.method','${k}')">${n}</button>`).join('')}</div>${body}</div>
+ <div><h3 style="margin:6px 0">Existing customers · ${REG[r]} ${tip('Annual rates applied to the ARR at the start of each month (divided by 12). Expansion = upsell; contraction = downgrades; churn = lost customers. The grey figure is the last 12 months.')}</h3>
+ <div class="inrow"><label>Expansion, % a year</label>${num(p+'.expA',1,60)} <span class="lbl">last 12 months ${fP(b.expA)}</span></div>
+ <div class="inrow"><label>Contraction, % a year</label>${num(p+'.contrA',1,60)} <span class="lbl">last 12 months ${fP(b.contrA)}</span></div>
+ <div class="inrow"><label>Churn, % a year</label>${num(p+'.churnA',1,60)} <span class="lbl">last 12 months ${fP(b.churnA)}</span></div>
+ <div class="inrow"><label>Comment on these assumptions</label><input class="num" style="width:260px;text-align:left" value="${g.note}" placeholder="Needed if a rate moves >25% from history" oninput="ST.D.regions[${r}].note=this.value"></div></div></div>
+ ${g.method==='runrate'?seasRow('seasNB',SEAS_NB,'New business seasonality'):''}</div>
+ <div class="card"><h3>All regions</h3><div class="grid2e"><div>
+ <div class="inrow"><label>Price increase at January renewals</label>${num('uplift',1,56)} %</div>
+ <div class="inrow"><label>Usage revenue, % of subscription</label>${num('usagePct',1,56)} %</div>
+ <div class="inrow"><label>Services billing per consultant a month</label>€ ${num('psRate',1,76)}</div></div><div>
+ <div class="inrow"><label>New business split by product</label>${PROD.map((n,j)=>`<span class="lbl">${n}</span>${num('prodMix.'+j,1,48)}%`).join(' ')}</div>
+ <div class="lbl">Services revenue = Professional Services headcount (People tab) × billing rate × utilisation pattern.</div></div></div></div>`}
+function drvOut(){const x=R[ST.scen],t=ST.drvTab;
+ if(t==='rev'){const r=ST.drvReg,B=x.o.br[r],ratio=x.pl['4010'].map((v,m)=>v/(x.o.pl['4010'][m]||1));
+  return `<h3>What this produces · ${REG[r]} ARR and company revenue</h3><div id="arrc" style="height:240px;margin-bottom:6px"></div>`+tbl([{sep:REG[r]+' · ARR bridge'},{l:'Opening ARR',v:B.open,t:'none'},{l:'+ New business',v:B.nb},{l:'+ Expansion',v:B.exp},{l:'+ Price increase',v:B.up},{l:'− Contraction',v:B.con.map(v=>-v)},{l:'− Churn',v:B.churn.map(v=>-v)},{l:'Closing ARR',v:B.close,t:'last',c:'b'},
+  {sep:'Company revenue by product and stream'},...PROD.map((n,j)=>({l:'Subscription · '+n,v:x.o.subProd[j].map((v,m)=>v*ratio[m])})),{l:'Subscription revenue',v:x.pl['4010'],c:'b'},{l:'Usage and overage',v:x.pl['4020']},{l:'Professional services',v:x.pl['4030']},{l:'Total revenue',v:revA(x.pl),c:'b'},
+  {sep:'Result'},{l:'EBITDA',v:ebA(x.pl),c:'b'},{l:'Cash balance, end of month',v:x.cash.close,t:'last'}])}
+ if(t==='people'){const H=x.o.hc;return `<h3>What this produces · headcount and people cost</h3>`+tbl([{sep:'Headcount, end of month'},...DEPTS.map((d,i)=>({l:d.n,v:H[i].close,f:v=>v.toFixed(1),t:'last'})),{l:'Total headcount',v:x.o.hcTot,f:v=>v.toFixed(1),t:'last',c:'b'},
+  {sep:'Average monthly cost per head (€)'},...DEPTS.map((d,i)=>({l:d.n,v:H[i].cph,f:fI,t:'avg'})),
+  {sep:'Payroll cost (€ thousands)'},...DEPTS.map((d,i)=>({l:d.n,v:H[i].pay})),{l:'Sales commissions',v:x.pl['6020']},{l:'Total people cost',v:z12().map((_,m)=>sum(H.map(h=>h.pay[m]))+x.pl['6020'][m]),c:'b'},{l:'People cost, % of revenue',v:z12().map((_,m)=>(sum(H.map(h=>h.pay[m]))+x.pl['6020'][m])/revA(x.pl)[m]*100),f:v=>fP(v),t:'avg'}],{title:''})}
+ if(t==='costs'){const rows=[];FNS.forEach(f=>{rows.push({sep:FNN[f]});ACC.filter(a=>a.fn===f).forEach(a=>rows.push({l:a.n+(a.t==='pay'?' <span class="tag">payroll</span>':''),v:x.pl[a.c]}));rows.push({l:'Total '+f,v:costA(x.pl,a=>a.fn===f),c:'b'})});
+  rows.push({sep:'By cost type'},{l:'Payroll',v:costA(x.pl,a=>a.t==='pay')},{l:'Non-payroll',v:costA(x.pl,a=>a.t==='np')},{l:'Total costs',v:costA(x.pl),c:'b'},{l:'Total revenue',v:revA(x.pl)},{l:'EBITDA',v:ebA(x.pl),c:'b'});
+  return `<h3>What this produces · costs by function, account and type</h3>`+tbl(rows)}
+ if(t==='capex'){const C=x.o.capex;return `<h3>What this produces · capex and cash</h3>`+tbl([{l:'Maintenance capex (% of revenue)',v:C.pct},{l:'Equipment for new hires',v:C.hire},{l:'Projects',v:C.one},{l:'Total capex',v:C.tot,c:'b'},{sep:'Effect'},{l:'EBITDA (capex does not affect it)',v:ebA(x.pl)},{l:'Free cash flow',v:x.cash.fcf,c:'b'},{l:'Cash balance, end of month',v:x.cash.close,t:'last'}])}
+ const F=x.o.fx,cc=ebA(x.pl).map((v,m)=>v-F.revImp[m]*(1+ST.D.usagePct/100)+F.hostImp[m]);
+ return `<h3>What this produces · currency effects</h3>`+tbl([{l:'EUR/USD rate',v:F.rate,f:v=>v.toFixed(3),t:'avg'},{l:'North America subscription, USD',v:F.naUsd},{l:'North America subscription, EUR',v:F.naEur},{l:'FX effect on revenue',v:F.revImp},{l:'FX effect on hosting cost',v:F.hostImp},{sep:'Totals'},{l:'Total revenue',v:revA(x.pl)},{l:'Total costs',v:costA(x.pl)},{l:'EBITDA',v:ebA(x.pl),c:'b'},{l:'EBITDA at constant currency (1.08)',v:cc}])}
+AFTER.drivers=()=>{if(ST.drvTab!=='rev')return;const x=R[ST.scen],r=ST.drvReg;
+ chart('arrc',baseOpt(MA.concat(MF),[{name:'Actual ARR, all regions',type:'line',data:HIST.arr.close.concat(Array(12).fill(null)),lineStyle:{color:COL.act,width:2.5},itemStyle:{color:COL.act},symbolSize:4,label:lab(-1)},
+  {name:'Forecast ARR, all regions',type:'line',data:Array(11).fill(null).concat([HIST.arr.close[11]]).concat(x.o.arr.close),lineStyle:{color:COL.fc,width:2.5,type:'dashed'},itemStyle:{color:COL.fc},symbolSize:4,label:lab(11)},
+  {name:REG[r]+' forecast ARR',type:'bar',data:Array(12).fill(null).concat(x.o.br[r].close),itemStyle:{color:'rgba(37,99,235,0.18)'},barWidth:'50%'}],{grid:{left:70,right:28,top:40,bottom:30}}))};
+function drvPeoIn(){const P=ST.D.people;
+ return `<div class="card"><h3>Hiring plan ${tip('New hires per department and month. Leavers come from the attrition rate. Payroll = average headcount in the month × loaded monthly cost per head; the merit increase applies from January.')}</h3><div class="tw"><table class="t"><thead><tr><th class="st">Department</th><th>Now</th>${MF.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>Attrition % a year</th><th>Cost per head a month</th></tr></thead><tbody>
+ ${DEPTS.map((d,i)=>`<tr><td class="st">${d.n}</td><td>${S0.hc[i].toFixed(1)}</td>${MF.map((m,k)=>`<td>${num('people.depts.'+i+'.hires.'+k,1,40)}</td>`).join('')}<td>${num('people.depts.'+i+'.attrA',1,50)}</td><td>€ ${num('people.depts.'+i+'.cph',1,70)}</td></tr>`).join('')}
+ </tbody></table></div><div class="inrow" style="margin-top:10px"><label>Merit increase in January</label>${num('people.merit',1,50)} % <label style="margin-left:24px">Sales commission, % of new and expansion ARR</label>${num('people.commission',1,50)} %</div></div>`}
+function drvCostIn(){const A=ST.D.costs.acc,sel=ST.costSel;
+ const basis=(c,m)=>m==='pctRev'?(c==='5010'?'% of subscription and usage revenue':'% of total revenue'):m==='perHead'?(c==='6120'?'€ per R&D employee a month':'€ per employee a month'):'€ a month';
+ return `<div class="card"><h3>Non-payroll costs ${tip('Payroll accounts come from the People tab. For each non-payroll account choose how it is forecast: as % of revenue, per employee, or a fixed monthly amount. Seasonality defaults to last year’s pattern; click an account to edit it.')}</h3><div class="tw"><table class="t"><thead><tr><th class="st">Account</th><th>Function</th><th>Method</th><th>Value</th><th style="text-align:left">Basis</th><th>Seasonality</th><th>12 months €k</th></tr></thead><tbody>
+ ${Object.keys(A).map(c=>{const a=A[c],pyS=JSON.stringify(a.seas)===JSON.stringify(a.py),fl=a.seas.every(v=>v===1);return `<tr class="${c===sel?'cellsel':''}"><td class="st clk" onclick="ST.costSel='${c}';render()">${AN(c)}</td><td>${ACC.find(x=>x.c===c).fn}</td><td><select onchange="setD('costs.acc.${c}.method',this.value)">${[['pctRev','% of revenue'],['perHead','Per employee'],['fixed','Fixed monthly']].map(([k,n])=>`<option value="${k}" ${a.method===k?'selected':''}>${n}</option>`).join('')}</select></td><td>${num('costs.acc.'+c+'.val',1,72)}</td><td style="text-align:left" class="lbl">${basis(c,a.method)}</td><td><span class="tag clk" onclick="ST.costSel='${c}';render()">${fl?'Flat':pyS?'Last year':'Custom'} · edit</span></td><td>${fK(sum(R[ST.scen].o.pl[c]))}</td></tr>`}).join('')}
+ </tbody></table></div>${seasRow('costs.acc.'+sel+'.seas',A[sel].py,'Seasonality · '+ACC.find(x=>x.c===sel).n)}
+ <h3 style="margin-top:14px">One-off costs</h3>${ST.D.costs.oneoffs.map((o,i)=>`<div class="inrow"><span class="tag">${AN(o.acc)}</span><span>${MF[o.month]}</span><b>${aF(o.amt)}</b><span class="lbl">${o.desc}</span><i class="ti ti-trash clk mut" onclick="ST.D.costs.oneoffs.splice(${i},1);compute();render()"></i></div>`).join('')}
+ <div class="inrow"><select id="ooA">${Object.keys(A).map(c=>`<option value="${c}">${AN(c)}</option>`).join('')}</select><select id="ooM">${MF.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select>€ <input id="ooV" class="num" style="width:90px" placeholder="25000"><input id="ooD" class="num" style="width:220px;text-align:left" placeholder="What is it for?"><button class="btn sm" onclick="addOO()"><i class="ti ti-plus"></i>Add one-off</button><span id="ooE" class="lbl dn"></span></div></div>`}
+function addOO(){const v=parseFloat($('#ooV').value),d=$('#ooD').value.trim();if(!(v>0)||!d){$('#ooE').textContent='Enter an amount and a description.';return}ST.D.costs.oneoffs.push({acc:$('#ooA').value,month:+$('#ooM').value,amt:v,desc:d});compute();render()}
+function drvCapIn(){const C=ST.D.capex;
+ return `<div class="card"><h3>Capex ${tip('Capital expenditure is cash spent on assets. It does not reduce EBITDA (it is depreciated below EBITDA) but it reduces free cash flow and the cash balance.')}</h3>
+ <div class="inrow"><label>Maintenance capex, % of revenue</label>${num('capex.pct',1,56)} % <span class="lbl">last 12 months 1.2%</span></div>
+ <div class="inrow"><label>Equipment per new hire</label>€ ${num('capex.perHire',1,70)} <span class="lbl">laptop, screen, licences · uses the hiring plan</span></div>
+ <h3 style="margin-top:12px">Projects</h3>${C.oneoffs.map((o,i)=>`<div class="inrow"><span>${MF[o.month]}</span><b>${aF(o.amt)}</b><span class="lbl">${o.desc}</span><i class="ti ti-trash clk mut" onclick="ST.D.capex.oneoffs.splice(${i},1);compute();render()"></i></div>`).join('')}
+ <div class="inrow"><select id="cpM">${MF.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select>€ <input id="cpV" class="num" style="width:90px" placeholder="150000"><input id="cpD" class="num" style="width:220px;text-align:left" placeholder="Project name"><button class="btn sm" onclick="addCP()"><i class="ti ti-plus"></i>Add project</button><span id="cpE" class="lbl dn"></span></div></div>`}
+function addCP(){const v=parseFloat($('#cpV').value),d=$('#cpD').value.trim();if(!(v>0)||!d){$('#cpE').textContent='Enter an amount and a project name.';return}ST.D.capex.oneoffs.push({month:+$('#cpM').value,amt:v,desc:d});compute();render()}
+function drvFxIn(){return `<div class="card"><h3>Exchange rates ${tip('Reporting currency is EUR. EUR/USD is how many dollars one euro buys: a higher rate means a stronger euro, so US revenue is worth fewer euros. The rate moves in a straight line between the two dates.')}</h3>
+ <div class="inrow"><label>EUR/USD in Oct 26</label>${num('fx.start',1,70,3)}<label style="min-width:auto;margin-left:20px">EUR/USD in Sep 27</label>${num('fx.end',1,70,3)}<span class="lbl">Budget rate 1.080</span></div>
+ <div class="inrow"><label>North America revenue billed in USD</label>${num('fx.naUsd',1,56)} %</div>
+ <div class="inrow"><label>Hosting cost paid in USD</label>${num('fx.hostUsd',1,56)} %</div></div>`}
+
+/* ============ ADJUSTMENTS ============ */
+function adjMonths(f){return f.pick?f.months.slice().sort((a,b)=>a-b):Array.from({length:Math.max(0,f.to-f.from+1)},(_,i)=>f.from+i)}
+function adjSummary(a){const ms=a.months.length===12?'all months':a.months.length>1&&a.months[a.months.length-1]-a.months[0]===a.months.length-1?MF[a.months[0]]+' – '+MF[a.months[a.months.length-1]]:a.months.map(m=>MF[m]).join(', ');
+ const v=a.unit==='pct'?a.amount+'%':aF(a.amount)+(a.spread==='total'?' in total':' a month');
+ const t={increase:'+'+v,decrease:'−'+v,replace:'set to '+aF(a.amount),shift:'move '+v+' to '+MF[a.target]}[a.type];return{ms,t}}
+function pgAdj(){const x=R[ST.scen],ov=overlaps(),ovIds=new Set(ov.flatMap(o=>o.ids));
+ const impact=a=>{let d=0;Object.keys(x.cell).forEach(k=>x.cell[k].forEach(e=>{if(e.a.id===a.id)d+=e.d}));const isRev=REVC.includes(a.acc);return isRev?d:-d};
+ const totImp=sum(ST.adj.filter(a=>a.on).map(impact));
+ return `<div class="hrow"><div><div class="h1">Adjustments ${tip('Management changes layered on top of the statistical and driver forecast. Each needs a reason. They can be switched off without deleting, and the Accuracy tab later shows whether they improved the forecast.')}</div><div class="lbl">Step 3 of 7 · total effect on EBITDA ${sM(totImp)}</div></div><div class="sp"></div><button class="btn p" onclick="ST.showForm=!ST.showForm;ST.form=newForm();render()"><i class="ti ti-${ST.showForm?'x':'plus'}"></i>${ST.showForm?'Close':'Add adjustment'}</button></div>
+ ${ST.showForm?adjForm():''}
+ <div class="card">${ST.adj.map(a=>{const s=adjSummary(a),im=impact(a);return `<div class="nrow" style="cursor:default"><span class="sw ${a.on?'':'off'}" onclick="toggleAdj(${a.id})"></span><div style="flex:1"><div><b style="font-weight:600">${AN(a.acc)}</b> ${s.t} ${ovIds.has(a.id)&&a.on?'<span class="tag t-amb">overlaps another adjustment</span>':''}</div><div class="lbl">${a.where} · ${s.ms} · ${a.source==='AI'?'<span class="tag t-acc">AI scenario</span>':'Manual'} · “${a.comment}”</div></div><div style="width:130px;text-align:right" class="${a.on?dcls(im,true):'mut'}">${a.on?sK(im)+' EBITDA':'switched off'}</div><i class="ti ti-trash clk mut" onclick="ST.adj=ST.adj.filter(z=>z.id!==${a.id});compute();render()"></i></div>`}).join('')}</div>`}
+function toggleAdj(id){const a=ST.adj.find(z=>z.id===id);a.on=!a.on;compute();render()}
+function setF(k,v,full){ST.form[k]=v;if(k==='kind'){ST.form.acc=v==='rev'?'4010':'6040';ST.form.fn='S&M';ST.form.ctype='all'}if(k==='fn'||k==='ctype'){const l=accList();if(!l.find(a=>a.c===ST.form.acc))ST.form.acc=l[0]?l[0].c:''}if(full)render();else updPrev()}
+function accList(){const f=ST.form;return ACC.filter(a=>f.kind==='rev'?a.t==='rev':a.t!=='rev'&&a.fn===f.fn&&(f.ctype==='all'||a.t===f.ctype))}
+function adjForm(){const f=ST.form,whereOpts=f.kind==='rev'?['All regions',...REG]:['All departments',...DEPTS.map(d=>d.n)];
+ return `<div class="card"><h3>New adjustment</h3><div class="form">
+ <div class="stepn">1</div><div><div class="lbl">What do you change?</div><div class="inrow"><div class="seg">${[['cost','Cost'],['rev','Revenue']].map(([k,n])=>`<button class="${f.kind===k?'on':''}" onclick="setF('kind','${k}',1)">${n}</button>`).join('')}</div>
+ ${f.kind==='cost'?`<select onchange="setF('ctype',this.value,1)">${[['all','All cost types'],['pay','Payroll'],['np','Non-payroll']].map(([k,n])=>`<option value="${k}" ${f.ctype===k?'selected':''}>${n}</option>`).join('')}</select><select onchange="setF('fn',this.value,1)">${FNS.map(k=>`<option value="${k}" ${f.fn===k?'selected':''}>${FNN[k]}</option>`).join('')}</select>`:''}
+ <select onchange="setF('acc',this.value,1)">${accList().map(a=>`<option value="${a.c}" ${f.acc===a.c?'selected':''}>${a.c} ${a.n}</option>`).join('')}</select></div></div>
+ <div class="stepn">2</div><div><div class="lbl">Where?</div><div class="inrow"><select onchange="setF('where',this.value,0)">${whereOpts.map(w=>`<option>${w}</option>`).join('')}</select><span class="lbl">The change is split using the current mix when narrower than “All”.</span></div></div>
+ <div class="stepn">3</div><div><div class="lbl">When?</div><div class="inrow"><div class="seg"><button class="${f.pick?'':'on'}" onclick="setF('pick',false,1)">Month range</button><button class="${f.pick?'on':''}" onclick="setF('pick',true,1)">Pick months</button></div>
+ ${f.pick?MF.map((m,i)=>`<button class="mchip ${f.months.includes(i)?'on':''}" onclick="togM(${i})">${m}</button>`).join(''):`From <select onchange="setF('from',+this.value,1)">${MF.map((m,i)=>`<option value="${i}" ${f.from===i?'selected':''}>${m}</option>`).join('')}</select> to <select onchange="setF('to',+this.value,1)">${MF.map((m,i)=>`<option value="${i}" ${f.to===i?'selected':''}>${m}</option>`).join('')}</select>`}</div></div>
+ <div class="stepn">4</div><div><div class="lbl">How?</div><div class="inrow"><div class="seg">${[['increase','Increase'],['decrease','Decrease'],['shift','Shift timing'],['replace','Replace value']].map(([k,n])=>`<button class="${f.type===k?'on':''}" onclick="setF('type','${k}',1)">${n}</button>`).join('')}</div>
+ ${f.type!=='replace'?`<div class="seg"><button class="${f.unit==='eur'?'on':''}" onclick="setF('unit','eur',1)">€</button><button class="${f.unit==='pct'?'on':''}" onclick="setF('unit','pct',1)">%</button></div>`:''}
+ <input class="num" style="width:100px" value="${f.amount}" placeholder="${f.unit==='pct'&&f.type!=='replace'?'5':'25000'}" oninput="setF('amount',this.value,0)">
+ ${f.unit==='eur'&&f.type!=='replace'?`<div class="seg"><button class="${f.spread==='perMonth'?'on':''}" onclick="setF('spread','perMonth',1)">per month</button><button class="${f.spread==='total'?'on':''}" onclick="setF('spread','total',1)">total, spread evenly</button></div>`:''}
+ ${f.type==='shift'?`to <select onchange="setF('target',+this.value,1)">${MF.map((m,i)=>`<option value="${i}" ${f.target===i?'selected':''}>${m}</option>`).join('')}</select>`:''}</div></div>
+ <div class="stepn">5</div><div><div class="lbl">Why? (required)</div><input class="num" style="width:100%;max-width:560px;text-align:left" value="${f.comment}" placeholder="Audit fee for the new subsidiary, confirmed with the CFO" oninput="setF('comment',this.value,0)"></div>
+ </div><div id="prev" style="margin-top:14px">${adjPrev()}</div></div>`}
+function togM(i){const f=ST.form,k=f.months.indexOf(i);if(k>=0)f.months.splice(k,1);else f.months.push(i);render()}
+function draftAdj(){const f=ST.form;return{id:0,acc:f.acc,months:adjMonths(f),type:f.type,unit:f.type==='replace'?'eur':f.unit,amount:parseFloat(f.amount)||0,spread:f.spread,target:f.target,where:f.where,comment:f.comment,source:'Manual',on:true}}
+function adjPrev(){const f=ST.form,d=draftAdj(),x=R[ST.scen];if(!d.months.length)return '<div class="lbl">Pick at least one month to see the preview.</div>';
+ const pre=applyAdj(x.o.pl,ST.adj).pl,post=applyAdj(x.o.pl,ST.adj.concat([d])).pl,c=d.acc,ms=Array.from(new Set(d.months.concat(d.type==='shift'?[d.target]:[]))).sort((a,b)=>a-b);
+ const delta=ms.map(m=>post[c][m]-pre[c][m]),isRev=REVC.includes(c),eb=sum(delta)*(isRev?1:-1);
+ return `<div class="lbl" style="margin-bottom:4px">Preview · ${AN(c)}</div>`+tbl([{l:'Before',v:ms.map(m=>pre[c][m])},{l:'After',v:ms.map(m=>post[c][m]),c:'b'},{l:'Change',v:delta}],{cols:ms.map(m=>MF[m]),title:'€ thousands',totLbl:'Total'})+
+ `<div class="inrow"><span class="tag ${eb>=0?'t-pos':'t-neg'}">EBITDA ${sK(eb)}</span><div class="sp"></div><span class="lbl dn">${f.err||''}</span><button class="btn p" onclick="addAdj()">Add adjustment</button></div>`}
+function updPrev(){const e=$('#prev');if(e)e.innerHTML=adjPrev()}
+function addAdj(){const f=ST.form,d=draftAdj();if(!d.months.length){f.err='Pick at least one month.';updPrev();return}if(!(d.amount>0)&&d.type!=='replace'){f.err='Enter an amount above zero.';updPrev();return}if(!f.comment.trim()){f.err='Add a reason. Every adjustment needs one.';updPrev();return}
+ d.id=NEXTID++;ST.adj.unshift(d);ST.showForm=false;compute();render();toast('Adjustment added')}
+
+/* ============ SCENARIOS ============ */
+function pgScen(){const ids=scenDefs().map(s=>s.id).concat(['budget','lp']);const ks={};ids.forEach(i=>ks[i]=K(R[i]));
+ const from=R[ST.bFrom],to=R[ST.bTo],ef=sum(ebA(from.pl)),et=sum(ebA(to.pl));
+ const dSU=sum(revA(to.pl))-sum(to.pl['4030'])-(sum(revA(from.pl))-sum(from.pl['4030'])),dPS=sum(to.pl['4030'])-sum(from.pl['4030']),dPay=sum(costA(to.pl,a=>a.t==='pay'))-sum(costA(from.pl,a=>a.t==='pay')),dNP=sum(costA(to.pl,a=>a.t==='np'))-sum(costA(from.pl,a=>a.t==='np'));
+ const big=[['subscription and usage revenue',dSU],['services revenue',dPS],['payroll',-dPay],['non-payroll costs',-dNP]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ window._br={ef,et,dSU,dPS,dPay,dNP};
+ const rowsDef=[['Revenue',x=>sum(revA(x.pl)),fM,1],['  Subscription',x=>sum(x.pl['4010']),fM],['  Usage and overage',x=>sum(x.pl['4020']),fM],['  Professional services',x=>sum(x.pl['4030']),fM],['Gross margin',x=>K(x).gm,v=>fP(v)],...FNS.map(f=>['  '+FNN[f],x=>sum(costA(x.pl,a=>a.fn===f)),fM]),['  of which payroll',x=>sum(costA(x.pl,a=>a.t==='pay')),fM],['  of which non-payroll',x=>sum(costA(x.pl,a=>a.t==='np')),fM],['EBITDA',x=>K(x).eb,fM,1],['EBITDA margin',x=>K(x).ebm,v=>fP(v)],['ARR at Sep 27',x=>K(x).arr,fM,1],['Headcount at Sep 27',x=>K(x).hc,fI],['Lowest cash point',x=>K(x).low,fM],['Free cash flow',x=>K(x).fcf,fM]];
+ const sel=`<option value="base">Base</option>`;const opts=v=>ids.map(i=>`<option value="${i}" ${i===v?'selected':''}>${R[i].n}</option>`).join('');
+ return `<div class="hrow"><div><div class="h1">Scenarios ${tip('Each scenario runs the same drivers and adjustments with different assumptions. Upside and Downside are presets; describe your own in plain English and AI turns it into driver changes.')}</div><div class="lbl">Step 4 of 7</div></div></div>
+ <div class="card"><h3><i class="ti ti-sparkles"></i> Describe a scenario</h3><div class="inrow"><input id="aiq" class="num" style="flex:1;text-align:left;padding:9px 12px" value="EUR/USD at 1.20, EMEA churn up 2 points, hiring freeze in R&D for Q1"><button class="btn p" onclick="ST.aiProp=true;render()">Generate</button><span class="lbl">uses 1 AI run</span></div>
+ ${ST.aiProp?`<div class="card" style="background:#fafbfc;margin:8px 0 0"><div class="lbl">Proposed driver changes</div><table class="t" style="max-width:640px"><thead><tr><th class="st">Driver</th><th>Now</th><th>New</th></tr></thead><tbody><tr><td class="st">EUR/USD in Sep 27</td><td>${ST.D.fx.end.toFixed(2)}</td><td>1.20</td></tr><tr><td class="st">Churn · EMEA, % a year</td><td>${fP(ST.D.regions[0].churnA)}</td><td>${fP(ST.D.regions[0].churnA+2)}</td></tr><tr><td class="st">R&D hires Jan–Mar 27</td><td>${sum(ST.D.people.depts[4].hires.slice(3,6))}</td><td>0</td></tr></tbody></table><div class="lbl" style="margin-top:4px">Assumption: “2 points” read as +2 percentage points of annual churn.</div><div class="inrow"><button class="btn p" onclick="applyAI()">Apply as new scenario</button><button class="btn" onclick="ST.aiProp=false;render()">Discard</button></div></div>`:''}</div>
+ <div class="card"><div class="crow"><h3 style="margin:0">All scenarios</h3><div class="sp"></div><div class="seg">${Object.keys(MET).map(m=>`<button class="${ST.scMetric===m?'on':''}" onclick="ST.scMetric='${m}';render()">${MET[m]}</button>`).join('')}</div></div><div id="sc" style="height:360px"></div></div>
+ <div class="grid2"><div class="card"><h3>Compare, next 12 months</h3><div class="tw"><table class="t"><thead><tr><th class="st"></th>${ids.map(i=>`<th>${R[i].n}</th>`).join('')}</tr></thead><tbody>${rowsDef.map(([l,f,fmt,b])=>`<tr class="${b?'b':''}"><td class="st">${l.startsWith('  ')?'<span style="padding-left:14px"></span>'+l.trim():l}</td>${ids.map(i=>`<td>${fmt(f(R[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>EBITDA bridge</h3><div class="inrow">From <select onchange="ST.bFrom=this.value;render()">${opts(ST.bFrom)}</select> to <select onchange="ST.bTo=this.value;render()">${opts(ST.bTo)}</select></div><div id="wf" style="height:300px"></div>
+ <div class="chip" style="display:block;margin-top:6px;font-family:Georgia,serif;font-size:13.5px">${R[ST.bTo].n} EBITDA is ${sM(et-ef)} versus ${R[ST.bFrom].n}. The biggest driver is ${big[0][0]} (${sM(big[0][1])}), followed by ${big[1][0]} (${sM(big[1][1])}). <span class="tag t-pos" style="font-family:Inter"><i class="ti ti-circle-check"></i> figures verified</span></div></div></div>`}
+function applyAI(){const n=ST.customScen.length+1;ST.customScen.push({id:'ai'+n,n:'AI scenario '+n,f:D=>{D.fx.end=1.2;D.regions[0].churnA+=2;[3,4,5].forEach(m=>D.people.depts[4].hires[m]=0)}});ST.aiProp=false;ST.bTo='ai'+n;compute();render();toast('Scenario added')}
+AFTER.scen=()=>{const m=ST.scMetric,cats=MA.concat(MF),a=hser(m),N=Array(11).fill(null);const S=[{name:'Actual',type:'line',data:a.concat(Array(12).fill(null)),lineStyle:{width:2.5,color:COL.act},itemStyle:{color:COL.act},symbolSize:4,label:lab(-1)}];
+ const cs={base:COL.fc,up:COL.up,down:COL.down};scenDefs().forEach(s=>S.push({name:s.n,type:'line',data:N.concat([a[11]]).concat(ser(R[s.id],m)),lineStyle:{width:2.2,color:cs[s.id]||COL.ai,type:s.id==='base'?'solid':'dashed'},itemStyle:{color:cs[s.id]||COL.ai},symbolSize:4,label:lab(11)}));
+ S.push({name:'Budget',type:'line',data:bser(m),lineStyle:{width:1.4,color:COL.bud},itemStyle:{color:COL.bud},symbol:'none'});
+ chart('sc',baseOpt(cats,S));
+ const b=window._br,steps=[['Subscription and usage',b.dSU],['Services',b.dPS],['Payroll',-b.dPay],['Non-payroll',-b.dNP]];let run=b.ef;const base=[0],val=[{value:b.ef,itemStyle:{color:'#94a3b8'}}],cats2=[R[ST.bFrom].n];
+ steps.forEach(([n,d])=>{cats2.push(n);base.push(d>=0?run:run+d);val.push({value:Math.abs(d),itemStyle:{color:d>=0?'#16a34a':'#dc2626'},lbl:d});run+=d});cats2.push(R[ST.bTo].n);base.push(0);val.push({value:b.et,itemStyle:{color:'#94a3b8'}});
+ chart('wf',{animation:false,textStyle:{fontFamily:'Inter'},grid:{left:70,right:20,top:24,bottom:40},xAxis:{type:'category',data:cats2,axisLabel:{color:'#5b6474',interval:0},axisTick:{show:false},axisLine:{lineStyle:{color:'#d1d5db'}}},yAxis:{type:'value',axisLabel:{color:'#8a93a3',formatter:v=>aF(v)},splitLine:{lineStyle:{color:'#eff1f4'}}},tooltip:{show:false},
+  series:[{type:'bar',stack:'w',data:base,itemStyle:{color:'transparent'}},{type:'bar',stack:'w',data:val,barWidth:'52%',label:{show:true,position:'top',color:'#374151',formatter:p=>p.data.lbl!=null?sK(p.data.lbl):aF(p.value)}}]})};
+
+/* ============ CASH ============ */
+function pgCash(){const x=R[ST.scen],k=K(x),C=x.cash;
+ const sc=ST.cashScen,list=scenDefs();let cv;if(sc==='worst'){const all=list.map(s=>cov(R[s.id]));cv=QF.map((q,i)=>{const w1=all.reduce((a,c)=>c[i].ltm<a.ltm?c[i]:a,all[0][i]),w2=all.reduce((a,c)=>c[i].mc<a.mc?c[i]:a,all[0][i]);return{q,ltm:w1.ltm,mc:w2.mc,ok1:w1.ok1,ok2:w2.ok2}})}else cv=cov(R[sc]);
+ return `<div class="hrow"><div><div class="h1">Cash and covenants ${tip('Cash is calculated from the P&L, ARR and capex. Collection and payment timing comes from the last 12 months of actuals, so you change cash by changing revenue, cost or capex drivers.')}</div><div class="lbl">Step 5 of 7 · ${x.n} scenario</div></div></div>
+ <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kpi('Lowest cash point',fM(k.low),'in '+k.lowM,'','Lowest month-end cash balance in the next 12 months.')}${kpi('Cash at Sep 27',fM(k.end),sM(k.end-C.open[0])+' over 12 months')}${kpi('Free cash flow, 12 months',fM(k.fcf),fP(k.fcf/k.eb*100,0)+' of EBITDA')}${kpi('Capex, 12 months',fM(sum(C.capex)),'driver in Drivers › Capex')}</div>
+ <div class="card"><div class="crow"><span class="lbl">Derived from the last 12 months of actuals:</span><span class="tag">Customers pay after ${DSO} days</span><span class="tag">Suppliers paid after ${DPO} days</span><span class="tag">${UPF*100}% of subscriptions billed a year upfront</span><span class="tag">Tax ${TAX*100}% of EBITDA</span><span class="tag">Interest ${INT*100}% on cash</span><button class="btn sm" onclick="ST.drvTab='capex';nav('drivers')">Edit capex <i class="ti ti-arrow-right"></i></button></div></div>
+ <div class="grid2e"><div class="card"><h3>Cash balance, end of month</h3><div id="cc" style="height:300px"></div></div><div class="card"><h3>Where the cash comes from and goes, next 12 months</h3><div id="cw" style="height:300px"></div></div></div>
+ <div class="card"><h3>Monthly cash flow</h3>${tbl([{l:'Opening cash',v:C.open,t:'none'},{sep:'Cash received'},{l:'Subscriptions',v:C.rcS},{l:'Usage and overage',v:C.rcU},{l:'Professional services',v:C.rcP},{l:'Total received',v:C.rc,c:'b'},{sep:'Cash paid'},{l:'Payroll and commissions',v:C.pay.map(v=>-v)},...FNS.map(f=>({l:'Suppliers · '+FNN[f],v:C.sup[f].map(v=>-v)})),{l:'Taxes',v:C.tax.map(v=>-v)},{l:'Capex',v:C.capex.map(v=>-v)},{l:'Interest received',v:C.int},{l:'Net cash flow',v:C.net,c:'b'},{l:'Closing cash',v:C.close,t:'last',c:'b'}])}</div>
+ <div class="card"><div class="crow"><h3 style="margin:0">Covenants by quarter ${tip('Revolving credit facility of €5M, tested every quarter. EBITDA is measured over the last 12 months, as banks usually do. Net debt is negative while the company holds net cash, so leverage passes.')}</h3><div class="sp"></div><div class="seg">${list.map(s=>`<button class="${sc===s.id?'on':''}" onclick="ST.cashScen='${s.id}';render()">${s.n}</button>`).join('')}<button class="${sc==='worst'?'on':''}" onclick="ST.cashScen='worst';render()">Worst case</button></div></div>
+ <table class="t"><thead><tr><th class="st">Quarter</th><th>EBITDA, last 12 months</th><th>Limit</th><th>Headroom</th><th>Lowest cash in quarter</th><th>Limit</th><th>Net debt / EBITDA</th><th>Status</th></tr></thead><tbody>
+ ${cv.map(c=>`<tr><td class="st">${c.q}</td><td>${fM2(c.ltm)}</td><td>≥ ${fM2(COV.eb)}</td><td class="${c.ok1?'up':'dn'}">${sM2(c.ltm-COV.eb)}</td><td>${fM(c.mc)}</td><td>≥ ${fM(COV.liq)}</td><td>net cash</td><td>${c.ok1&&c.ok2?'<span class="tag t-pos">Pass</span>':'<span class="tag t-neg">Breach</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+AFTER.cash=()=>{const x=R[ST.scen],C=x.cash,cats=MA.concat(MF);
+ chart('cc',baseOpt(cats,[{name:'Actual',type:'bar',data:HCASH.close.concat(Array(12).fill(null)),itemStyle:{color:'#cbd5e1',borderRadius:[4,4,0,0]},barGap:'-100%'},{name:'Forecast',type:'bar',data:Array(12).fill(null).concat(C.close),itemStyle:{color:'#2563eb',borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:10.5,color:'#374151',formatter:p=>[14,17,20,23].includes(p.dataIndex)?aF(p.value):''}},
+  {name:'Budget',type:'line',data:bser('cash'),lineStyle:{color:COL.bud,width:1.4},symbol:'none',itemStyle:{color:COL.bud}},{name:'Minimum liquidity',type:'line',data:Array(24).fill(COV.liq),lineStyle:{color:'#dc2626',type:'dashed',width:1.2},symbol:'none',itemStyle:{color:'#dc2626'}}],{xAxis:{type:'category',data:cats,axisLabel:{color:'#8a93a3'},axisTick:{show:false},axisLine:{lineStyle:{color:'#d1d5db'}}},yAxis:{type:'value',min:0,axisLabel:{color:'#8a93a3',formatter:v=>aF(v)},splitLine:{lineStyle:{color:'#eff1f4'}}}}));
+ const st=[['Opening',C.open[0],'t'],['Subscriptions',sum(C.rcS)],['Usage',sum(C.rcU)],['Services',sum(C.rcP)],['Payroll',-sum(C.pay)],...FNS.map(f=>[f+' suppliers',-sum(C.sup[f])]),['Taxes',-sum(C.tax)],['Capex',-sum(C.capex)],['Interest',sum(C.int)],['Closing',C.close[11],'t']];
+ let run=0;const base=[],val=[],cats2=[];st.forEach(([n,v,t])=>{cats2.push(n);if(t){base.push(0);val.push({value:v,itemStyle:{color:'#94a3b8'}});run=v}else{base.push(v>=0?run:run+v);val.push({value:Math.abs(v),itemStyle:{color:v>=0?'#16a34a':'#dc2626'},lbl:v});run+=v}});
+ chart('cw',{animation:false,textStyle:{fontFamily:'Inter'},grid:{left:64,right:10,top:20,bottom:64},xAxis:{type:'category',data:cats2,axisLabel:{color:'#5b6474',interval:0,rotate:35,fontSize:11},axisTick:{show:false},axisLine:{lineStyle:{color:'#d1d5db'}}},yAxis:{type:'value',axisLabel:{color:'#8a93a3',formatter:v=>aF(v)},splitLine:{lineStyle:{color:'#eff1f4'}}},tooltip:{show:false},
+  series:[{type:'bar',stack:'w',data:base,itemStyle:{color:'transparent'}},{type:'bar',stack:'w',data:val,barWidth:'60%',label:{show:true,position:'top',fontSize:10.5,color:'#374151',formatter:p=>p.data.lbl!=null?sM(p.data.lbl):aF(p.value)}}]})};
+
+/* ============ P&L ============ */
+function plRows(){const fn=ST.plView==='fn',R0=[{id:'rev',l:'Revenue',g:x=>revA(x.pl),b:1,kids:['sub','4020','4030']},{id:'sub',l:'Subscription',acc:'4010',lvl:1,kids:['p0','p1','p2'],par:'rev'},...PROD.map((n,j)=>({id:'p'+j,l:n,lvl:2,par:'sub',g:x=>x.o.subProd[j].map((v,m)=>v*(x.pl['4010'][m]/(x.o.pl['4010'][m]||1)))})),{id:'4020',l:'Usage and overage',acc:'4020',lvl:1,par:'rev'},{id:'4030',l:'Professional services',acc:'4030',lvl:1,par:'rev'}];
+ let rows=R0.slice();
+ if(fn){rows.push({id:'cogs',l:'Cost of goods sold',g:x=>costA(x.pl,a=>a.fn==='COGS'),b:1});ACC.filter(a=>a.fn==='COGS').forEach(a=>rows.push({id:a.c,l:a.n,acc:a.c,lvl:1,par:'cogs'}));
+  rows.push({id:'gp',l:'Gross profit',g:x=>revA(x.pl).map((v,m)=>v-costA(x.pl,a=>a.fn==='COGS')[m]),b:1},{id:'gm',l:'Gross margin %',pct:x=>[revA(x.pl).map((v,m)=>v-costA(x.pl,a=>a.fn==='COGS')[m]),revA(x.pl)]},{id:'opex',l:'Operating expenses',g:x=>costA(x.pl,a=>a.fn!=='COGS'),b:1});
+  ['S&M','R&D','G&A'].forEach(f=>{rows.push({id:f,l:FNN[f],g:x=>costA(x.pl,a=>a.fn===f),lvl:1,par:'opex'});ACC.filter(a=>a.fn===f).forEach(a=>rows.push({id:a.c,l:a.n,acc:a.c,lvl:2,par:f}))})}
+ else{rows.push({id:'pay',l:'Payroll costs',g:x=>costA(x.pl,a=>a.t==='pay'),b:1});ACC.filter(a=>a.t==='pay').forEach(a=>rows.push({id:a.c,l:a.n,acc:a.c,lvl:1,par:'pay'}));rows.push({id:'np',l:'Non-payroll costs',g:x=>costA(x.pl,a=>a.t==='np'),b:1});ACC.filter(a=>a.t==='np').forEach(a=>rows.push({id:a.c,l:a.n,acc:a.c,lvl:1,par:'np'}));rows.push({id:'tc',l:'Total costs',g:x=>costA(x.pl),b:1})}
+ rows.push({id:'eb',l:'EBITDA',g:x=>ebA(x.pl),b:1},{id:'ebm',l:'EBITDA margin %',pct:x=>[ebA(x.pl),revA(x.pl)]});
+ const vis=r=>{let p=r.par;while(p){if(!ST.plOpen[p])return false;p=(rows.find(z=>z.id===p)||{}).par}return true};
+ return rows.filter(vis).map(r=>Object.assign(r,{hasKids:rows.some(z=>z.par===r.id)}))}
+function plCols(){const cols=[];['A','F'].forEach(b=>{if(ST.plColl[b]){cols.push({b,l:b==='A'?'Actual 12m':'Forecast 12m',idx:[...Array(12).keys()],agg:1});return}
+ [0,1,2,3].forEach(q=>{if(ST.plColl[b+q])cols.push({b,l:(b==='A'?QA:QF)[q],idx:[q*3,q*3+1,q*3+2],agg:1,q});else[0,1,2].forEach(k=>cols.push({b,l:(b==='A'?MA:MF)[q*3+k],idx:[q*3+k],q,m:q*3+k}))})});return cols}
+function pgPL(){const x=R[ST.scen],cmp=R[ST.plCmp],rows=plRows(),cols=plCols(),an=new Set(anomalies(ST.scen));const HX={pl:HIST.pl,o:HIST};
+ const val=(r,src,idx)=>{if(r.pct){const[n,d]=r.pct(src);return sum(idx.map(i=>n[i]))/sum(idx.map(i=>d[i]))*100}const a=r.acc?src.pl[r.acc]:r.g(src);return sum(idx.map(i=>a[i]))};
+ const fmt=r=>r.pct?(v=>fP(v)):fK;
+ const grpHead=b=>{const n=cols.filter(c=>c.b===b).length;return `<th colspan="${n}" class="${b==='A'?'a':''}" style="text-align:center"><span class="grp" onclick="ST.plColl.${b}=!ST.plColl.${b};render()"><i class="ti ti-${ST.plColl[b]?'plus':'minus'}"></i> ${b==='A'?'Actual · Oct 25 – Sep 26':'Forecast · Oct 26 – Sep 27'}</span></th>`};
+ const qHead=b=>{if(ST.plColl[b])return `<th class="${b==='A'?'a':''}"></th>`;return [0,1,2,3].map(q=>{const n=ST.plColl[b+q]?1:3;return `<th colspan="${n}" class="${b==='A'?'a':''}" style="text-align:center"><span class="grp" onclick="ST.plColl['${b+q}']=!ST.plColl['${b+q}'];render()"><i class="ti ti-${ST.plColl[b+q]?'plus':'minus'}"></i> ${(b==='A'?QA:QF)[q]}</span></th>`}).join('')};
+ let h=`<div class="tw"><table class="t"><thead><tr><th class="st"></th>${grpHead('A')}${grpHead('F')}<th class="tot"></th><th class="tot"></th></tr><tr><th class="st"></th>${qHead('A')}${qHead('F')}<th class="tot"></th><th class="tot"></th></tr><tr><th class="st">€ thousands</th>${cols.map(c=>`<th class="${c.b==='A'?'a':''}">${c.agg?'Σ':c.l}</th>`).join('')}<th class="tot">Forecast 12m</th><th class="tot">vs ${cmp.n}</th></tr></thead><tbody>`;
+ rows.forEach(r=>{const pad=(r.lvl||0)*16,f=fmt(r);const t=val(r,x,[...Array(12).keys()]),tc=val(r,cmp,[...Array(12).keys()]);
+  const isCost=!r.pct&&!['rev','sub','p0','p1','p2','4020','4030','gp','eb'].includes(r.id);const dv=r.pct?(t-tc):(tc?((t/tc-1)*100):0);const good=r.pct?dv>=0:(isCost?dv<=0:dv>=0);
+  h+=`<tr class="${r.b?'b':''}"><td class="st"><span style="padding-left:${pad}px"></span>${r.hasKids?`<i class="ti ti-chevron-${ST.plOpen[r.id]?'down':'right'} clk" onclick="ST.plOpen['${r.id}']=!ST.plOpen['${r.id}'];render()"></i> `:''}${r.l}</td>`+
+  cols.map(c=>{const src=c.b==='A'?HX:x,v=val(r,src,c.idx),cl=c.b==='F'&&!c.agg&&(r.acc||r.id==='rev');const flag=c.b==='F'&&!c.agg&&r.id==='rev'&&an.has(c.m),selc=ST.plCell&&ST.plCell.row===r.id&&ST.plCell.m===c.m&&c.b==='F';
+   return `<td class="${c.b==='A'?'a':''} ${cl?'clk':''} ${selc?'cellsel':''}" ${cl?`onclick="ST.plCell={row:'${r.id}',m:${c.m}};render()"`:''}>${f(v)}${flag?' <span class="dot" style="background:#d97706"></span>':''}</td>`}).join('')+
+  `<td class="tot">${f(t)}</td><td class="tot ${r.pct||Math.abs(dv)>0.05?(good?'up':'dn'):''}">${r.pct?(dv>=0?'+':'−')+Math.abs(dv).toFixed(1)+'pp':sP(dv)}</td></tr>`});
+ h+='</tbody></table></div>';
+ const k=K(x),kc=K(cmp);
+ return `<div class="hrow"><div><div class="h1">P&L review ${tip('12 months of actuals and 12 months of forecast. Click − or + above a quarter or year to fold columns, like grouping in Excel. Click a row arrow to drill down. Click a forecast number to see what it is made of.')}</div><div class="lbl">Step 6 of 7 · ${x.n} scenario</div></div><div class="sp"></div>
+ <span class="lbl">Costs by</span><div class="seg"><button class="${ST.plView==='fn'?'on':''}" onclick="ST.plView='fn';render()">Function</button><button class="${ST.plView==='type'?'on':''}" onclick="ST.plView='type';render()">Cost type</button></div>
+ <span class="lbl">Compare with</span><select onchange="ST.plCmp=this.value;render()">${['budget','lp',...scenDefs().map(s=>s.id)].filter(i=>i!==ST.scen).map(i=>`<option value="${i}" ${i===ST.plCmp?'selected':''}>${R[i].n}</option>`).join('')}</select>
+ <div class="pillw"><button class="btn" onclick="event.stopPropagation();$('#exp').classList.toggle('on')"><i class="ti ti-download"></i>Export</button><div class="pop" id="exp" style="right:0;left:auto;min-width:260px"><div class="pi" onclick="toast('Mockup: Excel export keeps the same rows and column groups as outline groups')">Excel workbook, with the same groups</div><div class="pi" onclick="toast('Mockup: print view')">Print or PDF</div><div class="pi" onclick="toast('Mockup: flat CSV')">CSV, flat</div></div></div></div>
+ <div class="card">${h}<div class="foot"><span class="dot" style="background:#d97706"></span>forecast revenue outside the 95% statistical range · <span class="lbl">Σ = folded group</span></div></div>
+ ${ST.plCell?cellDetail(x):''}
+ <div class="card"><div class="crow"><h3 style="margin:0"><i class="ti ti-sparkles"></i> Board commentary</h3><span class="tag t-pos"><i class="ti ti-circle-check"></i> all figures verified against the numbers above</span><div class="sp"></div><button class="btn sm" onclick="toast('Regenerated')">Regenerate</button><button class="btn sm" onclick="toast('Copied')">Copy</button></div>
+ <div style="font-family:Georgia,serif;font-size:15px;line-height:1.65;color:#1f2937">Revenue for the next twelve months is forecast at ${fM(k.rev)}, ${sP((k.rev/kc.rev-1)*100)} versus ${cmp.n}, with ARR reaching ${fM(k.arr)} by September 2027. EBITDA of ${fM(k.eb)} (${fP(k.ebm)} margin) is ${sM(k.eb-kc.eb)} versus ${cmp.n}. Cash stays above ${fM(k.low)} throughout the year and ends at ${fM(k.end)}.</div></div>`}
+document.addEventListener('click',()=>{const p=$('#exp');if(p)p.classList.remove('on')});
+function cellDetail(x){const c=ST.plCell,m=c.m;
+ if(c.row==='rev'){const v=revA(x.pl)[m],[lo,hi]=band(m),out=v<lo||v>hi;return `<div class="card"><h3>Total revenue · ${MF[m]} · ${aF(v)}</h3><div class="lbl">Statistical 95% range ${aF(lo)} – ${aF(hi)}. ${out?'<span class="amb">This month is outside the range.</span> Adjustments to revenue in this month: '+(Object.keys(x.cell).filter(k=>k.endsWith('|'+m)&&REVC.includes(k.split('|')[0])).flatMap(k=>x.cell[k].map(e=>e.a.comment+' ('+sK(e.d)+')')).join('; ')||'none — check the drivers.'):'Inside the range.'}</div></div>`}
+ const acc=c.row,base=x.o.pl[acc][m],adj=x.cell[acc+'|'+m]||[],fin=x.pl[acc][m];
+ return `<div class="card"><h3>${AN(acc)} · ${MF[m]} · ${aF(fin)}</h3><table class="t" style="max-width:640px"><tbody><tr><td class="st">From drivers and statistics</td><td>${aF(base)}</td></tr>${adj.map(e=>`<tr><td class="st">Adjustment: ${e.a.comment} <span class="tag">${e.a.source}</span></td><td>${sK(e.d)}</td></tr>`).join('')}<tr class="b"><td class="st">Final</td><td>${aF(fin)}</td></tr></tbody></table></div>`}
+
+/* ============ PUBLISH ============ */
+function pgPub(){const an=anomalies(ST.scen),ov=overlaps(),acks=Object.values(ST.ack),breaches=scenDefs().filter(s=>cov(R[s.id]).some(q=>!q.ok1||!q.ok2));
+ const ck=(ok,t,act)=>`<div class="nrow" style="cursor:default"><i class="ti ti-${ok?'circle-check up':'alert-triangle amb'}" style="font-size:18px"></i><span style="flex:1">${t}</span>${act||''}</div>`;
+ const tabs=`<div class="seg">${['Publish','History','Accuracy'].map((t,i)=>`<button class="${ST.vt===i?'on':''}" onclick="ST.vt=${i};render()">${t}</button>`).join('')}</div>`;
+ let body='';
+ if(ST.vt===0)body=`<div class="card"><div class="inrow"><span class="tag t-pos"><i class="ti ti-circle-check"></i> Draft</span>—<span class="tag t-acc">Submitted</span>—<span class="tag">Approved (you act as CFO)</span>—<span class="tag">Published</span></div></div>
+ <div class="card"><h3>Checks before publishing</h3>${ck(true,'All 12 months filled, ARR bridge balances, no negative revenue')}${ck(!an.length,an.length?an.length+' forecast month(s) outside the statistical range: '+an.map(m=>MF[m]).join(', '):'All months inside the statistical range',an.length?`<button class="btn sm" onclick="ST.plCell={row:'rev',m:${an[0]||0}};nav('pl')">Review</button>`:'')}${ck(!ov.length,ov.length?'Overlapping adjustments on '+ov.length+' cell(s)':'No overlapping adjustments',ov.length?`<button class="btn sm" onclick="nav('adjust')">Review</button>`:'')}${ck(!breaches.length,breaches.length?'Covenant breach in: '+breaches.map(s=>s.n).join(', ')+' (information, does not block)':'No covenant breaches in any scenario')}
+ ${acks.length?`<div class="lbl" style="margin-top:10px">Acknowledged on Home</div>${acks.map(a=>`<div class="nrow" style="cursor:default"><i class="ti ti-message-check mut"></i><span style="flex:1">${a.t}<div class="lbl">“${a.c}”</div></span></div>`).join('')}`:''}
+ <div class="inrow" style="margin-top:12px"><button class="btn">Submit</button><button class="btn">Approve as CFO</button><button class="btn p" onclick="ST.pub=true;render()">Publish</button><span class="lbl">2 of 3 publishes left today</span></div>
+ ${ST.pub?`<div class="card" style="background:#fafbfc;max-width:560px"><h3>Publish “FC Nov-26 · ${R[ST.scen].n}”?</h3><div class="lbl">It is written to the shared database and appears in the Power BI dashboard after the 14:00 refresh (CET). It stays available for 30 days.</div><div class="inrow"><button class="btn p" onclick="ST.pub=false;render();toast('Published. Visible in Power BI after the 14:00 refresh.')">Publish</button><button class="btn" onclick="ST.pub=false;render()">Cancel</button></div></div>`:''}</div>`;
+ else if(ST.vt===1)body=`<div class="card">${[['#d97706','FC Nov-26 · your draft · today',K(R[ST.scen]).rev],['#16a34a','FC Sep-26 (9+3) · 02 Oct',K(R.lp).rev],['#16a34a','FC Jun-26 (6+6) · 03 Jul',K(R.lp).rev*0.982],['#9ca3af','Budget 2026 · locked',K(R.budget).rev]].map(([c,t,v])=>`<div class="nrow"><span class="dot" style="background:${c}"></span><span style="flex:1">${t}</span><span>${fM(v)} revenue</span><button class="btn sm" onclick="ST.plCmp='${t.startsWith('Budget')?'budget':'lp'}';nav('pl')">Compare</button></div>`).join('')}</div>`;
+ else body=`<div class="card"><div class="crow"><h3 style="margin:0">Forecast value added ${tip('Did each step make the forecast more accurate? Measured on a past version against what actually happened. Naive = repeating last year. A red step made the forecast worse.')}</h3><div class="sp"></div><select><option>FC Jun-26 vs actual Jul–Sep 26</option><option>FC Mar-26 vs actual Apr–Sep 26</option></select></div><div id="fva" style="height:300px"></div>
+ <div class="nrow" style="cursor:default"><span style="flex:1">Manual adjustments</span><span class="dn">made it worse by 0.8pp</span></div><div class="nrow" style="cursor:default"><span style="flex:1">AI scenario adjustments</span><span class="up">improved it by 0.2pp</span></div></div>`;
+ return `<div class="hrow"><div><div class="h1">Publish</div><div class="lbl">Step 7 of 7</div></div><div class="sp"></div>${tabs}</div>${body}`}
+AFTER.publish=()=>{if(ST.vt!==2)return;const cats=['Naive','Statistics','Drivers','Adjustments','Final'],v=[6.1,-2.9,-0.4,0.6,3.4];let run=0;const base=[],val=[];
+ v.forEach((d,i)=>{if(i===0||i===4){base.push(0);val.push({value:i===0?d:run,itemStyle:{color:'#94a3b8'},lb:(i===0?d:run).toFixed(1)+'%'});run=i===0?d:run}else{base.push(d<0?run+d:run);val.push({value:Math.abs(d),itemStyle:{color:d<0?'#16a34a':'#dc2626'},lb:(d>0?'+':'−')+Math.abs(d).toFixed(1)+'pp'});run+=d}});
+ chart('fva',{animation:false,textStyle:{fontFamily:'Inter'},grid:{left:50,right:20,top:24,bottom:30},xAxis:{type:'category',data:cats,axisTick:{show:false},axisLabel:{color:'#5b6474'},axisLine:{lineStyle:{color:'#d1d5db'}}},yAxis:{type:'value',name:'Average miss (WAPE)',nameTextStyle:{color:'#8a93a3',align:'left'},axisLabel:{color:'#8a93a3',formatter:'{value}%'},splitLine:{lineStyle:{color:'#eff1f4'}}},series:[{type:'bar',stack:'w',data:base,itemStyle:{color:'transparent'}},{type:'bar',stack:'w',data:val,barWidth:'45%',label:{show:true,position:'top',color:'#374151',formatter:p=>p.data.lb}}]})};
+
+/* ============ start ============ */
+compute();render();
+</script>
+</body>
+</html>

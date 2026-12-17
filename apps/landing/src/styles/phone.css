@@ -1,0 +1,94 @@
+/* The phone layout (stage 7.4). Everything for a small screen is inside ONE media query, the same text as Forecast Studio's phone rule
+   (apps/forecast-studio/web/src/mobile.css) and as PHONE_QUERY in src/phone.ts; phone.test.ts checks both. Outside it, this file only hides the
+   upright diagram, so a laptop is not changed at all.
+   On a phone the page is plain blocks that scroll normally: nothing is pinned, nothing is scaled by the scroll, the sections still lap over
+   each other (rounded tops and a shadow) but without sticking, and there is no smooth-scroll library (src/main.ts). */
+@media (max-width:767px), (max-height:500px) and (pointer:coarse){
+  /* ---------- page frame ---------- */
+  body{-webkit-tap-highlight-color:transparent}
+  .wrap{width:min(1180px,100% - 2rem)}
+  #hero,.layer{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* clear of the notch when turned sideways */
+  nav{padding:.35rem max(.75rem,env(safe-area-inset-right)) .35rem max(.75rem,env(safe-area-inset-left));background:rgba(5,7,13,.86)}
+  .links{gap:.4rem;font-size:.9rem}
+  .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem}
+  .layer{border-radius:1.5rem 1.5rem 0 0;margin-top:-1.5rem}
+
+  /* ---------- hero: text, then two large previews, then the cue, all in the flow ---------- */
+  #hero{position:relative;height:auto;min-height:100vh;min-height:100svh;overflow:hidden;padding-bottom:3.5rem;justify-content:flex-start}
+  .hero-text{padding:5.2rem 1.1rem 0}
+  .hero-tag{font-size:.64rem;letter-spacing:.07em;line-height:1.5;padding:.35rem .8rem;border-radius:1rem;margin-bottom:.9rem}
+  .hero-name{font-size:1.05rem;margin-bottom:.8rem}
+  #hero h1{font-size:clamp(2.2rem,10.5vw,3.2rem);margin-bottom:.9rem}
+  .hero-text p{font-size:1rem;line-height:1.55;margin-bottom:1.4rem}
+  .cta{gap:.7rem}
+  .cta .btn{flex:1 1 9.5rem;justify-content:center;min-height:48px;font-size:.92rem}
+  .fan{position:relative;flex-direction:column;align-items:center;gap:1.1rem;width:100%;margin-top:2rem}
+  .fan-card{width:min(88%,460px)}
+  .fan-card:nth-child(1){transform:rotate(-1.2deg)}
+  .fan-card:nth-child(2){transform:rotate(1.2deg)}
+  .fan-card:nth-child(n+3){display:none}
+  .scroll-cue{position:static;transform:none;margin-top:1.6rem;text-align:center}
+
+  /* the drawn previews: bigger type and a taller shape, so the numbers can be read; four numbers become two by two */
+  .ui{font-size:3.5cqw;aspect-ratio:auto}
+  .kpis{grid-template-columns:1fr 1fr;gap:.55em}
+  .kpi{padding:.6em .8em}
+  .kpi b{font-size:1.5em;display:block}
+  .kpi em{margin-left:0}
+  .ui svg.ch{flex:none;height:6.5em}
+  .drv{gap:.6em}
+
+  /* ---------- how it fits: a normal block, the upright diagram when held upright ---------- */
+  #data{position:relative;height:auto;display:block;padding:4.2rem 0 3.2rem;overflow:visible}
+  #data h2{font-size:clamp(1.7rem,8vw,2.3rem)}
+  #data p.sub{font-size:.98rem;margin-bottom:1.4rem}
+  .dwell{display:none}
+  #dia{width:100%;max-height:none}
+  @media (orientation:portrait){
+    #dia{display:none}
+    #dia-phone{display:block;width:100%;height:auto;max-width:460px;margin-inline:auto}
+    .dia .small{font-size:12px}
+  }
+
+  /* ---------- tour: a normal block with a full-width 16:9 frame ---------- */
+  #tour{height:auto;padding:3.6rem 0 3.2rem}
+  .pin{position:relative;height:auto;overflow:visible;display:block}
+  .tour-wrap{width:min(1180px,100% - 2rem);gap:1.2rem}
+  .tour-head h2{font-size:clamp(1.5rem,7vw,2.1rem)}
+  .frame{width:100%;max-height:none;border-radius:16px;transform:none}
+  .play{width:62px;height:62px} /* still well above a thumb's 44 px; 72 px covered the end of the poster's "Bank reconciliation" label */
+  .frame .center .mono{font-size:.66rem}
+
+  /* ---------- tools: one column (two when turned sideways), large buttons ---------- */
+  #tools{margin-top:-1.5rem;min-height:0;padding:3.6rem 0 max(2rem,env(safe-area-inset-bottom))}
+  .tools-head{margin-bottom:1.6rem}
+  .tools-head h2{font-size:clamp(1.9rem,9vw,2.6rem)}
+  .grid{grid-template-columns:1fr;gap:1.1rem}
+  .tile{padding:1.1rem 1.1rem 1.2rem}
+  .tile h3{font-size:1.3rem}
+  .tile .desc{font-size:.95rem;margin-bottom:1.1rem}
+  .tile-ui{height:15.5rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tile-ui>div:first-child{width:100%;margin:.6rem auto 0}
+  .tile .btn{display:flex;justify-content:center;width:100%;min-height:48px;font-size:.95rem}
+  .closing{margin-top:1.8rem}
+  /* ---------- /powerbi/: pictures instead of the frame ---------- */
+  /* (written with the extra .report-page so they win over powerbi.css whatever the order of the files) */
+  nav .home span{display:none}
+  .report-page{padding-top:5rem}
+  .report-page .report-head{flex-direction:column;align-items:flex-start;gap:1rem}
+  .report-page .report-head .btn{display:none} /* the big button under the pictures does this job */
+  .report-page .report-frame{display:none}
+  .report-page .shots{display:block}
+  .report-page .open-big{margin-bottom:.4rem}
+  @media (orientation:landscape){
+    .report-page #shots{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+  }
+  @media (orientation:landscape){
+    .grid{grid-template-columns:1fr 1fr}
+    #hero{min-height:0}
+    .hero-text{padding-top:4.2rem}
+    .fan{flex-direction:row;align-items:flex-start;justify-content:center;width:min(1000px,100% - 2rem)}
+    .fan-card{width:calc(50% - .55rem)}
+  }
+}
+/* the upright diagram stays hidden everywhere else (data.css) */

@@ -1,0 +1,11 @@
+# Deny by default: only the files the Dockerfile copies may enter the build context at all.
+*
+!apps/forecast-studio/jobs/baseline/requirements.txt
+!apps/forecast-studio/jobs/baseline/baseline_job.py
+!apps/forecast-studio/jobs/baseline/baselinelib.py
+!apps/forecast-studio/jobs/baseline/fitters.py
+!database/jobs/jobcommon.py
+!database/tools/migrate.py
+!database/tools/azure_auth.py
+**/__pycache__
+**/.env*

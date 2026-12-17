@@ -1,0 +1,52 @@
+/// Cost centres. Revenue and company-level items sit in Non-Departmental. SYNTHETIC.
+table Department
+	lineageTag: aaf02fa0-f03d-467e-85d0-181318c76204
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c7a4c48-0239-41b8-86b3-8325f9253d20
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	/// Department that owns the cost.
+	column Department
+		dataType: string
+		lineageTag: 278d1f4f-948e-4d6d-a6fa-bdd90cff9c11
+		summarizeBy: none
+		sourceColumn: Department
+		sortByColumn: 'Department Sort'
+
+	/// P&L function the department rolls up to.
+	column 'Cost Function'
+		dataType: string
+		lineageTag: 279f521f-0266-410f-916a-3c0806fbc0ff
+		summarizeBy: none
+		sourceColumn: CostFunction
+
+	column 'Department Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bfa3654b-1b9d-488e-9a37-71930c46e65f
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	/// Department name for charts that must sort by a measure (the Department column sorts by its sort-order column, which overrides a measure sort).
+	column 'Department Label' = 'Department'[Department]
+		dataType: string
+		isHidden
+		lineageTag: 1a620a75-6d72-46df-ae7c-402243e640d9
+		summarizeBy: none
+
+	partition Department = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Department"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"DepartmentKey", "Department", "CostFunction", "SortOrder"})
+				in
+				    Selected
+

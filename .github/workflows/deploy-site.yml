@@ -1,0 +1,105 @@
+name: Deploy site
+
+# Publishes the Static Web App swa-fpa-portfolio (Free): the landing page (built from apps/landing) at / and Forecast Studio's web app at /forecast/.
+# A Static Web App takes ONE upload for the whole site, so both parts are always assembled and uploaded together
+# (milestone 4.0 replaced deploy-landing.yml by this workflow). The deployment token is read from Azure at run time with the OIDC login
+# (the deploy identity may read it, nothing else) and masked; it is never stored in GitHub or in git.
+#   push to main                         : lint, typecheck, test, build the web app, assemble, upload, smoke test (FS-00).
+#   (During milestone 4.1b a temporary branch trigger and credential existed; both were removed after the merge,
+#   docs/DEPLOYMENT.md section 15.)
+#   manual (main only)                   : deploys the current main.
+# The API app (ca-forecast-api) must exist before this runs: its address is read from Azure at build time and baked into the bundle (it is public, not a secret).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/landing/**"
+      - "apps/forecast-studio/web/**"
+      - ".github/workflows/deploy-site.yml"
+      - "apps/forecast-studio/tests/smoke/**"
+  workflow_dispatch:
+
+concurrency:
+  group: azure-site
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-fpa-portfolio
+  SWA_NAME: swa-fpa-portfolio
+  APP_NAME: ca-forecast-api
+
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: |
+            apps/forecast-studio/web/package-lock.json
+            apps/landing/package-lock.json
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Addresses (API and site)
+        run: |
+          API=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --query properties.configuration.ingress.fqdn -o tsv | tr -d '\r')
+          SWA=$(az staticwebapp show --name "$SWA_NAME" --resource-group "$RESOURCE_GROUP" --query defaultHostname -o tsv | tr -d '\r')
+          if [ -z "$API" ] || [ -z "$SWA" ]; then echo "::error::Could not read the API or site address from Azure"; exit 1; fi
+          echo "API_URL=https://${API}" >> "$GITHUB_ENV"
+          echo "SITE_URL=https://${SWA}" >> "$GITHUB_ENV"
+      - name: Install, lint, typecheck, test (Forecast Studio web app)
+        working-directory: apps/forecast-studio/web
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+      # The landing page is a small Vite project. It reads no database: its numbers are in the committed apps/landing/src/content/figures.json.
+      - name: Install, lint, typecheck, test, build (landing page)
+        working-directory: apps/landing
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Build the web app (base /forecast/, API address baked in)
+        working-directory: apps/forecast-studio/web
+        env:
+          # the public site key of the Cloudflare Turnstile widget (the secret is in Key Vault, never here)
+          VITE_TURNSTILE_SITE_KEY: "0x4AAAAAAGdc8seDWoDSdCqM"
+        run: VITE_API_BASE="$API_URL" npm run build
+      - name: Assemble the site (landing at /, web app at /forecast/)
+        run: |
+          mkdir -p site/forecast
+          cp -r apps/landing/dist/. site/
+          cp -r apps/forecast-studio/web/dist/. site/forecast/
+          # the API address goes into the Content-Security-Policy (connect-src) and the pre-warm script (it is public, not a secret)
+          sed -i "s#__API_ORIGIN__#${API_URL}#g" site/staticwebapp.config.json site/prewarm.js
+          if grep -rq "__API_ORIGIN__" site; then echo "::error::The API address was not put into the site files"; exit 1; fi
+          find site -type f | sort
+      - name: Read the deployment token (masked)
+        run: |
+          TOKEN=$(az staticwebapp secrets list --name "$SWA_NAME" --resource-group "$RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "SWA_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: Upload the site
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: upload
+          app_location: site
+          skip_app_build: true
+          skip_api_build: true
+      - name: Smoke test FS-00 (site, API, CORS), at most 5 minutes
+        run: python3 apps/forecast-studio/tests/smoke/smoke.py --api "$API_URL" --site "$SITE_URL" --max-seconds 270

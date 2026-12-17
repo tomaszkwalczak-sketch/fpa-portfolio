@@ -1,0 +1,7 @@
+* text=auto
+*.pbip text eol=crlf
+*.tmdl text
+*.json text
+*.html text
+*.sql text
+*.py text

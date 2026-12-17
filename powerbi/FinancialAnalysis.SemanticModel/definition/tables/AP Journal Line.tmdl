@@ -1,0 +1,146 @@
+/// SYNTHETIC. One row per journal line of the entries the invoice app posts: a Post entry per posted invoice and a Reversal entry per reversed invoice. Debit and credit in EUR; every entry balances.
+table 'AP Journal Line'
+	lineageTag: 730deb59-7b9b-4f08-8f22-8fddbdb6a853
+
+	/// Total of the debit side of the journal lines in the selection.
+	measure 'AP Debit Total' = SUM('AP Journal Line'[Debit])
+		formatString: €#,0.00
+		displayFolder: AP Journal
+		lineageTag: 02a6484e-2973-4cf9-8ef1-34aac9c3e45e
+
+	/// Total of the credit side of the journal lines in the selection.
+	measure 'AP Credit Total' = SUM('AP Journal Line'[Credit])
+		formatString: €#,0.00
+		displayFolder: AP Journal
+		lineageTag: 47520fad-4742-41f4-9f7f-6412ed6488a5
+
+	/// Debit minus credit of the journal lines in the selection. 0 for every entry (an entry always balances); blank when there is no journal entry.
+	measure 'AP Journal Difference' = IF(ISBLANK([AP Debit Total]) && ISBLANK([AP Credit Total]), BLANK(), ROUND(COALESCE([AP Debit Total], 0) - COALESCE([AP Credit Total], 0), 2))
+		formatString: €#,0.00
+		displayFolder: AP Journal
+		lineageTag: dc9890d7-6bb8-44bb-b363-facee32955e4
+
+	/// Text check that the journal entries of the selected invoice balance (debit = credit).
+	measure 'AP Journal Balance Check' = IF(ISBLANK([AP Journal Difference]), "no journal entry", IF([AP Journal Difference] = 0, "Balanced: debit = credit", "OUT OF BALANCE: difference " & FORMAT([AP Journal Difference], "#,0.00")))
+		formatString: @
+		displayFolder: AP Journal
+		lineageTag: 59dafd21-c33b-48ee-b9dc-bf7bdf8aa5f4
+
+	/// Number of journal entries (a posted invoice has one Post entry, a reversed invoice a Post and a Reversal entry).
+	measure 'AP Journal Entries' = DISTINCTCOUNT('AP Journal Line'[Journal Entry Key])
+		formatString: #,0
+		displayFolder: AP Journal
+		lineageTag: 2e5a8ff1-3cb9-4b38-b0f6-5740d7da4e30
+
+	/// Debit total by the date of the journal entry itself (a reversal is dated after the invoice). Uses the inactive relationship Journal line to Date and switches the invoice path off, so the two paths from Date to the journal never combine. The Date slicers and the invoice measures use the invoice posting date.
+	measure 'AP Journal Debit by Entry Date' = CALCULATE(SUM('AP Journal Line'[Debit]), USERELATIONSHIP('AP Journal Line'[Posting Date Key], 'Date'[Date Key]), CROSSFILTER('AP Invoice'[Posting Date Key], 'Date'[Date Key], NONE))
+		formatString: €#,0.00
+		displayFolder: AP Journal
+		lineageTag: 151e2de1-e8bc-47e3-adc0-c0e22f5c0c7c
+
+	column 'Journal Entry Key'
+		dataType: int64
+		formatString: 0
+		lineageTag: 61b1381a-ee9f-4ab3-bb1c-1f8b1a6b4f76
+		summarizeBy: none
+		sourceColumn: JournalEntryKey
+
+	column 'Invoice Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d93b02d4-5bbc-449c-83a4-a18a3e2ff783
+		summarizeBy: none
+		sourceColumn: InvoiceKey
+
+	column 'Posting Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 591aa177-5884-42e1-a0dc-5e1144e4af28
+		summarizeBy: none
+		sourceColumn: PostingDateKey
+
+	/// Post (the original entry) or Reversal (the mirror entry of a reversed invoice).
+	column 'Entry Type'
+		dataType: string
+		lineageTag: d02c8304-3ee5-4f01-ac08-066286a0e27a
+		summarizeBy: none
+		sourceColumn: EntryType
+
+	column 'Line Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a0302c8-52b3-4273-a4e4-d262faa481e9
+		summarizeBy: none
+		sourceColumn: LineNumber
+
+	column 'Ledger Account Code'
+		dataType: string
+		isHidden
+		lineageTag: 0878d2c4-a1e2-435b-be57-5a02d831cc16
+		summarizeBy: none
+		sourceColumn: LedgerAccountCode
+
+	column 'Ledger Account Name'
+		dataType: string
+		lineageTag: 25962220-eedc-4572-9d84-5a3feef89304
+		summarizeBy: none
+		sourceColumn: LedgerAccountName
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ece9c367-8b2d-48e8-b69a-8b96268c8132
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 287d9ad2-387c-4730-929b-99315ed7113f
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 26bdd9eb-b3b0-4534-b596-da4bd477cdd9
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column Debit
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: da454d4d-e3af-4e82-afb9-02f4485ac26d
+		summarizeBy: none
+		sourceColumn: Debit
+
+	column Credit
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 7008d966-255e-4b5d-948c-890fd524ca22
+		summarizeBy: none
+		sourceColumn: Credit
+
+	column 'Posted At (UTC)'
+		dataType: dateTime
+		formatString: d mmm yyyy HH:mm:ss
+		lineageTag: 3758e86f-042b-4f1b-b753-d32c8ebb8bd0
+		summarizeBy: none
+		sourceColumn: PostedAtUtc
+
+	partition 'AP Journal Line' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "ApJournalLine"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"JournalEntryKey", "InvoiceKey", "PostingDateKey", "EntryType", "LineNumber", "LedgerAccountCode", "LedgerAccountName", "AccountKey", "DepartmentKey", "RegionKey", "Debit", "Credit", "PostedAtUtc"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Debit", Currency.Type}, {"Credit", Currency.Type}})
+				in
+				    Typed
+

@@ -1,0 +1,60 @@
+/// SYNTHETIC. Vendors of the AP invoice app. A vendor created only by visitor uploads shows as 'Visitor upload' (the real name is never loaded into the model).
+table 'AP Vendor'
+	lineageTag: e089feeb-4b83-4a79-8db5-11b18a47c17d
+
+	column 'Vendor Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 29d429b7-bd64-4f5a-aa74-6f604b489763
+		summarizeBy: none
+		sourceColumn: VendorKey
+
+	column 'Vendor Name'
+		dataType: string
+		lineageTag: 4b660fbf-c300-4fb0-8e9e-fa94b10af42b
+		summarizeBy: none
+		sourceColumn: VendorName
+
+	column Country
+		dataType: string
+		lineageTag: 50b95974-3150-4bc1-a1ef-c10332ae4b31
+		summarizeBy: none
+		sourceColumn: Country
+
+	column 'Vendor Currency'
+		dataType: string
+		lineageTag: 234581f8-6447-4fb9-ad95-6f744e981bbc
+		summarizeBy: none
+		sourceColumn: Currency
+
+	column 'Default Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 644fa0d8-b8e8-427e-8d83-132a4394b5df
+		summarizeBy: none
+		sourceColumn: DefaultAccountKey
+
+	column 'Is Seed'
+		dataType: boolean
+		isHidden
+		lineageTag: 0a621314-b43b-4d1a-9d54-9cfa6c449900
+		summarizeBy: none
+		sourceColumn: IsSeed
+
+	partition 'AP Vendor' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "ApVendor"]}[Data],
+				    Invoices = Source{[Schema = "rpt", Item = "ApInvoice"]}[Data],
+				    UploadKeys = List.Buffer(Table.SelectRows(Invoices, each [Source] = "Upload")[VendorKey]),
+				    Marked = Table.AddColumn(Data, "VendorNameShown", each if [IsSeed] = false and List.Contains(UploadKeys, [VendorKey]) then "Visitor upload" else [VendorName], type text),
+				    Cleaned = Table.RemoveColumns(Marked, {"VendorName"}),
+				    Renamed = Table.RenameColumns(Cleaned, {{"VendorNameShown", "VendorName"}}),
+				    Selected = Table.SelectColumns(Renamed, {"VendorKey", "VendorName", "Country", "Currency", "DefaultAccountKey", "IsSeed"})
+				in
+				    Selected
+

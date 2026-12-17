@@ -1,0 +1,28 @@
+/// Selector for the time basis of the P&L matrix: month to date, quarter to date, year to date (default) or rolling 12 months, all measured up to the last month in the current selection. Disconnected from the facts.
+table 'Period Basis'
+	lineageTag: 8c4f47ba-0d40-46c1-9c39-5df21aa44250
+
+	/// Month to date, Quarter to date, Year to date (default) or Rolling 12 months.
+	column 'Period Basis'
+		dataType: string
+		lineageTag: 85f13960-eee3-40c1-9a94-d61063655bee
+		summarizeBy: none
+		sourceColumn: Basis
+		sortByColumn: 'Period Basis Order'
+
+	column 'Period Basis Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 14494e07-4f10-4f99-9224-50cefc7ce506
+		summarizeBy: none
+		sourceColumn: Basis Order
+
+	partition 'Period Basis' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Basis = text, #"Basis Order" = Int64.Type], {{"Month to date", 1}, {"Quarter to date", 2}, {"Year to date", 3}, {"Rolling 12 months", 4}})
+				in
+				    Source
+

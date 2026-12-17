@@ -1,0 +1,4 @@
+// keys: 1
+// Headcount by month
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], "Headcount", [Headcount], "Headcount (budget)", [Headcount (budget)], "Headcount (forecast)", [Headcount (forecast)])

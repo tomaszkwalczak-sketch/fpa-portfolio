@@ -1,0 +1,289 @@
+/* The phone layout (milestones 5.2 and 5.3). Everything here is inside two media queries, so a laptop, a desktop or a tablet is exactly as before.
+   The first is a phone held either way (narrower than 768 px, or a short touch screen); the second adds what only a phone held sideways needs.
+   The first query is the same text as PHONE_QUERY in shell/useIsMobile.ts (mobile.test.ts checks that).
+   The same code and data; only the layout differs: a tab bar instead of the rail, one menu in the top bar, explanations behind a small (i),
+   tables that keep their row titles in view, and charts that use the whole width. Colours come from the tokens in styles.css. */
+
+/* These parts exist only on a phone (the components that draw them are rendered only there, but keep them out of a laptop view regardless). */
+.tabbar,.scrim,.fold,.grab{display:none}
+.ckbtns{display:contents} /* the buttons of a check: loose on a laptop, a row of their own on a phone */
+
+@media (max-width:767px), (max-height:500px) and (pointer:coarse){
+  :root{--tabbar:62px;--safe:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  html{scrollbar-gutter:auto}
+  .small-note{display:block}
+  .hide-s{display:none}
+  .adjrow{flex-wrap:wrap}.adjrow .what{flex:1 1 calc(100% - 50px)}.adjrow .eff{width:auto;margin-left:auto}
+  body{font-size:14px}
+  .app{display:block}
+  .main{width:100%}
+
+  /* ---- top bar: logo, the version pill, one menu ---- */
+  /* no blur on the bar: a blur makes the bar the frame of everything fixed inside it, and the sheets must be framed by the screen */
+  .top{height:52px;padding:0 max(10px,var(--sr)) 0 max(10px,var(--sl));gap:8px;background:var(--card);z-index:65}
+  .brand{display:flex}
+  .logo.sm{width:30px;height:30px;margin:0;font-size:12px;border-radius:8px}
+  .pillw{min-width:0}
+  .top .pillw:first-of-type{flex:0 1 auto}
+  .pill{padding:5px 10px;gap:4px;max-width:100%;white-space:nowrap}
+  .pill .hide-s{display:none}
+  .top .iconbtn{padding:8px}
+  .pop.menu{left:auto;right:0;min-width:min(280px,calc(100vw - 20px));width:max-content;max-width:calc(100vw - 20px);max-height:calc(100vh - 70px);overflow:auto}
+  .mrow.themerow{justify-content:space-between}
+  .themerow>span{flex:1}
+  .themerow .seg button{padding:6px 12px;flex:0 0 auto}
+
+  /* ---- the version menu is a bottom sheet ---- */
+  .scrim{display:block;position:fixed;inset:0;background:var(--overlay);z-index:60}
+  .pop:not(.menu):not(.right){position:fixed;left:0;right:0;bottom:0;top:auto;min-width:0;width:auto;max-height:82vh;overflow:auto;z-index:61;
+    border-radius:18px 18px 0 0;border:1px solid var(--line2);border-bottom:0;background:var(--pop);box-shadow:0 -12px 32px var(--sh-m);
+    padding:10px 16px calc(16px + var(--safe))}
+  .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--rule2);margin:0 auto 12px}
+  .pop:not(.menu):not(.right) .pi{padding:12px 8px}
+  .pop:not(.menu):not(.right) .btn.sm{padding:8px 12px}
+  .pop:not(.menu):not(.right) .seg button{padding:8px 14px}
+    .mrow{display:flex;align-items:center;gap:10px;padding:10px 8px;color:var(--tx)}
+  .mrow.btnrow{width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+  .mrow.btnrow:hover{background:var(--hover)}
+
+  /* ---- tab bar ---- */
+  /* all eight pages, in the order of the work, in one row that scrolls sideways; a soft fade at an edge shows there is more */
+  .tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line2);padding-bottom:var(--safe)}
+  .tabscroll{display:flex;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    padding:6px max(6px,var(--sr)) 6px max(6px,var(--sl))}
+  .tabscroll::-webkit-scrollbar{display:none}
+  .tb{flex:0 0 auto;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border:0;background:none;border-radius:10px;
+    color:var(--tx2);font:inherit;font-size:11px;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .tb.on{color:var(--acc);background:var(--accbg)}
+  .tb.tour{outline:2px solid var(--acc)}
+  .edgefade{position:absolute;top:0;bottom:var(--safe);width:30px;pointer-events:none;opacity:0;transition:opacity .15s}
+  .edgefade.l{left:0;background:linear-gradient(to right,var(--card),transparent)}
+  .edgefade.r{right:0;background:linear-gradient(to left,var(--card),transparent)}
+  .edgefade.show{opacity:1}
+  .page{padding:14px max(12px,var(--sr)) calc(var(--tabbar) + var(--safe) + 36px) max(12px,var(--sl));max-width:100%}
+  .tourcard{left:12px!important;right:12px;width:auto;top:auto!important;bottom:calc(var(--tabbar) + var(--safe) + 12px)}
+  .overlay{align-items:flex-end;padding:0}
+  .overlay .dialog{width:100%;border-radius:18px 18px 0 0;max-height:90vh}
+
+  /* ---- messages: shorter, one line where possible ---- */
+  .small-note{margin-bottom:10px;padding:6px 12px;font-size:12.5px}
+  .banner,.notice{padding:8px 12px;margin-bottom:10px;font-size:12.5px}
+  .banner{align-items:flex-start;gap:10px}
+  .notice .btn{margin:6px 8px 0 0}
+
+  /* ---- the (i) that opens an explanation, and the (?) tips as a sheet at the bottom ---- */
+  .fold{display:inline}
+  .foldbtn{border:0;background:none;padding:2px;margin-left:4px;color:var(--tx3);vertical-align:-4px;cursor:pointer;border-radius:50%;min-width:28px;min-height:28px}
+  .foldtext{display:block;margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--tx2);font-size:12.5px;line-height:1.5;font-weight:400}
+  .q{padding:6px;margin:-6px}
+  .q .tip,.q.left .tip,.q.up .tip,th .q .tip,table.qt th.tot .q .tip{position:fixed;left:12px;right:12px;width:auto;top:auto;bottom:calc(var(--tabbar) + var(--safe) + 12px);z-index:70}
+
+  /* ---- cards, section titles ---- */
+  .card{padding:14px;border-radius:14px;margin-bottom:12px}
+  .sec{margin-bottom:22px}
+  .sechead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 4px;margin-bottom:10px}
+  .sechead .h1{flex:1 1 0;min-width:0;font-size:17px;line-height:1.3;flex-wrap:wrap}
+  .sechead .h1 small{display:none}
+  /* the (i) sits next to the title and its text opens on a line of its own */
+  .sechead>.lbl:has(.fold),.sechead .fold{display:contents}
+  .sechead .foldtext{flex:1 0 100%;margin-top:4px}
+  .h1{font-size:18px}
+  .progrow{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .prog{min-width:0;flex:1}
+  .progrow .btn{flex:none}
+
+  /* ---- tiles ---- */
+  .kpis{gap:10px;margin-bottom:12px}
+  .kpi{padding:12px;border-radius:14px}
+  .kv{font-size:21px}
+  .kpinote{display:none}
+
+  /* ---- segmented controls scroll sideways instead of wrapping into a block ---- */
+  .seg{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{padding:7px 11px;flex:1 0 auto}
+  .seg.wide{display:flex;margin-bottom:10px}
+  .crow{gap:10px;margin-bottom:10px}
+  .crow>.seg{width:100%}
+  .crow>.sp{display:none}
+
+  /* ---- the +1M .. +12M chips: two by two ---- */
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+  .chip{padding:5px 8px;font-size:12px;white-space:nowrap}
+  .chip.summary{white-space:normal;margin-top:6px}
+  .chips>.q{grid-column:1/-1;justify-self:end;margin-top:-2px}
+
+  /* ---- charts: the whole width, and tall enough to read ---- */
+  .chart{height:260px}
+  .chart.short{height:240px}
+  .skel.big{height:260px}
+  .legend{gap:0 12px;margin-bottom:2px}
+  .legend button{padding:4px 2px;font-size:11.5px;gap:5px}
+  .legend svg{width:22px}
+  .chartnote{margin-top:4px}
+
+  /* ---- tables: the row title stays put, opaque, with a soft edge; the numbers slide under it ---- */
+  /* the scroll box reaches the card's own edge (no padding of its own), so the pinned first column sits flush at the left and nothing shows beside it */
+  .tw{margin:0 -14px;padding:0;-webkit-overflow-scrolling:touch}
+  .tw table:not(.hires):not(.costs) .st{padding-left:14px}
+  .tw table:not(.hires):not(.costs) td:last-child,.tw table:not(.hires):not(.costs) th:last-child{padding-right:14px}
+  table.t{font-size:12.5px}
+  table.t .st,table.qt .st,table.cmp .st,table.cashflow .st,table.cov .st,table.hires .st{min-width:100px;max-width:140px;white-space:normal;line-height:1.3;
+    background:var(--card);box-shadow:1px 0 0 var(--rule2),6px 0 8px -6px var(--sh-s);z-index:2}
+  table.t td,table.t th{padding:6px 5px}
+  table.t th{white-space:normal;line-height:1.2;vertical-align:bottom}
+
+  /* ---- P&L: the expand arrow and the row title on one line (a wrapped title stays beside the arrow) ---- */
+  .rl{display:flex;align-items:flex-start;gap:2px}
+  .rl>span:first-child{flex:none}
+  .rl .iconbtn{flex:none;margin-top:-1px}
+  .rl .rt{min-width:0}
+
+  /* ---- a title with an (i) beside it; its text opens on a line of its own ---- */
+  .titlefold{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 4px}
+  .titlefold>.h1{flex:1 1 0;min-width:0}
+  .titlefold .fold{display:contents}
+  .titlefold .foldtext{flex:1 0 100%;margin-top:4px}
+  .titlefold .foldtext .lbl{display:block}
+  .sechead>.lbl:not(:has(.fold)){flex:1 0 100%}
+  .sechead .h1,.h1{flex-wrap:nowrap}
+  table.qt th .q{display:none}
+
+  /* ---- the P&L controls: one tidy block ---- */
+  .plhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:12px}
+  .plhead>.titlefold,.plhead>.seg{grid-column:1/-1}
+  .plhead>.sp{display:none}
+  .plhead>span.lbl,.plhead>label.lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .plhead>select{min-width:0;width:100%}
+  .plhead .seg button{flex:1}
+
+  /* ---- page headers with a note: title, (i), then the note on its own line ---- */
+  .hfold{gap:0 8px;align-items:flex-start;margin-bottom:12px}
+  .hfold>div:first-child{flex:1 1 0;min-width:0}
+  .hfold>.sp{display:none}
+  .hfold>.lbl:has(.fold),.hfold .fold{display:contents}
+  .hfold .foldtext{flex:1 0 100%;margin-top:6px}
+  .plhead>.q{display:none}
+  .plhead>.withtip{justify-self:start}
+  .plhead .seg button{flex:1}
+
+  /* ---- chart cards: title, switch, chips, legend, chart ---- */
+  .crow>h3{flex:1 0 100%}
+  .chips>.lbl{grid-column:1/-1}
+  .chips>.q{display:none}
+  .crow>.viewlabel{flex:1 0 100%;order:9}
+  .crow>.q{display:none}
+  table.t .q{display:none}
+
+  /* ---- the compare table: narrower columns, covenants as a verdict ---- */
+  table.cmp th{min-width:76px}
+  table.cmp .st{min-width:100px}
+  table.cmp td .sub.tight,table.cmp th .sub{display:none}
+  .tw table.cmp .st.l1{padding-left:26px}
+  table.cmp .tag,table.cov .tag{margin:0}
+  table.cov th{min-width:120px}
+  table.cov td .tag{display:inline-block;margin:2px 0 0}
+
+  /* ---- bridges: a list, one step to a row ---- */
+  .bridgehead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+  .bridgehead>h3,.bridgehead>.viewlabel{grid-column:1/-1}
+  .bridgehead>.sp{display:none}
+  .bridgehead select{min-width:0;width:100%}
+  .bridgegrid{display:block}
+  .bridgegrid table.bridgetable{display:none}
+  .bridgelist{list-style:none;margin:6px 0 0;padding:0}
+  .bridgelist li.total{text-align:left;padding:8px 0}
+  .bridgelist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  .bridgelist li:last-child{border-bottom:0}
+  .bridgelist .bn{color:var(--tx2)}
+  .bridgelist li.total .bn{color:var(--tx);font-weight:600}
+  .bridgelist .bv{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  .bridgelist .bt{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--soft)}
+  .bridgelist .bt i{position:absolute;top:0;bottom:0;border-radius:4px}
+  .bridgelist .k-total{background:var(--br-total)}.bridgelist .k-up{background:var(--br-up)}.bridgelist .k-down{background:var(--br-down)}.bridgelist .k-flat{background:var(--br-flat)}
+
+  /* ---- Publish ---- */
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:start}
+  .flow .step{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:center}
+  .flow .step .tag{justify-content:center;gap:3px;margin:0;padding:4px 2px;font-size:11px;white-space:nowrap}
+  .flow .step .tag svg{width:12px;height:12px;flex:none}
+  .flow .step .lbl{margin:0;font-size:10.5px;line-height:1.25}
+  .flow .q,.flow .cfo{display:none}
+  .ckrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px}
+  .ckrow .ckbtns{grid-column:2;display:flex;flex-wrap:wrap;gap:8px}
+  .ckbtns .btn.sm{padding:7px 12px}
+  .inrow.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  .inrow.actions .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:6px 4px;white-space:nowrap;line-height:1.2;text-align:center}
+  .inrow.actions .cfo{display:block;font-size:10.5px;font-weight:400;opacity:.8}
+  .inrow.actions .lbl{grid-column:1/-1}
+  .input.note{min-width:0;flex:1 0 100%}
+  table.t.figures{max-width:none}
+
+  /* ---- Baseline: one card per method, its figures in one row ---- */
+  .nrow.method{flex-wrap:wrap;gap:6px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:12px;width:100%}
+  .nrow.method.on{border-color:var(--acc);background:var(--accbg)}
+  .nrow.method .what{flex:1 1 calc(100% - 34px)}
+  .nrow.method .miss{flex:1 1 0;margin-left:28px;min-width:120px}
+  .nrow.method .bench{width:auto;flex:0 1 38%}
+
+  /* ---- Drivers: the hiring plan as one card per department, its inputs in a grid ---- */
+  .tw:has(table.hires),.tw:has(table.costs){margin:0;padding:0;overflow:visible}
+  table.hires,table.hires tbody{display:block}
+  table.hires thead{display:none}
+  table.hires tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 8px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px}
+  table.hires tr:hover td{background:none}
+  table.hires td{display:block;padding:0;border:0;text-align:left;grid-column:span 2;min-width:0}
+  table.hires td::before{content:attr(data-label);display:block;font-size:11px;color:var(--tx3);margin-bottom:2px;white-space:normal}
+  table.hires td.st{grid-column:span 4;position:static;box-shadow:none;background:none;min-width:0;max-width:none;font-weight:600;font-size:14px}
+  table.hires td.st::before{content:none}
+  table.hires td[data-label="Now"]{text-align:right}
+  table.hires td[data-label^="Attrition"],table.hires td[data-label^="Cost"]{grid-column:span 3}
+  table.hires td .num,table.hires td .num.narrow,table.hires td .num.wide{width:100%}
+  /* ---- Drivers, costs by account: one card per account (name, method, value with last year's figure under it), group names as section titles ---- */
+  table.costs,table.costs tbody{display:block}
+  table.costs thead{display:none}
+  table.costs tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px}
+  table.costs tr.picked{border-color:var(--acc);background:var(--accbg)}
+  table.t.costs tr td,table.t.costs tr.picked td,table.t.costs tr:hover td,table.t.costs tr.sep td,table.t.costs tr.sep td.st,table.t.costs tr:hover td.st{background:none}
+  table.costs tr.landed{outline:2px solid var(--d-amb);outline-offset:-2px;background:var(--landed2)}
+  table.costs tr.sep{display:block;padding:0 2px;margin:16px 0 8px;border:0;background:none}
+  table.costs tr.sep td:not(.st){display:none}
+  table.costs tr.sep td.st{padding:0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2);max-width:none}
+  table.costs td{display:block;padding:0;border:0;text-align:left;min-width:0}
+  table.costs td::before{content:attr(data-label);display:block;font-size:11px;color:var(--tx3);margin-bottom:3px;white-space:normal}
+  table.costs td.st{grid-column:1/-1;position:static;box-shadow:none;background:none;min-width:0;max-width:none;padding:0;font-weight:600;font-size:14px}
+  table.costs td.st::before{content:none}
+  table.costs tr.off td.st{font-weight:500}
+  table.costs td.unit{grid-column:1/-1;padding:0;order:5}
+  table.costs td[data-label="Set in"]{grid-column:1}
+  table.costs td[data-label^="12 months"]{text-align:right}
+  table.costs td select{width:100%;padding:8px 8px;min-height:38px}
+  table.costs td .num,table.costs td .num.wide{width:100%}
+  table.costs .ref{margin-top:3px}
+}
+
+/* A phone held sideways (about 844 x 390): the top bar and the tab bar are slim (44 px each, together under 90 px) so the content keeps most of the
+   screen; charts are as high as the short screen allows (about 60% of it); tiles go four to a row; the tables are not cut down (see useIsLandscape). */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  :root{--tabbar:44px}
+  .top{height:44px;gap:8px}
+  .logo.sm{width:26px;height:26px;font-size:11px}
+  .pill{padding:3px 10px}
+  .top .iconbtn{padding:5px}
+  .pop.menu{max-height:calc(100vh - 56px)}
+  .tabscroll{padding:3px max(6px,var(--sr)) 3px max(6px,var(--sl))}
+  .tb{flex:1 0 auto;min-width:0;flex-direction:row;justify-content:center;gap:6px;height:37px;padding:0 9px;font-size:12px}
+  .tb svg{width:18px;height:18px}
+  .edgefade{width:24px}
+  .page{padding-top:10px;padding-bottom:calc(var(--tabbar) + var(--safe) + 16px)}
+  .kpis,.kpis.kstrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px}
+  .kv{font-size:19px}
+  .chart,.skel.big{height:60vh;height:60svh;min-height:180px;max-height:320px}
+  .chart.short{height:50vh;height:50svh;min-height:160px;max-height:260px}
+  .card{padding:12px}
+  .grid2,.grid2e{gap:10px}
+  .seg.wide{display:inline-flex}
+  .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+  table.cmp th{min-width:70px}
+}

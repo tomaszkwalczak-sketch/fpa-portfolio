@@ -1,0 +1,21 @@
+/* "How it fits together" layer (the diagram and the video follow in stage 7.2). */
+#data{position:sticky;top:0;z-index:2;height:100vh;background:var(--bg);display:flex;align-items:center;overflow:hidden}
+#data .wrap{text-align:center}
+#data h2{font-size:clamp(1.9rem,3.8vw,3.4rem);margin:.9rem 0 .8rem}
+#data p.sub{color:var(--muted);max-width:620px;margin:0 auto 1rem}
+
+/* diagram: the dashes travel along each line, in the direction the data moves */
+#dia{width:min(960px,100%);height:auto;max-height:56vh}
+#dia-phone{display:none} /* the upright diagram: shown on a phone held upright (phone.css) */
+.dia text{font-family:Inter,system-ui,sans-serif;fill:var(--text)}
+.dia .small{fill:var(--muted);font-size:12px}
+.dia .flow{stroke:var(--accent);stroke-width:1.5;fill:none;stroke-dasharray:4 7;animation:dash 1.6s linear infinite;opacity:.8}
+.dia .flow.soon{stroke:var(--amber);opacity:.5}
+.dia .tool.soon{opacity:.6}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.dia .node{fill:var(--card);stroke:var(--line);stroke-width:1}
+.dia .core{fill:var(--accent-soft);stroke:var(--accent)}
+@media(prefers-reduced-motion:reduce){.dia .flow{animation:none}}
+
+/* the stretch where "How it fits" stays in place while the tour layer rises over it */
+.dwell{height:70vh}

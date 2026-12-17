@@ -1,0 +1,12 @@
+/// SQL Server instance hosting the FinanceHub database.
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b459fa14-0d1e-4da5-8968-b6601eaf9bcd
+
+	annotation PBI_ResultType = Text
+
+/// Database that holds the rpt views read by this model (FinanceHub; the 2.1 regression temporarily used FinanceHub_seed).
+expression Database = "FinanceHub" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 85ef2ef2-f920-4865-a76d-6a3feb99ab09
+
+	annotation PBI_ResultType = Text
+

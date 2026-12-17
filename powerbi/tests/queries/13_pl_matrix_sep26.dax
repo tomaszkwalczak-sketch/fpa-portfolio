@@ -1,0 +1,4 @@
+// keys: 2
+// P&L matrix at Sep 2026 on every period basis
+EVALUATE
+CALCULATETABLE(SUMMARIZECOLUMNS('Profit and Loss Line'[Line Code], 'Period Basis'[Period Basis], "P&L Actual", [P&L Actual], "P&L Budget", [P&L Budget], "P&L Variance", [P&L Variance], "P&L YTD Actual", [P&L YTD Actual], "P&L YTD Budget", [P&L YTD Budget], "P&L YTD Variance", [P&L YTD Variance], "P&L Basis Actual", [P&L Basis Actual], "P&L Basis Budget", [P&L Basis Budget], "P&L Basis Variance", [P&L Basis Variance]), 'Date'[Year Month] = "Sep 2026")

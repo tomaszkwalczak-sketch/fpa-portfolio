@@ -1,0 +1,2432 @@
+/// SYNTHETIC management P&L facts in EUR. Grain: month-end x scenario x account x department x region x product x customer segment. Revenue and costs are both stored as positive amounts; the measures apply the signs.
+table Financials
+	lineageTag: a0199c10-2fdf-4891-95c5-06bf2c770827
+
+	/// Helper: sum of Amount for the Actual scenario, ignoring any Scenario filter so history is never affected by forecast slicers.
+	measure 'Actual Amount' = CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual")
+		formatString: #,##0.00
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 69b2533e-7cc9-4098-8d92-3d838950a6c8
+
+	/// Helper: sum of Amount for the Budget scenario, ignoring any Scenario filter.
+	measure 'Budget Amount' = CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget")
+		formatString: #,##0.00
+		isHidden
+		displayFolder: Helpers
+		lineageTag: a69ba28f-613b-48cc-bba3-a371fe3b0d24
+
+	/// Helper: sum of Amount for forecast scenarios. Follows the current Scenario selection (for example a case slicer or a scenario legend); with no Scenario filter it returns the Base case.
+	measure 'Forecast Amount' = IF(ISCROSSFILTERED('Scenario'), CALCULATE(SUM('Financials'[Amount]), KEEPFILTERS('Scenario'[Scenario Type] = "Forecast")), CALCULATE(SUM('Financials'[Amount]), 'Scenario'[Scenario Case] = "Base"))
+		formatString: #,##0.00
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 4dfbd6ad-c963-4776-b4fe-f0cfda3c9214
+
+	/// Actual recognised revenue (subscription, usage and professional services) in EUR for the selected period.
+	measure Revenue = CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: 58c61af8-d08c-4c05-9be3-3b91f5832dcd
+
+	/// Budgeted revenue in EUR for the selected period.
+	measure 'Revenue (budget)' = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: f5d097c0-5192-4fcd-8c1b-86e21397a868
+
+	/// Budget of the months that already have an actual (budget months after the last actual month are left out). Used by the actual-versus-budget variances; the full-year budget stays in [Revenue (budget)].
+	measure 'Revenue (budget comparable)' = CALCULATE([Revenue (budget)], KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Revenue
+		lineageTag: a8384766-75eb-471a-ac33-7655e2619613
+
+	/// Forecast revenue in EUR. Base case unless a Scenario slicer or legend selects Upside or Downside.
+	measure 'Revenue (forecast)' = CALCULATE([Forecast Amount], 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: 606c4616-f7d1-4798-8053-d1269b880afe
+
+	/// Actual revenue for the same period one year earlier.
+	measure 'Revenue (ly)' = CALCULATE([Revenue], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: 62620885-b7fb-4d10-99a9-a58e38d86a76
+
+	/// Actual revenue from 1 October (fiscal year start) to the last date in the selected period.
+	measure 'Revenue (ytd)' = CALCULATE([Revenue], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: b3ebec0d-fe2d-43df-8a08-10c8c32123e9
+
+	/// Budgeted revenue year to date.
+	measure 'Revenue (ytd budget)' = CALCULATE([Revenue (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: 77568deb-dbaa-486f-aae3-14a458ba6ed8
+
+	/// Actual revenue for the same year-to-date window one year earlier, for the fiscal months that have an actual only (prior fiscal year to date over the same months).
+	measure 'Revenue (ytd ly)' = CALCULATE(CALCULATE([Revenue (ytd)], SAMEPERIODLASTYEAR('Date'[Date])), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: 8291f10a-a0cb-409a-94bf-32fbb0292f8e
+
+	/// Actual revenue for the 12 months ending at the last date in the selected period (rolling 12 months, R12M).
+	measure 'Revenue (r12m)' = CALCULATE([Revenue], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: c35a272c-e2d2-4791-bacb-1cb71aaa9764
+
+	/// Actual revenue minus budget for the selected period. Positive = ahead of budget.
+	measure 'Revenue variance to budget' = IF(ISBLANK([Revenue (budget comparable)]) || ISBLANK([Revenue]), BLANK(), [Revenue] - [Revenue (budget comparable)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Revenue
+		lineageTag: 43894bbf-3392-4b84-8d0b-4086f33a9818
+
+	/// Revenue variance to budget as a percentage of budget.
+	measure 'Revenue variance to budget (%)' = DIVIDE([Revenue variance to budget], [Revenue (budget comparable)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Revenue
+		lineageTag: edeb6bd1-4bf9-4015-b02d-3e987812f74b
+
+	/// Revenue growth versus the same period one year earlier. Blank for a period without an actual.
+	measure 'Revenue growth (%)' = IF(ISBLANK([Revenue]), BLANK(), DIVIDE([Revenue] - [Revenue (ly)], [Revenue (ly)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Revenue
+		lineageTag: 4bee124c-3427-4c5b-8f22-dfae4790da1e
+
+	/// Year-to-date actual revenue minus year-to-date budget.
+	measure 'Revenue variance to budget (ytd)' = IF(ISBLANK([Revenue (ytd budget)]) || ISBLANK([Revenue (ytd)]), BLANK(), [Revenue (ytd)] - [Revenue (ytd budget)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Revenue
+		lineageTag: 4d72fa3b-c821-4716-9d91-8e559fee8246
+
+	/// Year-to-date revenue variance to budget as a percentage of budget.
+	measure 'Revenue variance to budget (ytd) (%)' = DIVIDE([Revenue variance to budget (ytd)], [Revenue (ytd budget)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Revenue
+		lineageTag: f9f96590-9384-4d03-bb7a-427dd7133ab3
+
+	/// Year-to-date revenue growth versus the same window one year earlier. Blank for a period without an actual.
+	measure 'Revenue growth (ytd) (%)' = IF(ISBLANK([Revenue (ytd)]), BLANK(), DIVIDE([Revenue (ytd)] - [Revenue (ytd ly)], [Revenue (ytd ly)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Revenue
+		lineageTag: 129296c2-dbb1-4986-b735-4d339b4dd36f
+
+	/// Actual cost of goods sold in EUR: hosting, third-party licences, customer success and services delivery payroll.
+	measure 'Cost of Goods Sold' = CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold")
+		formatString: €#,##0
+		displayFolder: Cost of Goods Sold
+		lineageTag: 95234725-663e-47d9-a26c-106c13bbb262
+
+	/// Budgeted cost of goods sold.
+	measure 'Cost of Goods Sold (budget)' = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold")
+		formatString: €#,##0
+		displayFolder: Cost of Goods Sold
+		lineageTag: 98ddcb34-5a4b-4a1b-906f-521d79675153
+
+	/// Forecast cost of goods sold (follows the Scenario selection; Base by default).
+	measure 'Cost of Goods Sold (forecast)' = CALCULATE([Forecast Amount], 'Account'[Account Group] = "Cost of Goods Sold")
+		formatString: €#,##0
+		displayFolder: Cost of Goods Sold
+		lineageTag: c42ea06d-96fe-4897-8fc6-ed5951fb0918
+
+	/// Actual cost of goods sold one year earlier.
+	measure 'Cost of Goods Sold (ly)' = CALCULATE([Cost of Goods Sold], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Cost of Goods Sold
+		lineageTag: 7a76aa34-d33b-40cc-aeeb-60df97ea7b1b
+
+	/// Actual cost of goods sold year to date.
+	measure 'Cost of Goods Sold (ytd)' = CALCULATE([Cost of Goods Sold], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Cost of Goods Sold
+		lineageTag: 93d49fec-97c1-48ec-9a3e-cf8e1fe54fd6
+
+	/// Budgeted cost of goods sold year to date.
+	measure 'Cost of Goods Sold (ytd budget)' = CALCULATE([Cost of Goods Sold (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Cost of Goods Sold
+		lineageTag: 270d0988-c2b1-4281-9cda-1a13dd260957
+
+	/// Actual revenue minus cost of goods sold.
+	measure 'Gross Profit' = IF(ISBLANK([Revenue]), BLANK(), [Revenue] - [Cost of Goods Sold])
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: dcfdc6b5-8a0b-4c25-a1a0-1046a1ba8f42
+
+	/// Budgeted revenue minus budgeted cost of goods sold.
+	measure 'Gross Profit (budget)' = IF(ISBLANK([Revenue (budget)]), BLANK(), [Revenue (budget)] - [Cost of Goods Sold (budget)])
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: 3f9c2285-cb32-4a43-8dfe-c3a888f8dcfa
+
+	/// Budget of the months that already have an actual (budget months after the last actual month are left out). Used by the actual-versus-budget variances; the full-year budget stays in [Gross Profit (budget)].
+	measure 'Gross Profit (budget comparable)' = CALCULATE([Gross Profit (budget)], KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Gross Profit
+		lineageTag: 2d28f676-7217-4a4a-b91f-a781d3e7cd36
+
+	/// Forecast revenue minus forecast cost of goods sold.
+	measure 'Gross Profit (forecast)' = IF(ISBLANK([Revenue (forecast)]), BLANK(), [Revenue (forecast)] - [Cost of Goods Sold (forecast)])
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: d08635b3-ac53-4131-b96d-a3c3c654b859
+
+	/// Actual gross profit one year earlier.
+	measure 'Gross Profit (ly)' = CALCULATE([Gross Profit], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: 0407e43f-f5b9-4339-ad20-e5004a63f626
+
+	/// Actual gross profit year to date.
+	measure 'Gross Profit (ytd)' = CALCULATE([Gross Profit], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: 51e2e1d3-c53e-4286-aa44-3b39ae722843
+
+	/// Budgeted gross profit year to date.
+	measure 'Gross Profit (ytd budget)' = CALCULATE([Gross Profit (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: 525eee35-3608-4ec6-91cb-23b416a2457f
+
+	/// Actual gross profit for the same year-to-date window one year earlier, for the fiscal months that have an actual only (prior fiscal year to date over the same months).
+	measure 'Gross Profit (ytd ly)' = CALCULATE(CALCULATE([Gross Profit (ytd)], SAMEPERIODLASTYEAR('Date'[Date])), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: 7c457184-b6e2-4dbf-8c88-398c22011c17
+
+	/// Actual gross profit for the rolling 12 months ending at the last date in the selected period.
+	measure 'Gross Profit (r12m)' = CALCULATE([Gross Profit], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: Gross Profit
+		lineageTag: 2f2b715e-239a-43af-9c2d-71fad7980de1
+
+	/// Actual gross profit minus budget. Positive = ahead of budget.
+	measure 'Gross Profit variance to budget' = IF(ISBLANK([Gross Profit (budget comparable)]) || ISBLANK([Gross Profit]), BLANK(), [Gross Profit] - [Gross Profit (budget comparable)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Gross Profit
+		lineageTag: 5a544333-1a71-4dee-85ee-0fb8afe3553f
+
+	/// Gross profit variance to budget as a percentage of budget.
+	measure 'Gross Profit variance to budget (%)' = DIVIDE([Gross Profit variance to budget], [Gross Profit (budget comparable)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Gross Profit
+		lineageTag: ed3ec029-e116-41d7-b773-787dce2101ff
+
+	/// Gross profit growth versus the same period one year earlier. Blank for a period without an actual.
+	measure 'Gross Profit growth (%)' = IF(ISBLANK([Gross Profit]), BLANK(), DIVIDE([Gross Profit] - [Gross Profit (ly)], [Gross Profit (ly)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Gross Profit
+		lineageTag: a07a21c3-eb15-4ef7-a83f-1345b965f165
+
+	/// Actual sales and marketing spend: sales and marketing payroll, commissions, programmes, travel and events.
+	measure 'Sales and Marketing Expense' = CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: b6f0f19e-6e5c-48d5-bf51-f16f9b7771e4
+
+	/// Budgeted sales and marketing spend.
+	measure 'Sales and Marketing Expense (budget)' = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 2af1181a-03fb-47c3-b94e-ba41eb357c80
+
+	/// Forecast sales and marketing spend.
+	measure 'Sales and Marketing Expense (forecast)' = CALCULATE([Forecast Amount], 'Account'[Account Group] = "Sales & Marketing")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 0ce56dc5-f728-4d25-9819-2bfe3b074c14
+
+	/// Actual sales and marketing spend one year earlier.
+	measure 'Sales and Marketing Expense (ly)' = CALCULATE([Sales and Marketing Expense], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 56ce0db8-f83f-4a00-929b-fc09c6926e9b
+
+	/// Actual sales and marketing spend year to date.
+	measure 'Sales and Marketing Expense (ytd)' = CALCULATE([Sales and Marketing Expense], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 4d4bc3fc-5660-4043-b80b-267ab99d5cc7
+
+	/// Budgeted sales and marketing spend year to date.
+	measure 'Sales and Marketing Expense (ytd budget)' = CALCULATE([Sales and Marketing Expense (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 4e456bcb-5f83-4d0a-835e-f6365bde2ad5
+
+	/// Actual sales and marketing spend for the rolling 12 months. Numerator of customer acquisition cost.
+	measure 'Sales and Marketing Expense (r12m)' = CALCULATE([Sales and Marketing Expense], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 9de0b192-bff8-4812-b0c3-04cc6b95a7ff
+
+	/// Actual research and development spend: engineering payroll, tools and cloud.
+	measure 'Research and Development Expense' = CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: b7551344-4223-4a58-a82e-04432156f044
+
+	/// Budgeted research and development spend.
+	measure 'Research and Development Expense (budget)' = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 8e824040-b897-4725-9fc9-222936a3e281
+
+	/// Forecast research and development spend.
+	measure 'Research and Development Expense (forecast)' = CALCULATE([Forecast Amount], 'Account'[Account Group] = "Research & Development")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: a42f7f6d-81ce-4ea1-b07d-ef836ef249ce
+
+	/// Actual research and development spend one year earlier.
+	measure 'Research and Development Expense (ly)' = CALCULATE([Research and Development Expense], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 57dc4758-b718-4990-84e9-81e4952cf076
+
+	/// Actual research and development spend year to date.
+	measure 'Research and Development Expense (ytd)' = CALCULATE([Research and Development Expense], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 7664887e-5e91-48c5-bc00-6c4e7ef4956f
+
+	/// Budgeted research and development spend year to date.
+	measure 'Research and Development Expense (ytd budget)' = CALCULATE([Research and Development Expense (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 32effda1-c0cc-4698-86cd-839dc482b481
+
+	/// Actual general and administrative spend: G&A payroll, professional fees, rent and software.
+	measure 'General and Administrative Expense' = CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 499da090-68a2-48a5-8d3c-ea6f5831b290
+
+	/// Budgeted general and administrative spend.
+	measure 'General and Administrative Expense (budget)' = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 2d45dcd9-fb68-4804-b7f5-26dc6b87582c
+
+	/// Forecast general and administrative spend.
+	measure 'General and Administrative Expense (forecast)' = CALCULATE([Forecast Amount], 'Account'[Account Group] = "General & Administrative")
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 058c6848-e6ed-4805-a7fa-aef678ec9af4
+
+	/// Actual general and administrative spend one year earlier.
+	measure 'General and Administrative Expense (ly)' = CALCULATE([General and Administrative Expense], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 1dff6d03-cf56-4c02-ade5-e9bb4c529a26
+
+	/// Actual general and administrative spend year to date.
+	measure 'General and Administrative Expense (ytd)' = CALCULATE([General and Administrative Expense], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 71fdb1dd-9fb4-4f14-b033-1790c68f090d
+
+	/// Budgeted general and administrative spend year to date.
+	measure 'General and Administrative Expense (ytd budget)' = CALCULATE([General and Administrative Expense (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 8baf9ee7-5e66-458d-ab68-600fc4a0b0cd
+
+	/// Actual operating expenses: sales and marketing, research and development, and general and administrative.
+	measure 'Operating Expenses' = IF(ISBLANK([Revenue]), BLANK(), [Sales and Marketing Expense] + [Research and Development Expense] + [General and Administrative Expense])
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: f3a1a3e7-5ca3-4895-a563-69145ae29807
+
+	/// Budgeted operating expenses.
+	measure 'Operating Expenses (budget)' = IF(ISBLANK([Revenue (budget)]), BLANK(), [Sales and Marketing Expense (budget)] + [Research and Development Expense (budget)] + [General and Administrative Expense (budget)])
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 7949d427-eefb-4651-b242-d5e01bc9b628
+
+	/// Forecast operating expenses.
+	measure 'Operating Expenses (forecast)' = IF(ISBLANK([Revenue (forecast)]), BLANK(), [Sales and Marketing Expense (forecast)] + [Research and Development Expense (forecast)] + [General and Administrative Expense (forecast)])
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 88d6ad8b-3b12-46a9-872c-a2cf9819eda6
+
+	/// Actual operating expenses one year earlier.
+	measure 'Operating Expenses (ly)' = CALCULATE([Operating Expenses], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 92021447-ed0b-4574-bc4e-ba694c28051a
+
+	/// Actual operating expenses year to date.
+	measure 'Operating Expenses (ytd)' = CALCULATE([Operating Expenses], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 9c8fa8c9-2a4f-4cab-b42a-3def695261f3
+
+	/// Budgeted operating expenses year to date.
+	measure 'Operating Expenses (ytd budget)' = CALCULATE([Operating Expenses (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Operating Expenses
+		lineageTag: 4d36af60-54c8-48d1-96cb-a1481b5fad7f
+
+	/// Year-to-date operating expenses minus budget. Positive = overspend (unfavourable).
+	measure 'Operating Expenses variance to budget (ytd)' = IF(ISBLANK([Operating Expenses (ytd budget)]) || ISBLANK([Operating Expenses (ytd)]), BLANK(), [Operating Expenses (ytd)] - [Operating Expenses (ytd budget)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Operating Expenses
+		lineageTag: 1279bfea-702e-43ec-b5bf-58dfa67f63b5
+
+	/// Year-to-date operating expense variance to budget as a percentage of budget. Positive = overspend.
+	measure 'Operating Expenses variance to budget (ytd) (%)' = DIVIDE([Operating Expenses variance to budget (ytd)], [Operating Expenses (ytd budget)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Operating Expenses
+		lineageTag: 3cfd4969-41ef-4b41-8238-469bf83d5148
+
+	/// Actual earnings before interest, taxes, depreciation and amortisation: gross profit minus operating expenses.
+	measure EBITDA = IF(ISBLANK([Revenue]), BLANK(), [Gross Profit] - [Operating Expenses])
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: 3e7004c7-6609-4f3e-ab9e-fddbb9bfe54f
+
+	/// Budgeted EBITDA.
+	measure 'EBITDA (budget)' = IF(ISBLANK([Revenue (budget)]), BLANK(), [Gross Profit (budget)] - [Operating Expenses (budget)])
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: 916a0b8f-4a61-4414-97c2-a7f31c12175c
+
+	/// Budget of the months that already have an actual (budget months after the last actual month are left out). Used by the actual-versus-budget variances; the full-year budget stays in [EBITDA (budget)].
+	measure 'EBITDA (budget comparable)' = CALCULATE([EBITDA (budget)], KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		isHidden
+		displayFolder: EBITDA
+		lineageTag: c61519e2-21c6-471e-8736-b7b599cd734c
+
+	/// Forecast EBITDA (follows the Scenario selection; Base by default).
+	measure 'EBITDA (forecast)' = IF(ISBLANK([Revenue (forecast)]), BLANK(), [Gross Profit (forecast)] - [Operating Expenses (forecast)])
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: 05c7abd8-7bb0-4731-8fbf-00e40fb92f1f
+
+	/// Actual EBITDA one year earlier.
+	measure 'EBITDA (ly)' = CALCULATE([EBITDA], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: b24794d1-57d9-4a8c-a427-b47966fc9713
+
+	/// Actual EBITDA year to date.
+	measure 'EBITDA (ytd)' = CALCULATE([EBITDA], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: c6440275-2e77-429f-a136-d98f57f027a1
+
+	/// Budgeted EBITDA year to date.
+	measure 'EBITDA (ytd budget)' = CALCULATE([EBITDA (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: 4547594f-1e27-492d-b2e3-31356fbc96d1
+
+	/// Actual EBITDA for the same year-to-date window one year earlier, for the fiscal months that have an actual only (prior fiscal year to date over the same months).
+	measure 'EBITDA (ytd ly)' = CALCULATE(CALCULATE([EBITDA (ytd)], SAMEPERIODLASTYEAR('Date'[Date])), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: ff12ee8a-1238-4427-a2c7-bbfa5194c4fd
+
+	/// Actual EBITDA for the rolling 12 months ending at the last date in the selected period.
+	measure 'EBITDA (r12m)' = CALCULATE([EBITDA], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: €#,##0
+		displayFolder: EBITDA
+		lineageTag: 7052472b-5c1d-4ca1-80fe-760cac787429
+
+	/// Actual EBITDA minus budget. Positive = ahead of budget.
+	measure 'EBITDA variance to budget' = IF(ISBLANK([EBITDA (budget comparable)]) || ISBLANK([EBITDA]), BLANK(), [EBITDA] - [EBITDA (budget comparable)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: EBITDA
+		lineageTag: f72e7c7b-2f4e-4181-a34f-8a5063180e85
+
+	/// EBITDA variance to budget as a percentage of budget.
+	measure 'EBITDA variance to budget (%)' = DIVIDE([EBITDA variance to budget], [EBITDA (budget comparable)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: EBITDA
+		lineageTag: 76c58427-fc40-4368-a5c1-d14a687be984
+
+	/// EBITDA growth versus the same period one year earlier. Blank for a period without an actual.
+	measure 'EBITDA growth (%)' = IF(ISBLANK([EBITDA]), BLANK(), DIVIDE([EBITDA] - [EBITDA (ly)], [EBITDA (ly)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: EBITDA
+		lineageTag: 01689ad4-d3da-4228-b9b8-b4c2c4458df4
+
+	/// Year-to-date EBITDA minus year-to-date budget.
+	measure 'EBITDA variance to budget (ytd)' = IF(ISBLANK([EBITDA (ytd budget)]) || ISBLANK([EBITDA (ytd)]), BLANK(), [EBITDA (ytd)] - [EBITDA (ytd budget)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: EBITDA
+		lineageTag: 0ca657cb-e920-4220-af83-2b8acea187b9
+
+	/// Year-to-date EBITDA variance to budget as a percentage of budget.
+	measure 'EBITDA variance to budget (ytd) (%)' = DIVIDE([EBITDA variance to budget (ytd)], [EBITDA (ytd budget)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: EBITDA
+		lineageTag: 0538fc2a-459a-4f00-a914-48a35af03ebd
+
+	/// Year-to-date EBITDA growth versus the same window one year earlier. Blank for a period without an actual.
+	measure 'EBITDA growth (ytd) (%)' = IF(ISBLANK([EBITDA (ytd)]), BLANK(), DIVIDE([EBITDA (ytd)] - [EBITDA (ytd ly)], [EBITDA (ytd ly)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: EBITDA
+		lineageTag: a1c7ac86-0f9d-4649-be97-46ad77e3c29d
+
+	/// Actual personnel cost in EUR: all payroll accounts plus sales commissions, across cost of goods sold and operating expenses.
+	measure 'Payroll Expense' = CALCULATE([Actual Amount], 'Account'[Cost Type] = "Payroll")
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: ad1a1f5b-5739-4b10-952c-f4a77a644f5e
+
+	/// Budgeted personnel cost.
+	measure 'Payroll Expense (budget)' = CALCULATE([Budget Amount], 'Account'[Cost Type] = "Payroll")
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: f71d8625-bc02-4100-aca8-0a22f4a151fd
+
+	/// Forecast personnel cost.
+	measure 'Payroll Expense (forecast)' = CALCULATE([Forecast Amount], 'Account'[Cost Type] = "Payroll")
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: 38a7a5ae-8155-451f-802a-edc03347bc7a
+
+	/// Actual personnel cost one year earlier.
+	measure 'Payroll Expense (ly)' = CALCULATE([Payroll Expense], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: 751dd9fd-de39-4357-8370-bc98479d7a6b
+
+	/// Actual personnel cost year to date.
+	measure 'Payroll Expense (ytd)' = CALCULATE([Payroll Expense], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: a972c5dc-7cc5-4904-a84b-1579fab55c83
+
+	/// Budgeted personnel cost year to date.
+	measure 'Payroll Expense (ytd budget)' = CALCULATE([Payroll Expense (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: 75d72ad2-dbfb-4a62-b682-0b94943694b3
+
+	/// Actual total costs in EUR: cost of goods sold plus operating expenses (every non-revenue account). Use this measure to slice cost by account, department, region or product.
+	measure 'Total Costs' = CALCULATE([Actual Amount], 'Account'[Account Group] <> "Revenue")
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: d2540cf3-2b69-4fa4-8163-ffac8efea89b
+
+	/// Budgeted total costs.
+	measure 'Total Costs (budget)' = CALCULATE([Budget Amount], 'Account'[Account Group] <> "Revenue")
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: e5232791-53f2-4c0a-a9a2-88031a6662d5
+
+	/// Forecast total costs.
+	measure 'Total Costs (forecast)' = CALCULATE([Forecast Amount], 'Account'[Account Group] <> "Revenue")
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: 3e3f2eb3-0550-4924-bd3e-3068f56c0b6e
+
+	/// Actual total costs year to date.
+	measure 'Total Costs (ytd)' = CALCULATE([Total Costs], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]))
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: 8b0238c4-e828-46a5-8e79-697e620e9fae
+
+	/// Budgeted total costs year to date.
+	measure 'Total Costs (ytd budget)' = CALCULATE([Total Costs (budget)], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date]), KEEPFILTERS('Date'[Period Type] = "Actual"))
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: e1218b4a-0561-45f2-b13b-4fa49bdee61d
+
+	/// Year-to-date actual cost minus year-to-date budget. Positive = overspend (unfavourable). Slice by account or department to find the main budget variance drivers.
+	measure 'Total Costs variance to budget (ytd)' = IF(ISBLANK([Total Costs (ytd budget)]) || ISBLANK([Total Costs (ytd)]), BLANK(), [Total Costs (ytd)] - [Total Costs (ytd budget)])
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Costs
+		lineageTag: 7e86860a-45f3-4a14-9ac1-caf5641cd86e
+
+	/// Year-to-date cost variance to budget as a percentage of budget. Positive = overspend.
+	measure 'Total Costs variance to budget (ytd) (%)' = DIVIDE([Total Costs variance to budget (ytd)], [Total Costs (ytd budget)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Costs
+		lineageTag: 4f1a8bb7-56fe-486b-b791-94d2f6c30278
+
+	/// Payroll expense as a share of total costs for the selected period.
+	measure 'Payroll Share of Costs (%)' = DIVIDE([Payroll Expense], [Total Costs])
+		formatString: 0.0%
+		displayFolder: Costs
+		lineageTag: b90960e2-12ee-409f-902d-fe3a2771506a
+
+	/// Gross profit divided by revenue (actual).
+	measure 'Gross Margin (%)' = DIVIDE([Gross Profit], [Revenue])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 3166394b-fa7d-4c22-b96a-d35d8fceebd5
+
+	/// Budgeted gross margin.
+	measure 'Gross Margin (budget) (%)' = DIVIDE([Gross Profit (budget)], [Revenue (budget)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 922a9a49-dcb6-407a-b132-e6576e213c29
+
+	/// Forecast gross margin.
+	measure 'Gross Margin (forecast) (%)' = DIVIDE([Gross Profit (forecast)], [Revenue (forecast)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: fbf25f60-134d-47d2-8ddc-db2af381ae3f
+
+	/// Actual gross margin one year earlier.
+	measure 'Gross Margin (ly) (%)' = DIVIDE([Gross Profit (ly)], [Revenue (ly)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 81c6379b-9b27-4e4d-a594-36cffafb3fc9
+
+	/// Actual gross margin year to date.
+	measure 'Gross Margin (ytd) (%)' = DIVIDE([Gross Profit (ytd)], [Revenue (ytd)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 8d139504-ed49-4227-9369-1c084a8c64d6
+
+	/// Budgeted gross margin year to date.
+	measure 'Gross Margin (ytd budget) (%)' = DIVIDE([Gross Profit (ytd budget)], [Revenue (ytd budget)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: a5383fcd-ad96-4aea-9b82-fd514fc8c3de
+
+	/// Actual gross margin for the rolling 12 months.
+	measure 'Gross Margin (r12m) (%)' = DIVIDE([Gross Profit (r12m)], [Revenue (r12m)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: dc5333f1-92a3-4aa2-968c-327138d1215c
+
+	/// EBITDA divided by revenue (actual).
+	measure 'EBITDA Margin (%)' = DIVIDE([EBITDA], [Revenue])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 79297083-ca3a-4e49-ba16-3c8ee89c721a
+
+	/// Budgeted EBITDA margin.
+	measure 'EBITDA Margin (budget) (%)' = DIVIDE([EBITDA (budget)], [Revenue (budget)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 0a9ba7d8-deeb-4bbc-9193-57433855bc13
+
+	/// Forecast EBITDA margin.
+	measure 'EBITDA Margin (forecast) (%)' = DIVIDE([EBITDA (forecast)], [Revenue (forecast)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 2440f6be-4632-44ba-bd14-4a4f4e5dbf6f
+
+	/// Actual EBITDA margin one year earlier.
+	measure 'EBITDA Margin (ly) (%)' = DIVIDE([EBITDA (ly)], [Revenue (ly)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 6f1e91ce-85db-4279-b751-722aff9ff6a0
+
+	/// Actual EBITDA margin year to date.
+	measure 'EBITDA Margin (ytd) (%)' = DIVIDE([EBITDA (ytd)], [Revenue (ytd)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 8cf108e1-d000-4723-85b6-1c9dc0b68f75
+
+	/// Budgeted EBITDA margin year to date.
+	measure 'EBITDA Margin (ytd budget) (%)' = DIVIDE([EBITDA (ytd budget)], [Revenue (ytd budget)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 6e8f6e9b-0257-4d9b-a9de-c1827f3c92a0
+
+	/// Actual EBITDA margin for the rolling 12 months.
+	measure 'EBITDA Margin (r12m) (%)' = DIVIDE([EBITDA (r12m)], [Revenue (r12m)])
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 6973b82b-feb3-4608-b5ca-ade978d24724
+
+	/// Year-to-date EBITDA margin minus budgeted margin, in percentage points.
+	measure 'EBITDA Margin variance to budget (ytd) (pp)' = IF(ISBLANK([EBITDA Margin (ytd budget) (%)]) || ISBLANK([EBITDA Margin (ytd) (%)]), BLANK(), ([EBITDA Margin (ytd) (%)] - [EBITDA Margin (ytd budget) (%)]) * 100)
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: Margins
+		lineageTag: c5d5545a-6098-49b4-bb6f-52ebbb18dc48
+
+	/// Year-to-date gross margin minus budgeted margin, in percentage points.
+	measure 'Gross Margin variance to budget (ytd) (pp)' = IF(ISBLANK([Gross Margin (ytd budget) (%)]) || ISBLANK([Gross Margin (ytd) (%)]), BLANK(), ([Gross Margin (ytd) (%)] - [Gross Margin (ytd budget) (%)]) * 100)
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: Margins
+		lineageTag: 7070d768-69bc-46be-ab16-06e84df3de8a
+
+	/// Revenue across actual and forecast months: actual up to the last actual month, forecast afterwards (Base unless a scenario is selected).
+	measure 'Revenue (outlook)' = IF(ISBLANK([Revenue]) && ISBLANK([Revenue (forecast)]), BLANK(), [Revenue] + [Revenue (forecast)])
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 192f4bbb-8c3b-4bae-802e-dafbb6b33678
+
+	/// EBITDA across actual and forecast months: actual up to the last actual month, forecast afterwards (Base unless a scenario is selected).
+	measure 'EBITDA (outlook)' = IF(ISBLANK([EBITDA]) && ISBLANK([EBITDA (forecast)]), BLANK(), [EBITDA] + [EBITDA (forecast)])
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 0050085f-7bce-4c0c-9332-899323bd802b
+
+	/// Rolling 12-month revenue across actual and forecast months. Blank until a full 12-month window exists (first value Sep 2025), so partial windows are never shown as 'R12M'.
+	measure 'Revenue (outlook r12m)' = IF(COUNTROWS(DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)) >= 360, CALCULATE([Revenue (outlook)], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)))
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 582da246-9411-482b-9a7d-8f7c712907f8
+
+	/// Rolling 12-month EBITDA across actual and forecast months. Blank until a full 12-month window exists (first value Sep 2025).
+	measure 'EBITDA (outlook r12m)' = IF(COUNTROWS(DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)) >= 360, CALCULATE([EBITDA (outlook)], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)))
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 54dc0212-3a30-446b-9441-2225ef3a064a
+
+	/// Total forecast revenue over the 12-month forecast horizon (the 12 months after the last actual month) for the selected scenario case.
+	measure 'Revenue (forecast horizon)' = CALCULATE([Revenue (forecast)], 'Date'[Period Type] = "Forecast")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: c555fa36-4c15-4e83-80aa-bbeab0c5f90f
+
+	/// Total forecast EBITDA over the 12-month forecast horizon for the selected scenario case.
+	measure 'EBITDA (forecast horizon)' = CALCULATE([EBITDA (forecast)], 'Date'[Period Type] = "Forecast")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 34612f23-aafe-4258-afe8-9757235162ff
+
+	/// Forecast EBITDA divided by forecast revenue over the 12-month horizon.
+	measure 'EBITDA Margin (forecast horizon) (%)' = DIVIDE([EBITDA (forecast horizon)], [Revenue (forecast horizon)])
+		formatString: 0.0%
+		displayFolder: Outlook
+		lineageTag: a00b4562-9c75-446d-947d-678286a9c87e
+
+	/// Forecast-horizon revenue after applying the selected revenue sensitivity (what-if) percentage.
+	measure 'Revenue (sensitivity)' = [Revenue (forecast horizon)] * (1 + SELECTEDVALUE('Revenue Sensitivity'[Revenue Sensitivity], 0))
+		formatString: €#,##0
+		displayFolder: Sensitivity
+		lineageTag: 2bb8c7ac-0be8-40da-b805-5f15d25dffed
+
+	/// Forecast-horizon EBITDA after flexing revenue and cost, shown per cell of the revenue x cost grid (blank in totals). A revenue change also moves cost of goods sold in proportion; the cost sensitivity flexes operating expenses only.
+	measure 'EBITDA (sensitivity)' = VAR rs = SELECTEDVALUE('Revenue Sensitivity'[Revenue Sensitivity], 0) VAR cs = SELECTEDVALUE('Cost Sensitivity'[Cost Sensitivity], 0) VAR rev = [Revenue (forecast horizon)] VAR cogs = CALCULATE([Cost of Goods Sold (forecast)], 'Date'[Period Type] = "Forecast") VAR opex = CALCULATE([Operating Expenses (forecast)], 'Date'[Period Type] = "Forecast") RETURN IF(ISBLANK(rev) || NOT (ISINSCOPE('Revenue Sensitivity'[Revenue Sensitivity]) && ISINSCOPE('Cost Sensitivity'[Cost Sensitivity])), BLANK(), rev * (1 + rs) - cogs * (1 + rs) - opex * (1 + cs))
+		formatString: €#,##0
+		displayFolder: Sensitivity
+		lineageTag: 9de8e27a-9523-4c3e-88c1-296a5815fab4
+
+	/// Sensitivity EBITDA compared with the unflexed forecast-horizon EBITDA.
+	measure 'EBITDA (sensitivity) vs base (%)' = DIVIDE([EBITDA (sensitivity)] - [EBITDA (forecast horizon)], ABS([EBITDA (forecast horizon)]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sensitivity
+		lineageTag: 938922c7-3de1-43c4-b91a-4c708d5b2338
+
+	/// Disclosure that all data is synthetic. Shown in every report page footer.
+	measure 'Synthetic Data Notice' = "SYNTHETIC DEMO DATA • Fictional company Northwind Cloud Software • EUR • Not real financial information"
+		formatString: @
+		displayFolder: Labels
+		lineageTag: d8b9511d-5915-4e29-88e8-7c7af1d18014
+
+	/// Card context line: year-to-date revenue variance to budget with direction arrow.
+	measure 'Revenue (ytd) vs budget label' = VAR v = [Revenue variance to budget (ytd) (%)] RETURN IF(ISBLANK([Revenue (ytd)]), "no actual yet", IF(ISBLANK([Revenue (ytd budget)]), "no budget", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 8f621a54-8dda-442f-b039-9ddbc39b432c
+
+	/// Card context line: year-to-date EBITDA variance to budget with direction arrow.
+	measure 'EBITDA (ytd) vs budget label' = VAR v = [EBITDA variance to budget (ytd) (%)] RETURN IF(ISBLANK([EBITDA (ytd)]), "no actual yet", IF(ISBLANK([EBITDA (ytd budget)]), "no budget", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: e9a3ffc1-e2c0-4c12-8385-4840dbe9e2ef
+
+	/// Card context line: year-to-date EBITDA margin versus budget in percentage points.
+	measure 'EBITDA Margin (ytd) vs budget label' = VAR v = [EBITDA Margin variance to budget (ytd) (pp)] RETURN IF(ISBLANK([EBITDA Margin (ytd) (%)]), "no actual yet", IF(ISBLANK([EBITDA Margin (ytd budget) (%)]), "no budget", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0") & " pp vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 07b9c6ba-c344-442b-8c3a-c10a4d58f28b
+
+	/// Card context line: year-to-date gross margin versus budget in percentage points.
+	measure 'Gross Margin (ytd) vs budget label' = VAR v = [Gross Margin variance to budget (ytd) (pp)] RETURN IF(ISBLANK([Gross Margin (ytd) (%)]), "no actual yet", IF(ISBLANK([Gross Margin (ytd budget) (%)]), "no budget", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0") & " pp vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 3d0f82d8-2036-4606-b651-ae8c226ddff3
+
+	/// Forecast revenue in the Base case, regardless of the Scenario selection.
+	measure 'Revenue (base)' = CALCULATE([Revenue (forecast)], 'Scenario'[Scenario Case] = "Base")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 201b1cc3-7d6c-4cd3-a34b-8b39750c6956
+
+	/// Forecast revenue in the Upside case.
+	measure 'Revenue (upside)' = CALCULATE([Revenue (forecast)], 'Scenario'[Scenario Case] = "Upside")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: a2b887b8-7288-4db2-ae76-24d4f79e55c6
+
+	/// Forecast revenue in the Downside case.
+	measure 'Revenue (downside)' = CALCULATE([Revenue (forecast)], 'Scenario'[Scenario Case] = "Downside")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: c440691a-f6c8-4895-b6a5-4ac247940885
+
+	/// Forecast EBITDA in the Base case, regardless of the Scenario selection.
+	measure 'EBITDA (base)' = CALCULATE([EBITDA (forecast)], 'Scenario'[Scenario Case] = "Base")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: c6876f6f-54c0-4d8b-9bb0-d26cbe75720f
+
+	/// Forecast EBITDA in the Upside case.
+	measure 'EBITDA (upside)' = CALCULATE([EBITDA (forecast)], 'Scenario'[Scenario Case] = "Upside")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 92689171-fc65-49dc-b202-d1f4949c285c
+
+	/// Forecast EBITDA in the Downside case.
+	measure 'EBITDA (downside)' = CALCULATE([EBITDA (forecast)], 'Scenario'[Scenario Case] = "Downside")
+		formatString: €#,##0
+		displayFolder: Outlook
+		lineageTag: 13218195-c075-4547-aeb4-2716b8eb7721
+
+	/// Card context line: year-to-date total costs versus budget. Up arrow means spending above budget.
+	measure 'Total Costs (ytd) vs budget label' = VAR v = [Total Costs variance to budget (ytd) (%)] RETURN IF(ISBLANK([Total Costs (ytd)]), "no actual yet", IF(ISBLANK([Total Costs (ytd budget)]), "no budget", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs budget"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 297f8b93-9a25-400e-95ce-2dd734704b89
+
+	/// Card context line: payroll as a share of total costs year to date.
+	measure 'Payroll Expense (ytd) share label' = FORMAT(DIVIDE([Payroll Expense (ytd)], [Total Costs (ytd)]), "0.0%") & " of total costs"
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 389f47fb-5b24-4e2e-adeb-1ccca5236af1
+
+	/// Card context line: forecast revenue for the next 12 months versus actual revenue of the last 12 months.
+	measure 'Revenue (forecast horizon) vs actual label' = VAR a = [Revenue (forecast horizon)] VAR b = CALCULATE([Revenue (r12m)], 'Date'[Period Type] = "Actual") VAR v = DIVIDE(a - b, b) RETURN IF(ISBLANK(a), "no forecast", IF(ISBLANK(b), "no actual yet", IF(ISBLANK(v), "n/a", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs last 12 months")))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 6d486628-4866-4f63-a0a0-285564fd1f8b
+
+	/// Card context line: forecast EBITDA for the next 12 months versus actual EBITDA of the last 12 months.
+	measure 'EBITDA (forecast horizon) vs actual label' = VAR a = [EBITDA (forecast horizon)] VAR b = CALCULATE([EBITDA (r12m)], 'Date'[Period Type] = "Actual") VAR v = DIVIDE(a - b, b) RETURN IF(ISBLANK(a), "no forecast", IF(ISBLANK(b), "no actual yet", IF(ISBLANK(v), "n/a", IF(v >= 0, "▲ ", "▼ ") & FORMAT(ABS(v), "0.0%") & " vs last 12 months")))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: face14c4-4ac8-4cc6-ac2a-9ed656484648
+
+	/// Conditional-formatting colour for the revenue context line: green when ahead of budget, red when behind.
+	measure 'Revenue (ytd) vs budget color' = VAR t = LEFT([Revenue (ytd) vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: ed5330a2-6064-4046-823e-de11ebcad83c
+
+	/// Conditional-formatting colour for the EBITDA context line: green when ahead of budget, red when behind.
+	measure 'EBITDA (ytd) vs budget color' = VAR t = LEFT([EBITDA (ytd) vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 25bd0fa2-68ea-48e2-b119-ad5119e94a02
+
+	/// Conditional-formatting colour for the EBITDA margin context line: green when above budget margin, red when below.
+	measure 'EBITDA Margin (ytd) vs budget color' = VAR t = LEFT([EBITDA Margin (ytd) vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: b27c3341-858b-43b1-b3f8-225e75100bc8
+
+	/// Conditional-formatting colour for the gross margin context line: green when above budget margin, red when below.
+	measure 'Gross Margin (ytd) vs budget color' = VAR t = LEFT([Gross Margin (ytd) vs budget label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 846ea259-6525-4c3d-bbb0-4c1a18c6a250
+
+	/// Conditional-formatting colour for the total cost context line. Inverted: spending above budget (up arrow) is red, below budget is green.
+	measure 'Total Costs (ytd) vs budget color' = VAR t = LEFT([Total Costs (ytd) vs budget label], 1) RETURN IF(t = "▲", "#D64545", IF(t = "▼", "#1E9E6A", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: db0a0b90-7c49-4417-af71-87a5d2b8dd24
+
+	/// Colour for the forecast revenue context line: green when growth is positive versus the last 12 months, red when negative.
+	measure 'Revenue (forecast horizon) vs actual color' = VAR t = LEFT([Revenue (forecast horizon) vs actual label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 9f32f7ec-45c8-4dd7-9b22-587455d9afdc
+
+	/// Colour for the forecast EBITDA context line: green when higher than the last 12 months, red when lower.
+	measure 'EBITDA (forecast horizon) vs actual color' = VAR t = LEFT([EBITDA (forecast horizon) vs actual label], 1) RETURN IF(t = "▲", "#1E9E6A", IF(t = "▼", "#D64545", "#667085"))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 962e2f76-ad1e-488a-8a72-10fe840b7d4e
+
+	/// Colour for cost variance to budget bars: red for overspend, green for underspend, grey for none.
+	measure 'Cost variance color (ytd)' = VAR v = [Total Costs variance to budget (ytd)] RETURN IF(ISBLANK(v), "#667085", IF(v > 0, "#D64545", IF(v < 0, "#1E9E6A", "#667085")))
+		formatString: @
+		isHidden
+		displayFolder: Colors
+		lineageTag: 01faa748-77ee-4558-a75a-4d90111a1035
+
+	/// Scenario driver (input to the synthetic forecast): new-business ARR intensity relative to the Base case.
+	measure 'Assumption: new business vs Base' = SWITCH(SELECTEDVALUE('Scenario'[Scenario Case]), "Base", 0, "Upside", 0.15, "Downside", -0.25)
+		formatString: +0%;-0%;0%
+		displayFolder: Scenario assumptions
+		lineageTag: e337af41-a6fa-4707-ac9f-ff979a477336
+
+	/// Scenario driver: expansion ARR rate relative to the Base case.
+	measure 'Assumption: expansion vs Base' = SWITCH(SELECTEDVALUE('Scenario'[Scenario Case]), "Base", 0, "Upside", 0.12, "Downside", -0.12)
+		formatString: +0%;-0%;0%
+		displayFolder: Scenario assumptions
+		lineageTag: deb5e135-8bbf-4c27-bf37-52449aa460ce
+
+	/// Scenario driver: churn rate relative to the Base case (negative = lower churn).
+	measure 'Assumption: churn vs Base' = SWITCH(SELECTEDVALUE('Scenario'[Scenario Case]), "Base", 0, "Upside", -0.17, "Downside", 0.27)
+		formatString: +0%;-0%;0%
+		displayFolder: Scenario assumptions
+		lineageTag: ca7116e1-1b1c-467f-940a-1d73df781a42
+
+	/// Forecast-horizon EBITDA of the case minus the Base case EBITDA (an incremental difference: 0 for Base, positive for Upside, negative for Downside). The Base figure ignores whichever scenario row or slicer is in context.
+	measure 'EBITDA (forecast horizon) vs Base' = VAR base = CALCULATE([EBITDA (forecast horizon)], REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Case] = "Base") RETURN IF(ISBLANK([EBITDA (forecast horizon)]), BLANK(), [EBITDA (forecast horizon)] - base)
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Outlook
+		lineageTag: 1b150d2a-8a17-45ac-bf9c-cb0e7c480320
+
+	/// Forecast-horizon revenue expressed in EUR millions, for matrices where display units cannot be applied.
+	measure 'Revenue (forecast horizon) (EUR M)' = DIVIDE([Revenue (forecast horizon)], 1000000)
+		formatString: €0.0"M"
+		displayFolder: Outlook
+		lineageTag: daf2b542-b098-4d8f-9b48-f5a13660b110
+
+	/// Forecast-horizon EBITDA expressed in EUR millions.
+	measure 'EBITDA (forecast horizon) (EUR M)' = DIVIDE([EBITDA (forecast horizon)], 1000000)
+		formatString: €0.00"M"
+		displayFolder: Outlook
+		lineageTag: f7a9c592-49b4-4655-82d4-d57ac57500a5
+
+	/// Forecast-horizon EBITDA of the case minus the Base case, in EUR millions.
+	measure 'EBITDA (forecast horizon) vs Base (EUR M)' = DIVIDE([EBITDA (forecast horizon) vs Base], 1000000)
+		formatString: +€0.00"M";-€0.00"M";€0.00"M"
+		displayFolder: Outlook
+		lineageTag: b8721f7b-b0b2-4a9a-b002-77da52f399c9
+
+	/// Sensitivity-grid EBITDA in EUR millions (blank outside the grid cells).
+	measure 'EBITDA (sensitivity) (EUR M)' = DIVIDE([EBITDA (sensitivity)], 1000000)
+		formatString: €0.00"M"
+		displayFolder: Sensitivity
+		lineageTag: 9a6105f0-c838-4cfa-b088-f9da846bb068
+
+	/// Rolling 12-month EBITDA divided by rolling 12-month revenue over the same matching window, across actual and forecast months.
+	measure 'EBITDA Margin (outlook r12m) (%)' = DIVIDE([EBITDA (outlook r12m)], [Revenue (outlook r12m)])
+		formatString: 0.0%
+		displayFolder: Outlook
+		lineageTag: 8945cc2e-b094-4fcf-8e45-b2b662423065
+
+	/// Rolling 12-month EBITDA in EUR (the column height) whose dynamic format string prints the matching EBITDA margin R12M (EBITDA R12M / revenue R12M) as the data label. Use only as a labelled chart series; use EBITDA (outlook r12m) for amounts.
+	measure 'EBITDA R12M (with margin label)' = [EBITDA (outlook r12m)]
+		displayFolder: Outlook
+		lineageTag: c576ee6b-8ed2-44d3-aa01-6b76b47ae688
+
+		formatStringDefinition = IF(ISBLANK([EBITDA Margin (outlook r12m) (%)]), "0", """" & FORMAT([EBITDA Margin (outlook r12m) (%)], "0.0%") & """")
+
+	/// Fiscal year (as the year it ends in) chosen for the full-year outlook; the fiscal year of the last actual month when none is chosen.
+	measure 'Outlook FY Sort' = VAR asof = [Last Actual Date] RETURN SELECTEDVALUE('FY Selector'[Fiscal Year Sort], CALCULATE(MAX('Date'[Fiscal Year Sort]), ALL('Date'), 'Date'[Date] = asof))
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: dd135cae-db83-4414-9907-0426361ddcb3
+
+	/// First day of the outlook fiscal year.
+	measure 'Outlook FY Start' = DATE([Outlook FY Sort] - 1, 10, 1)
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 37a1650c-1456-4dcc-8291-b2da223d2fda
+
+	/// Last day of the outlook fiscal year.
+	measure 'Outlook FY End' = DATE([Outlook FY Sort], 9, 30)
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: f3ca6be6-b0a8-49d4-8f38-93304d88f766
+
+	/// Title text for the full-year outlook, for example FY27 · Oct 2026 to Sep 2027.
+	measure 'Outlook FY Label' = "FY" & FORMAT(MOD([Outlook FY Sort], 100), "00") & " · Oct " & ([Outlook FY Sort] - 1) & " to Sep " & [Outlook FY Sort]
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 675fe6ec-d108-4c33-a20b-e3ee705c5f61
+
+	/// Title of the full-year outlook pages.
+	measure 'Outlook Panel Title' = "Full-year outlook vs budget · " & [Outlook FY Label] & " · based on " & [Outlook Source Name]
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 7e7d28c6-94c7-4565-b198-e8c47f2eee1e
+
+	/// Source of the outlook: the source chosen in the Forecast source slicer, otherwise the latest official version.
+	measure 'Outlook Source Key' = SELECTEDVALUE('Outlook Source'[Source Key], [FYO Default Source Key])
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fd0d4054-a662-42a7-9d96-0c466591ab7e
+
+	/// Name of the source of the outlook (the latest official version is marked).
+	measure 'Outlook Source Name' = VAR k = [Outlook Source Key] RETURN IF(k = 3, "System Base", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], k)) & IF(k = [FYO Default Source Key], " (latest official)", "")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 6e063547-398e-4e97-840f-2d81207c4eda
+
+	/// Last day of the chosen fiscal year that already has an actual.
+	measure 'FYO Through' = MIN([Outlook FY End], [Last Actual Date])
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0837c830-d720-4ce8-8dc3-103d22cc145e
+
+	/// Months of the chosen fiscal year after the last actual month (they come from the forecast).
+	measure 'FYO Months Remaining' = IF([Last Actual Date] >= [Outlook FY End], 0, DATEDIFF([Last Actual Date], [Outlook FY End], MONTH))
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 725aed5e-8699-40ea-814e-1d6631f9e694
+
+	/// 1 when the source has a forecast for every remaining month of the chosen fiscal year (or none is needed), otherwise 0; the outlook is then blank. A version holds 12 contiguous forecast months after its as-of month.
+	measure 'FYO Covered' = VAR k = [Outlook Source Key] VAR need = [FYO Months Remaining] VAR fye = [Outlook FY End] VAR asof = IF(k = 3, [Last Actual Date], LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) RETURN IF(need = 0 || k = 3, 1, IF(NOT ISBLANK(asof) && asof <= [Last Actual Date] && EOMONTH(asof, 12) >= fye, 1, 0))
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: ce636ce7-6319-4e70-95eb-4ea2f38dd0c7
+
+	/// Note under the title: where the remaining forecast comes from, or why the outlook is blank.
+	measure 'FYO Source Note' = IF([FYO Covered] = 1, [Outlook Source Name] & " supplies the forecast for the " & [FYO Months Remaining] & " remaining month(s) of the fiscal year. " & IF([Outlook Source Key] = 3, "The latest official forecast is shown as a reference.", "System Base is shown as a reference."), [Outlook Source Name] & " does not cover every remaining month of the fiscal year: the outlook is left blank.")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 0299fc9d-0014-4236-8a71-44909851e334
+
+	/// Label of the fiscal year before the chosen one, for example FY26.
+	measure 'FYO Prior FY Label' = "FY" & FORMAT(MOD([Outlook FY Sort] - 1, 100), "00")
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 82a239a3-8359-45d4-9451-de212fc13bc8
+
+	/// Revenue: actual from the start of the chosen fiscal year to the last actual month.
+	measure 'FYO Revenue Actual YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 721a35f0-4a46-4cc9-b273-ec9410d4a170
+
+	/// Revenue: budget of the same months (fiscal year to date).
+	measure 'FYO Revenue Budget YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 3340482d-2d89-4abe-ae42-ae37f8544e7c
+
+	/// Revenue: forecast of the source for the months of the fiscal year after the last actual month.
+	measure 'FYO Revenue Remaining' = VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) RETURN IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fbe05320-ec66-4ddb-8e2d-92c503fc8660
+
+	/// Revenue: full-year outlook = actual to date + remaining forecast.
+	measure 'FYO Revenue Outlook' = VAR a = [FYO Revenue Actual YTD] VAR r = [FYO Revenue Remaining] RETURN IF(ISBLANK(r), BLANK(), a + r)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1c0865c8-e6e0-4045-b86c-bd0bf969bdb7
+
+	/// Revenue: the FULL fiscal-year budget (uncapped).
+	measure 'FYO Revenue Budget FY' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 972d41d6-3155-4367-8231-9f5163f079a6
+
+	/// Revenue: actual of the fiscal year before the chosen one.
+	measure 'FYO Revenue Prior FY' = VAR fys = EDATE([Outlook FY Start], -12) VAR fye = EDATE([Outlook FY End], -12) RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 6324a1b0-a2bf-4a8c-bf1f-349e6118f19a
+
+	/// Cost of Goods Sold: actual from the start of the chosen fiscal year to the last actual month.
+	measure 'FYO COGS Actual YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 632f1801-00e1-4f9a-903a-8b07610f72de
+
+	/// Cost of Goods Sold: budget of the same months (fiscal year to date).
+	measure 'FYO COGS Budget YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: e4171770-b8f8-4ce4-aff9-8b29e4cf6405
+
+	/// Cost of Goods Sold: forecast of the source for the months of the fiscal year after the last actual month.
+	measure 'FYO COGS Remaining' = VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) RETURN IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b6d8c6d0-0c4c-4af8-b8d5-319967aa9e77
+
+	/// Cost of Goods Sold: full-year outlook = actual to date + remaining forecast.
+	measure 'FYO COGS Outlook' = VAR a = [FYO COGS Actual YTD] VAR r = [FYO COGS Remaining] RETURN IF(ISBLANK(r), BLANK(), a + r)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 8d0578cd-5c9b-4356-8ff5-048a84f38459
+
+	/// Cost of Goods Sold: the FULL fiscal-year budget (uncapped).
+	measure 'FYO COGS Budget FY' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fb8cfa60-897e-4ca0-a613-391d8174587f
+
+	/// Cost of Goods Sold: actual of the fiscal year before the chosen one.
+	measure 'FYO COGS Prior FY' = VAR fys = EDATE([Outlook FY Start], -12) VAR fye = EDATE([Outlook FY End], -12) RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: f2f3b369-f18a-4441-b2cf-13f8d7e2574e
+
+	/// Sales & Marketing: actual from the start of the chosen fiscal year to the last actual month.
+	measure 'FYO S&M Actual YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 017ec21f-6f45-4347-83e0-75fc0f6011af
+
+	/// Sales & Marketing: budget of the same months (fiscal year to date).
+	measure 'FYO S&M Budget YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 55efd8b7-4a84-4236-8f4d-74bc9ead56fc
+
+	/// Sales & Marketing: forecast of the source for the months of the fiscal year after the last actual month.
+	measure 'FYO S&M Remaining' = VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) RETURN IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b0068738-4f09-4bc2-9d89-1fcdd6257f2f
+
+	/// Sales & Marketing: full-year outlook = actual to date + remaining forecast.
+	measure 'FYO S&M Outlook' = VAR a = [FYO S&M Actual YTD] VAR r = [FYO S&M Remaining] RETURN IF(ISBLANK(r), BLANK(), a + r)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 6f0dc5b0-e609-4864-8ec1-8ebc873f748d
+
+	/// Sales & Marketing: the FULL fiscal-year budget (uncapped).
+	measure 'FYO S&M Budget FY' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 60fbdb9f-bcdc-4739-87e6-10e3193b443b
+
+	/// Sales & Marketing: actual of the fiscal year before the chosen one.
+	measure 'FYO S&M Prior FY' = VAR fys = EDATE([Outlook FY Start], -12) VAR fye = EDATE([Outlook FY End], -12) RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fe3fdc46-b954-4d80-9c05-d90c0ac33019
+
+	/// Research & Development: actual from the start of the chosen fiscal year to the last actual month.
+	measure 'FYO R&D Actual YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 54d77663-f528-4814-9da8-5572bf93bf86
+
+	/// Research & Development: budget of the same months (fiscal year to date).
+	measure 'FYO R&D Budget YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0930adae-8ecd-4643-a606-ba1b0fc5f100
+
+	/// Research & Development: forecast of the source for the months of the fiscal year after the last actual month.
+	measure 'FYO R&D Remaining' = VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) RETURN IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 4c39719d-bfda-44c5-bbd2-972301d8a6cf
+
+	/// Research & Development: full-year outlook = actual to date + remaining forecast.
+	measure 'FYO R&D Outlook' = VAR a = [FYO R&D Actual YTD] VAR r = [FYO R&D Remaining] RETURN IF(ISBLANK(r), BLANK(), a + r)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c5777c44-0d2e-4aff-ac91-1600fbcdbc70
+
+	/// Research & Development: the FULL fiscal-year budget (uncapped).
+	measure 'FYO R&D Budget FY' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 37ffa3af-456d-443d-9d8d-eab2c50bf2d6
+
+	/// Research & Development: actual of the fiscal year before the chosen one.
+	measure 'FYO R&D Prior FY' = VAR fys = EDATE([Outlook FY Start], -12) VAR fye = EDATE([Outlook FY End], -12) RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 9a74cb58-a47d-4e63-82a3-b5b3887951e9
+
+	/// General & Administrative: actual from the start of the chosen fiscal year to the last actual month.
+	measure 'FYO G&A Actual YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: f48e4002-0855-410f-b987-4a2172803adf
+
+	/// General & Administrative: budget of the same months (fiscal year to date).
+	measure 'FYO G&A Budget YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: da9d9721-6252-4c20-aaaf-8f24a97c308e
+
+	/// General & Administrative: forecast of the source for the months of the fiscal year after the last actual month.
+	measure 'FYO G&A Remaining' = VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) RETURN IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: a11c99c3-6a2d-49d8-9590-8ba9ff59fa52
+
+	/// General & Administrative: full-year outlook = actual to date + remaining forecast.
+	measure 'FYO G&A Outlook' = VAR a = [FYO G&A Actual YTD] VAR r = [FYO G&A Remaining] RETURN IF(ISBLANK(r), BLANK(), a + r)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 076d270d-8157-487f-9387-ade5ddc81fd1
+
+	/// General & Administrative: the FULL fiscal-year budget (uncapped).
+	measure 'FYO G&A Budget FY' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 8c9075ee-e476-464d-8323-b8f6853637b1
+
+	/// General & Administrative: actual of the fiscal year before the chosen one.
+	measure 'FYO G&A Prior FY' = VAR fys = EDATE([Outlook FY Start], -12) VAR fye = EDATE([Outlook FY End], -12) RETURN CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0d626dad-0107-4917-8ed8-46fa36f82512
+
+	/// Full-year EBITDA outlook (revenue minus all costs of the five groups).
+	measure 'FYO EBITDA Outlook' = VAR r = [FYO Revenue Outlook] VAR c = [FYO Costs Outlook] RETURN IF(ISBLANK(r) || ISBLANK(c), BLANK(), r - c)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 23989b54-60be-451c-806a-bcc366305655
+
+	/// Full-year EBITDA budget.
+	measure 'FYO EBITDA Budget FY' = VAR r = [FYO Revenue Budget FY] VAR c = [FYO Costs Budget FY] RETURN IF(ISBLANK(r) || ISBLANK(c), BLANK(), r - c)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 9426b870-1789-44f3-93b8-6cb2b2467650
+
+	/// EBITDA of the previous fiscal year.
+	measure 'FYO EBITDA Prior FY' = VAR r = [FYO Revenue Prior FY] VAR c = [FYO Costs Prior FY] RETURN IF(ISBLANK(r) || ISBLANK(c), BLANK(), r - c)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b5dee2b8-ea69-4763-96be-d8253042184b
+
+	/// Closing ARR at the end of the fiscal year: the actual when the year has ended, otherwise the source's forecast balance moved onto the actual position of the last actual month (actual ARR plus the source's forecast movements for the remaining months).
+	measure 'FYO ARR Outlook' = VAR fye = [Outlook FY End] VAR k = [Outlook Source Key] RETURN IF([FYO Months Remaining] = 0, CALCULATE([ARR], 'Date'[Date] = fye), IF([FYO Covered] = 1, CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = fye) + [FYO ARR Drift]))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 3858a744-f0a2-48a2-98a0-ac0ff3df2bce
+
+	/// Budgeted closing ARR at the end of the fiscal year.
+	measure 'FYO ARR Budget FY' = VAR fye = [Outlook FY End] RETURN CALCULATE([ARR (budget)], 'Date'[Date] = fye)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: daf921a1-af66-4eac-87bc-66ba2169dd43
+
+	/// Actual closing ARR at the end of the previous fiscal year.
+	measure 'FYO ARR Prior FY' = VAR pf = EDATE([Outlook FY End], -12) RETURN CALCULATE([ARR], 'Date'[Date] = pf)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 336757e4-40ad-4848-b2e1-792a5e6be7fe
+
+	/// Closing cash at the end of the fiscal year: the actual when the year has ended, otherwise the source's forecast balance moved onto the actual position of the last actual month (actual cash plus the source's forecast cash flows for the remaining months).
+	measure 'FYO Cash Outlook' = VAR fye = [Outlook FY End] VAR k = [Outlook Source Key] RETURN IF([FYO Months Remaining] = 0, CALCULATE([Cash Balance], 'Date'[Date] = fye), IF([FYO Covered] = 1, CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = fye) + [FYO Cash Drift]))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 9d87f472-20e5-4a7d-b730-b9561a1f5cd6
+
+	/// Budgeted closing cash at the end of the fiscal year.
+	measure 'FYO Cash Budget FY' = VAR fye = [Outlook FY End] RETURN CALCULATE([Cash Balance (budget)], 'Date'[Date] = fye)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7ba491e7-3b0e-425a-9ca7-8dd80ef654e2
+
+	/// Actual closing cash at the end of the previous fiscal year.
+	measure 'FYO Cash Prior FY' = VAR pf = EDATE([Outlook FY End], -12) RETURN CALCULATE([Cash Balance], 'Date'[Date] = pf)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 01a75bd4-c1dc-4c50-ade1-513d3717e882
+
+	/// Revenue: outlook minus the full-year budget.
+	measure 'FYO Revenue Gap' = IF(ISBLANK([FYO Revenue Outlook]) || ISBLANK([FYO Revenue Budget FY]), BLANK(), [FYO Revenue Outlook] - [FYO Revenue Budget FY])
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: ed411a94-ba72-43d5-8546-81bd62e967ab
+
+	/// Revenue: gap to budget in percent of the budget.
+	measure 'FYO Revenue Gap %' = DIVIDE([FYO Revenue Gap], ABS([FYO Revenue Budget FY]))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: be4ad276-765b-433f-91f6-3ab5eeb91810
+
+	/// Revenue: outlook against the previous fiscal year in percent.
+	measure 'FYO Revenue vs PY %' = IF(ISBLANK([FYO Revenue Outlook]) || ISBLANK([FYO Revenue Prior FY]), BLANK(), DIVIDE([FYO Revenue Outlook] - [FYO Revenue Prior FY], ABS([FYO Revenue Prior FY])))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7064ded2-7354-4af1-ad0a-b1ab269c9693
+
+	/// Tile line: Revenue outlook against the full-year budget in euro million and percent; says so when the source has no outlook.
+	measure 'FYO Revenue Gap Text' = VAR o = [FYO Revenue Outlook] VAR b = [FYO Revenue Budget FY] VAR g = o - b RETURN IF(ISBLANK(o) || ISBLANK(b), "outlook not available from this source", FORMAT(g / 1000000, "+€#,##0.0""M"";-€#,##0.0""M"";€0.0""M""") & " (" & FORMAT(DIVIDE(g, ABS(b)), "+0.0%;-0.0%;0.0%") & ") vs budget")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: df26f3a4-2928-4267-b198-e93225089fad
+
+	/// Tile line: Revenue outlook against the previous fiscal year; when the source has no outlook the prior-year value is still shown.
+	measure 'FYO Revenue PY Text' = VAR o = [FYO Revenue Outlook] VAR p = [FYO Revenue Prior FY] RETURN IF(ISBLANK(p), "no previous year", IF(ISBLANK(o), [FYO Prior FY Label] & " actual: " & FORMAT(p / 1000000, "€#,##0.0") & "M", FORMAT(DIVIDE(o - p, ABS(p)), "+0.0%;-0.0%;0.0%") & " vs " & [FYO Prior FY Label]))
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 27d440fa-87d0-4dbe-8397-c69da10d8a1c
+
+	/// Green when the outlook is at or above budget, red below.
+	measure 'FYO Revenue Gap color' = VAR g = [FYO Revenue Gap] RETURN IF(ISBLANK(g), "#667085", IF(g >= 0, "#1E9E6A", "#D64545"))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 887f7529-7fed-4d0a-8ee4-0d3817e6e4dd
+
+	/// EBITDA: outlook minus the full-year budget.
+	measure 'FYO EBITDA Gap' = IF(ISBLANK([FYO EBITDA Outlook]) || ISBLANK([FYO EBITDA Budget FY]), BLANK(), [FYO EBITDA Outlook] - [FYO EBITDA Budget FY])
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b649dec2-77b5-4bab-8619-bfc2d91ca0db
+
+	/// EBITDA: gap to budget in percent of the budget.
+	measure 'FYO EBITDA Gap %' = DIVIDE([FYO EBITDA Gap], ABS([FYO EBITDA Budget FY]))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 4f44532e-57bf-440b-a84d-e6630850a0c5
+
+	/// EBITDA: outlook against the previous fiscal year in percent.
+	measure 'FYO EBITDA vs PY %' = IF(ISBLANK([FYO EBITDA Outlook]) || ISBLANK([FYO EBITDA Prior FY]), BLANK(), DIVIDE([FYO EBITDA Outlook] - [FYO EBITDA Prior FY], ABS([FYO EBITDA Prior FY])))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 9a910eba-5f95-41a9-9fe6-80b4ee191ffa
+
+	/// Tile line: EBITDA outlook against the full-year budget in euro million and percent; says so when the source has no outlook.
+	measure 'FYO EBITDA Gap Text' = VAR o = [FYO EBITDA Outlook] VAR b = [FYO EBITDA Budget FY] VAR g = o - b RETURN IF(ISBLANK(o) || ISBLANK(b), "outlook not available from this source", FORMAT(g / 1000000, "+€#,##0.00""M"";-€#,##0.00""M"";€0.00""M""") & " (" & FORMAT(DIVIDE(g, ABS(b)), "+0.0%;-0.0%;0.0%") & ") vs budget")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 9f6a1c7c-9d86-4147-9fe5-7b56ac3105f0
+
+	/// Tile line: EBITDA outlook against the previous fiscal year; when the source has no outlook the prior-year value is still shown.
+	measure 'FYO EBITDA PY Text' = VAR o = [FYO EBITDA Outlook] VAR p = [FYO EBITDA Prior FY] RETURN IF(ISBLANK(p), "no previous year", IF(ISBLANK(o), [FYO Prior FY Label] & " actual: " & FORMAT(p / 1000000, "€#,##0.00") & "M", FORMAT(DIVIDE(o - p, ABS(p)), "+0.0%;-0.0%;0.0%") & " vs " & [FYO Prior FY Label]))
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 38408196-0eb2-4aa3-925a-4accc7a40c12
+
+	/// Green when the outlook is at or above budget, red below.
+	measure 'FYO EBITDA Gap color' = VAR g = [FYO EBITDA Gap] RETURN IF(ISBLANK(g), "#667085", IF(g >= 0, "#1E9E6A", "#D64545"))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 99193be3-4d55-49f5-a618-6cffc52e9597
+
+	/// ARR: outlook minus the full-year budget.
+	measure 'FYO ARR Gap' = IF(ISBLANK([FYO ARR Outlook]) || ISBLANK([FYO ARR Budget FY]), BLANK(), [FYO ARR Outlook] - [FYO ARR Budget FY])
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1c588cfb-b022-4538-8556-0a9bf73fbeed
+
+	/// ARR: gap to budget in percent of the budget.
+	measure 'FYO ARR Gap %' = DIVIDE([FYO ARR Gap], ABS([FYO ARR Budget FY]))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 2b55d6f8-5fc5-4306-b98c-47c7b5ea0800
+
+	/// ARR: outlook against the previous fiscal year in percent.
+	measure 'FYO ARR vs PY %' = IF(ISBLANK([FYO ARR Outlook]) || ISBLANK([FYO ARR Prior FY]), BLANK(), DIVIDE([FYO ARR Outlook] - [FYO ARR Prior FY], ABS([FYO ARR Prior FY])))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: e6c57eb5-8e23-49b2-ab10-bc0e8a898f88
+
+	/// Tile line: ARR outlook against the full-year budget in euro million and percent; says so when the source has no outlook.
+	measure 'FYO ARR Gap Text' = VAR o = [FYO ARR Outlook] VAR b = [FYO ARR Budget FY] VAR g = o - b RETURN IF(ISBLANK(o) || ISBLANK(b), "outlook not available from this source", FORMAT(g / 1000000, "+€#,##0.0""M"";-€#,##0.0""M"";€0.0""M""") & " (" & FORMAT(DIVIDE(g, ABS(b)), "+0.0%;-0.0%;0.0%") & ") vs budget")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 47eef90a-e950-4427-8245-2ed90d569e36
+
+	/// Tile line: ARR outlook against the previous fiscal year; when the source has no outlook the prior-year value is still shown.
+	measure 'FYO ARR PY Text' = VAR o = [FYO ARR Outlook] VAR p = [FYO ARR Prior FY] RETURN IF(ISBLANK(p), "no previous year", IF(ISBLANK(o), [FYO Prior FY Label] & " actual: " & FORMAT(p / 1000000, "€#,##0.0") & "M", FORMAT(DIVIDE(o - p, ABS(p)), "+0.0%;-0.0%;0.0%") & " vs " & [FYO Prior FY Label]))
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 82c20f0a-a49c-41df-a9ec-8aae219b85c9
+
+	/// Green when the outlook is at or above budget, red below.
+	measure 'FYO ARR Gap color' = VAR g = [FYO ARR Gap] RETURN IF(ISBLANK(g), "#667085", IF(g >= 0, "#1E9E6A", "#D64545"))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 3e430f32-8026-4f35-8515-525218c7d92c
+
+	/// Cash: outlook minus the full-year budget.
+	measure 'FYO Cash Gap' = IF(ISBLANK([FYO Cash Outlook]) || ISBLANK([FYO Cash Budget FY]), BLANK(), [FYO Cash Outlook] - [FYO Cash Budget FY])
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 2d7439df-d0af-4968-ad3b-d3c907568b44
+
+	/// Cash: gap to budget in percent of the budget.
+	measure 'FYO Cash Gap %' = DIVIDE([FYO Cash Gap], ABS([FYO Cash Budget FY]))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: f320185b-afec-4fe6-88ed-440d39e44975
+
+	/// Cash: outlook against the previous fiscal year in percent.
+	measure 'FYO Cash vs PY %' = IF(ISBLANK([FYO Cash Outlook]) || ISBLANK([FYO Cash Prior FY]), BLANK(), DIVIDE([FYO Cash Outlook] - [FYO Cash Prior FY], ABS([FYO Cash Prior FY])))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 5ce397c6-a772-4ba8-8641-ea39ac41b1e9
+
+	/// Tile line: Cash outlook against the full-year budget in euro million and percent; says so when the source has no outlook.
+	measure 'FYO Cash Gap Text' = VAR o = [FYO Cash Outlook] VAR b = [FYO Cash Budget FY] VAR g = o - b RETURN IF(ISBLANK(o) || ISBLANK(b), "outlook not available from this source", FORMAT(g / 1000000, "+€#,##0.0""M"";-€#,##0.0""M"";€0.0""M""") & " (" & FORMAT(DIVIDE(g, ABS(b)), "+0.0%;-0.0%;0.0%") & ") vs budget")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 4ed6ea40-5618-4576-bb33-bf3e8c8fdfdb
+
+	/// Tile line: Cash outlook against the previous fiscal year; when the source has no outlook the prior-year value is still shown.
+	measure 'FYO Cash PY Text' = VAR o = [FYO Cash Outlook] VAR p = [FYO Cash Prior FY] RETURN IF(ISBLANK(p), "no previous year", IF(ISBLANK(o), [FYO Prior FY Label] & " actual: " & FORMAT(p / 1000000, "€#,##0.0") & "M", FORMAT(DIVIDE(o - p, ABS(p)), "+0.0%;-0.0%;0.0%") & " vs " & [FYO Prior FY Label]))
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 9653d31f-8b7f-46e5-b1fa-b5bcb59eef57
+
+	/// Green when the outlook is at or above budget, red below.
+	measure 'FYO Cash Gap color' = VAR g = [FYO Cash Gap] RETURN IF(ISBLANK(g), "#667085", IF(g >= 0, "#1E9E6A", "#D64545"))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 4835930f-e959-49fd-9a25-b0019bdc3686
+
+	/// EBITDA bridge: the two end bars (budget EBITDA and outlook EBITDA). Blank when the source has no outlook.
+	measure 'FYO Bridge Total' = VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR ro = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR co = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR so = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR rdo = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR go = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR br = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR bc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR bs = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)) VAR bd = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)) VAR bg = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)) VAR l0 = br - (bc + bs + bd + bg) VAR g1 = ro - br VAR g2 = bc - co VAR g3 = bs - so VAR g4 = bd - rdo VAR g5 = bg - go VAR l1 = l0 + g1 VAR l2 = l1 + g2 VAR l3 = l2 + g3 VAR l4 = l3 + g4 VAR l5 = l4 + g5 VAR st = SELECTEDVALUE('EBITDA Bridge Step'[EBITDA Bridge Step]) RETURN IF(ISBLANK(ro) || ISBLANK(co) || ISBLANK(so) || ISBLANK(rdo) || ISBLANK(go), BLANK(), SWITCH(st, "FY budget EBITDA", l0, "Outlook EBITDA", l5))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: 61df5714-93b0-4230-9496-61c01802da02
+
+	/// EBITDA bridge: invisible base under the floating gap bars.
+	measure 'FYO Bridge Base' = VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR ro = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR co = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR so = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR rdo = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR go = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR br = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR bc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR bs = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)) VAR bd = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)) VAR bg = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)) VAR l0 = br - (bc + bs + bd + bg) VAR g1 = ro - br VAR g2 = bc - co VAR g3 = bs - so VAR g4 = bd - rdo VAR g5 = bg - go VAR l1 = l0 + g1 VAR l2 = l1 + g2 VAR l3 = l2 + g3 VAR l4 = l3 + g4 VAR l5 = l4 + g5 VAR st = SELECTEDVALUE('EBITDA Bridge Step'[EBITDA Bridge Step]) RETURN IF(ISBLANK(ro) || ISBLANK(co) || ISBLANK(so) || ISBLANK(rdo) || ISBLANK(go), BLANK(), SWITCH(st, "Revenue", MIN(l0, l1), "COGS", MIN(l1, l2), "Sales & Marketing", MIN(l2, l3), "R&D", MIN(l3, l4), "G&A", MIN(l4, l5)))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b14ea3ac-7db7-4904-a932-ca0845d07027
+
+	/// EBITDA bridge: a gap that raises EBITDA above budget (green).
+	measure 'FYO Bridge Increase' = VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR ro = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR co = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR so = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR rdo = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR go = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR br = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR bc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR bs = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)) VAR bd = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)) VAR bg = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)) VAR l0 = br - (bc + bs + bd + bg) VAR g1 = ro - br VAR g2 = bc - co VAR g3 = bs - so VAR g4 = bd - rdo VAR g5 = bg - go VAR l1 = l0 + g1 VAR l2 = l1 + g2 VAR l3 = l2 + g3 VAR l4 = l3 + g4 VAR l5 = l4 + g5 VAR st = SELECTEDVALUE('EBITDA Bridge Step'[EBITDA Bridge Step]) RETURN IF(ISBLANK(ro) || ISBLANK(co) || ISBLANK(so) || ISBLANK(rdo) || ISBLANK(go), BLANK(), SWITCH(st, "Revenue", MAX(g1, 0), "COGS", MAX(g2, 0), "Sales & Marketing", MAX(g3, 0), "R&D", MAX(g4, 0), "G&A", MAX(g5, 0)))
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Full-year outlook
+		lineageTag: 660d423c-85c2-4e06-a84b-c50432c1cf32
+
+	/// EBITDA bridge: a gap that lowers EBITDA below budget (red), shown as a positive bar height.
+	measure 'FYO Bridge Decrease' = VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR ro = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR co = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR so = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR rdo = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR go = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR br = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR bc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR bs = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)) VAR bd = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)) VAR bg = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)) VAR l0 = br - (bc + bs + bd + bg) VAR g1 = ro - br VAR g2 = bc - co VAR g3 = bs - so VAR g4 = bd - rdo VAR g5 = bg - go VAR l1 = l0 + g1 VAR l2 = l1 + g2 VAR l3 = l2 + g3 VAR l4 = l3 + g4 VAR l5 = l4 + g5 VAR st = SELECTEDVALUE('EBITDA Bridge Step'[EBITDA Bridge Step]) RETURN IF(ISBLANK(ro) || ISBLANK(co) || ISBLANK(so) || ISBLANK(rdo) || ISBLANK(go), BLANK(), SWITCH(st, "Revenue", MAX(-g1, 0), "COGS", MAX(-g2, 0), "Sales & Marketing", MAX(-g3, 0), "R&D", MAX(-g4, 0), "G&A", MAX(-g5, 0)))
+		formatString: -€#,##0;-€#,##0;€0
+		displayFolder: Full-year outlook
+		lineageTag: 5f0cd000-5686-4462-bbd8-d4995241015a
+
+	/// EBITDA bridge control: the last level minus the outlook EBITDA (must be 0).
+	measure 'FYO Bridge Check' = VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR ro = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR co = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR so = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR rdo = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR go = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR br = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR bc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR bs = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)) VAR bd = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)) VAR bg = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)) VAR l0 = br - (bc + bs + bd + bg) VAR g1 = ro - br VAR g2 = bc - co VAR g3 = bs - so VAR g4 = bd - rdo VAR g5 = bg - go VAR l1 = l0 + g1 VAR l2 = l1 + g2 VAR l3 = l2 + g3 VAR l4 = l3 + g4 VAR l5 = l4 + g5 VAR st = SELECTEDVALUE('EBITDA Bridge Step'[EBITDA Bridge Step]) RETURN IF(ISBLANK(ro) || ISBLANK(co) || ISBLANK(so) || ISBLANK(rdo) || ISBLANK(go), BLANK(), l5 - (ro - (co + so + rdo + go)))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 8eaa547b-e05d-4ac2-8d0d-1934678807a2
+
+	/// ARR movement 'New business' over the fiscal year in the outlook (actual to date + remaining forecast); contraction and churn are negative.
+	measure 'FYO ARR New business Outlook' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) VAR a = CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR r = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), (a + r))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b988faab-8c1c-4ed7-a9e5-9f2fee3f08ca
+
+	/// ARR movement 'New business' over the fiscal year in the budget; contraction and churn are negative.
+	measure 'FYO ARR New business Budget' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: f7444783-5cfc-4c1c-bdc4-d7ecf430da1a
+
+	/// ARR movement 'Expansion' over the fiscal year in the outlook (actual to date + remaining forecast); contraction and churn are negative.
+	measure 'FYO ARR Expansion Outlook' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) VAR a = CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR r = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), (a + r))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: e3f57c2f-c6f9-4d65-a1f2-a424a292545b
+
+	/// ARR movement 'Expansion' over the fiscal year in the budget; contraction and churn are negative.
+	measure 'FYO ARR Expansion Budget' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 5f88f535-58fb-4222-8277-d1b50ef3a476
+
+	/// ARR movement 'Contraction' over the fiscal year in the outlook (actual to date + remaining forecast); contraction and churn are negative.
+	measure 'FYO ARR Contraction Outlook' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) VAR a = CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR r = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), -(a + r))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 3c217eea-18d1-47f5-8217-9bce72f22e66
+
+	/// ARR movement 'Contraction' over the fiscal year in the budget; contraction and churn are negative.
+	measure 'FYO ARR Contraction Budget' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN -CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b1da76cf-ee99-4b88-b7b4-1e322d63d79f
+
+	/// ARR movement 'Churn' over the fiscal year in the outlook (actual to date + remaining forecast); contraction and churn are negative.
+	measure 'FYO ARR Churn Outlook' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) VAR a = CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR r = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), -(a + r))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c424092e-62e8-42a1-85b0-f888c14823b4
+
+	/// ARR movement 'Churn' over the fiscal year in the budget; contraction and churn are negative.
+	measure 'FYO ARR Churn Budget' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN -CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: dd05cc00-fa79-42b6-b0d8-a9f2c30f9e6a
+
+	/// Actual closing ARR the day before the fiscal year starts.
+	measure 'FYO ARR Opening Outlook' = VAR o = EOMONTH([Outlook FY Start], -1) RETURN CALCULATE([ARR], 'Date'[Date] = o)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7530cf83-27ee-4d9b-a8fe-8cf38489f8de
+
+	/// Budgeted closing ARR the day before the fiscal year starts.
+	measure 'FYO ARR Opening Budget' = VAR o = EOMONTH([Outlook FY Start], -1) RETURN CALCULATE([ARR (budget)], 'Date'[Date] = o)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1beae28b-e7fd-4c95-88db-1b934ad938f8
+
+	/// ARR bridge control: opening + movements - closing (outlook; must be 0).
+	measure 'FYO ARR Check' = IF(ISBLANK([FYO ARR Outlook]), BLANK(), [FYO ARR Opening Outlook] + [FYO ARR New business Outlook] + [FYO ARR Expansion Outlook] + [FYO ARR Contraction Outlook] + [FYO ARR Churn Outlook] - [FYO ARR Outlook])
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b172b21b-0732-4114-8120-2aa23829d921
+
+	/// Amount of the source of the outlook over the selected dates (building block).
+	measure 'Outlook Amount' = VAR k = [Outlook Source Key] RETURN CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k)
+		formatString: #,##0.00
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 2b3243a0-a038-439c-aba7-4055a37185a4
+
+	/// Revenue of the source of the outlook.
+	measure 'Outlook Revenue' = CALCULATE([Outlook Amount], 'Account'[Account Group] = "Revenue")
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: f33c1732-1b15-4957-bdc6-e88454f64920
+
+	/// Costs of the source of the outlook.
+	measure 'Outlook Costs' = CALCULATE([Outlook Amount], 'Account'[Account Group] <> "Revenue")
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0c7666d2-1f8c-450f-92cf-f4e0244e1070
+
+	/// EBITDA of the source of the outlook.
+	measure 'Outlook EBITDA' = IF(ISBLANK([Outlook Revenue]), BLANK(), [Outlook Revenue] - [Outlook Costs])
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 8751553e-ed35-4439-9226-5974d797ac0a
+
+	/// Closing ARR of the source of the outlook.
+	measure 'Outlook ARR' = VAR k = [Outlook Source Key] VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c49f80e3-da15-4040-894e-057dd7cc9fb3
+
+	/// Closing cash of the source of the outlook.
+	measure 'Outlook Closing Cash' = VAR k = [Outlook Source Key] VAR d = MAX('Date'[Date]) RETURN CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = d)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: ba344ea2-6dc1-41cf-87c6-da7d2e989e37
+
+	/// Monthly phasing: actual of the chosen metric in the chosen fiscal year (solid columns).
+	measure 'FYO Phase Actual' = VAR d = MAX('Date'[Date]) VAR inFY = NOT ISBLANK(d) && d >= [Outlook FY Start] && d <= [Outlook FY End] RETURN IF(inFY && d <= [Last Actual Date], SWITCH([Chart Metric Name], "Revenue", [Revenue], "EBITDA", [EBITDA], "ARR", [ARR], "Cash", [Cash Balance]))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: c70a4d90-dad0-487f-baed-e0fd5a379092
+
+	/// Monthly phasing: forecast of the source for the months after the last actual month (lighter columns). ARR and cash balances start from the actual position of the last actual month.
+	measure 'FYO Phase Forecast' = VAR d = MAX('Date'[Date]) VAR inFY = NOT ISBLANK(d) && d >= [Outlook FY Start] && d <= [Outlook FY End] RETURN IF(inFY && d > [Last Actual Date] && [FYO Covered] = 1, SWITCH([Chart Metric Name], "Revenue", [Outlook Revenue], "EBITDA", [Outlook EBITDA], "ARR", [Outlook ARR] + [FYO ARR Drift], "Cash", [Outlook Closing Cash] + [FYO Cash Drift]))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: b1a9588f-63d7-4f22-8e20-f87b3dd60e3b
+
+	/// Monthly phasing: budget of the chosen metric (line).
+	measure 'FYO Phase Budget' = VAR d = MAX('Date'[Date]) VAR inFY = NOT ISBLANK(d) && d >= [Outlook FY Start] && d <= [Outlook FY End] RETURN IF(inFY, SWITCH([Chart Metric Name], "Revenue", [Revenue (budget)], "EBITDA", [EBITDA (budget)], "ARR", [ARR (budget)], "Cash", [Cash Balance (budget)]))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: fb4503a8-65ea-4cad-9951-d18429b83c1d
+
+	/// Actual or forecast of the month (building block of the cumulative line). ARR and cash balances start from the actual position of the last actual month.
+	measure 'FYO Phase Month Outlook' = VAR d = MAX('Date'[Date]) VAR inFY = NOT ISBLANK(d) && d >= [Outlook FY Start] && d <= [Outlook FY End] RETURN IF(inFY, IF(d <= [Last Actual Date], SWITCH([Chart Metric Name], "Revenue", [Revenue], "EBITDA", [EBITDA], "ARR", [ARR], "Cash", [Cash Balance]), IF([FYO Covered] = 1, SWITCH([Chart Metric Name], "Revenue", [Outlook Revenue], "EBITDA", [Outlook EBITDA], "ARR", [Outlook ARR] + [FYO ARR Drift], "Cash", [Outlook Closing Cash] + [FYO Cash Drift]))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0e370ccb-1c1a-4bdb-bceb-5054ca2520a1
+
+	/// Cumulative outlook from the start of the fiscal year (revenue and EBITDA only); building block of the cumulative gap.
+	measure 'FYO Phase Cum Outlook' = VAR mname = [Chart Metric Name] VAR d = MAX('Date'[Date]) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN IF(mname IN {"Revenue", "EBITDA"} && NOT ISBLANK(d) && d >= fys && d <= fye, VAR months = CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], fys, d)) VAR vals = ADDCOLUMNS(months, "v", VAR rd = 'Date'[Date] RETURN CALCULATE([FYO Phase Month Outlook], REMOVEFILTERS('Date'), 'Date'[Date] = rd)) RETURN IF(COUNTROWS(FILTER(vals, ISBLANK([v]))) > 0, BLANK(), SUMX(vals, [v])))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c2649dfb-ce61-436e-bbae-c80543f889c4
+
+	/// Cumulative budget from the start of the fiscal year (revenue and EBITDA only); building block of the cumulative gap.
+	measure 'FYO Phase Cum Budget' = VAR mname = [Chart Metric Name] VAR d = MAX('Date'[Date]) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN IF(mname IN {"Revenue", "EBITDA"} && NOT ISBLANK(d) && d >= fys && d <= fye, VAR months = CALCULATETABLE(VALUES('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Is Month End] = TRUE(), DATESBETWEEN('Date'[Date], fys, d)) VAR vals = ADDCOLUMNS(months, "v", VAR rd = 'Date'[Date] RETURN CALCULATE(SWITCH([Chart Metric Name], "Revenue", [Revenue (budget)], "EBITDA", [EBITDA (budget)], 0), REMOVEFILTERS('Date'), 'Date'[Date] = rd)) RETURN IF(COUNTROWS(FILTER(vals, ISBLANK([v]))) > 0, BLANK(), SUMX(vals, [v])))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0c7f34db-cc28-4669-ad90-8d9dff3ff791
+
+	/// Revenue implied for the chosen fiscal year by the source in the row, as published: actual through its as-of month + its forecast for the rest of the year (System Base: actual to the last actual month + Base forecast). Blank when its 12 months do not reach the year end.
+	measure 'FYO Evo Revenue' = VAR k = SELECTEDVALUE('Outlook Evolution'[Version Key]) VAR asof = IF(k = 3, [Last Actual Date], LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] VAR covered = NOT ISBLANK(k) && NOT ISBLANK(asof) && (asof >= fye || EOMONTH(asof, 12) >= fye) VAR act = CALCULATE([Revenue], DATESBETWEEN('Date'[Date], fys, MIN(fye, asof))) VAR fc = IF(asof >= fye, 0, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], EOMONTH(asof, 1), fye))) RETURN IF(covered, act + fc)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 31d8e9b5-415b-445e-bea1-f67d16fb9459
+
+	/// EBITDA implied for the chosen fiscal year by the source in the row, as published: actual through its as-of month + its forecast for the rest of the year (System Base: actual to the last actual month + Base forecast). Blank when its 12 months do not reach the year end.
+	measure 'FYO Evo EBITDA' = VAR k = SELECTEDVALUE('Outlook Evolution'[Version Key]) VAR asof = IF(k = 3, [Last Actual Date], LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] VAR covered = NOT ISBLANK(k) && NOT ISBLANK(asof) && (asof >= fye || EOMONTH(asof, 12) >= fye) VAR act = CALCULATE([EBITDA], DATESBETWEEN('Date'[Date], fys, MIN(fye, asof))) VAR fr = IF(asof >= fye, 0, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], EOMONTH(asof, 1), fye))) VAR fcst = IF(asof >= fye, 0, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], EOMONTH(asof, 1), fye))) RETURN IF(covered, act + (fr - fcst))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 4c329bff-79ba-4198-9759-302477433b59
+
+	/// ARR implied for the chosen fiscal year by the source in the row, as published: actual through its as-of month + its forecast for the rest of the year (System Base: actual to the last actual month + Base forecast). Blank when its 12 months do not reach the year end.
+	measure 'FYO Evo ARR' = VAR k = SELECTEDVALUE('Outlook Evolution'[Version Key]) VAR asof = IF(k = 3, [Last Actual Date], LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] VAR covered = NOT ISBLANK(k) && NOT ISBLANK(asof) && (asof >= fye || EOMONTH(asof, 12) >= fye) RETURN IF(covered, IF(asof >= fye, CALCULATE([ARR], 'Date'[Date] = fye), CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = fye)))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 28e29be9-a7ce-49fe-a71a-6128c4406fe7
+
+	/// Cash implied for the chosen fiscal year by the source in the row, as published: actual through its as-of month + its forecast for the rest of the year (System Base: actual to the last actual month + Base forecast). Blank when its 12 months do not reach the year end.
+	measure 'FYO Evo Cash' = VAR k = SELECTEDVALUE('Outlook Evolution'[Version Key]) VAR asof = IF(k = 3, [Last Actual Date], LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] VAR covered = NOT ISBLANK(k) && NOT ISBLANK(asof) && (asof >= fye || EOMONTH(asof, 12) >= fye) RETURN IF(covered, IF(asof >= fye, CALCULATE([Cash Balance], 'Date'[Date] = fye), CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = fye)))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: e08b3afd-0b30-4a3c-9053-129b2b691847
+
+	/// Outlook of each official version that reaches the fiscal year end (bars after the budget bar).
+	measure 'FYO Evolution Outlook' = VAR k = SELECTEDVALUE('Outlook Evolution'[Version Key]) RETURN IF(k <> 3, SWITCH([Chart Metric Name], "Revenue", [FYO Evo Revenue], "EBITDA", [FYO Evo EBITDA], "ARR", [FYO Evo ARR], "Cash", [FYO Evo Cash]))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: 56b788fe-970c-4f35-b37f-7043827668ee
+
+	/// The full-year budget (first bar of the evolution chart).
+	measure 'FYO Evolution Budget' = VAR itm = SELECTEDVALUE('Outlook Evolution'[Item]) RETURN IF(itm = "FY budget", SWITCH([Chart Metric Name], "Revenue", [FYO Revenue Budget FY], "EBITDA", [FYO EBITDA Budget FY], "ARR", [FYO ARR Budget FY], "Cash", [FYO Cash Budget FY]))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: 2c0b193c-fbd7-43b6-90bb-0b6223b2e38f
+
+	/// Title of the outlook evolution chart.
+	measure 'FYO Evolution Title' = "FY outlook evolution: " & [Chart Metric Name] & " · " & [Outlook FY Label]
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 237583eb-508b-4510-8ae2-9ccdb3bb5903
+
+	/// All costs: actual fiscal year to date.
+	measure 'FYO Costs Actual YTD' = VAR t = [FYO Through] VAR fys = [Outlook FY Start] RETURN CALCULATE([Actual Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, t))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c0618712-20ca-4c7f-ae1b-e22a952787ab
+
+	/// All costs: forecast of the source for the rest of the fiscal year.
+	measure 'FYO Costs Remaining' = VAR k = [Outlook Source Key] VAR fye = [Outlook FY End] VAR rs = EOMONTH([Last Actual Date], 1) RETURN IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], rs, fye))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: d9d791c3-7247-463b-a8f6-89690b6ba07b
+
+	/// All costs: full-year outlook.
+	measure 'FYO Costs Outlook' = VAR a = [FYO Costs Actual YTD] VAR r = [FYO Costs Remaining] RETURN IF(ISBLANK(r), BLANK(), a + r)
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 123d6b08-9f4b-479f-930b-8d34959d2007
+
+	/// All costs: the full fiscal-year budget.
+	measure 'FYO Costs Budget FY' = VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] RETURN CALCULATE([Budget Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: a382c07d-d413-4604-8698-c8169dff3f12
+
+	/// All costs: actual of the previous fiscal year.
+	measure 'FYO Costs Prior FY' = VAR fys = EDATE([Outlook FY Start], -12) VAR fye = EDATE([Outlook FY End], -12) RETURN CALCULATE([Actual Amount], 'Account'[Account Group] <> "Revenue", DATESBETWEEN('Date'[Date], fys, fye))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 49710681-bb8e-49b4-9ce8-8b7d9b0eff96
+
+	/// EBITDA bridge: the end value, or the signed effect of the step (a cost below budget is positive).
+	measure 'FYO Bridge Step Value' = VAR t = [FYO Bridge Total] VAR i = [FYO Bridge Increase] VAR d = [FYO Bridge Decrease] RETURN IF(NOT ISBLANK(t), t, IF(ISBLANK(i) && ISBLANK(d), BLANK(), COALESCE(i, 0) - COALESCE(d, 0)))
+		formatString: #,##0;-#,##0;0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: bcf964da-715b-4b57-b5f1-d96eae2d8ebb
+
+	/// Key of the latest official version: the default source of the outlook (3 = System Base when there is no official version).
+	measure 'FYO Default Source Key' = VAR lo = TOPN(1, FILTER(ALL('Version List'), 'Version List'[Official]), 'Version List'[As-of Date], DESC) RETURN IF(COUNTROWS(lo) = 0, 3, MAXX(lo, 'Version List'[Version Key]))
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: a1f4d790-a528-4aca-821c-1df50717a3b2
+
+	/// 1 when the source (the slicer item in the Forecast source slicer) has a forecast for every remaining month of the chosen fiscal year; blank otherwise. Used as the visual filter of the slicer, so it lists only sources that reach the year end.
+	measure 'FYO Source Covers FY' = IF([FYO Covered] = 1, 1)
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1dfa1d51-0f55-4981-a981-f6f2b87c0a30
+
+	/// Tile line: the reference outlook for Revenue: System Base while a version is the source, the latest official version while System Base is the source.
+	measure 'FYO Revenue Ref Text' = VAR rk = IF([Outlook Source Key] = 3, [FYO Default Source Key], 3) VAR rn = IF(rk = 3, "System Base", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], rk)) VAR o = CALCULATE([FYO Revenue Outlook], REMOVEFILTERS('Outlook Source'), 'Outlook Source'[Source Key] = rk) VAR b = [FYO Revenue Budget FY] RETURN IF(ISBLANK(o), rn & ": no outlook", rn & ": " & FORMAT(o / 1000000, "€#,##0.0") & "M (" & FORMAT((o - b) / 1000000, "+€#,##0.0""M"";-€#,##0.0""M"";€0.0""M""") & " vs budget)")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 1501f270-37e8-42e1-bb8b-60b24cf8eb58
+
+	/// Tile line: the reference outlook for EBITDA: System Base while a version is the source, the latest official version while System Base is the source.
+	measure 'FYO EBITDA Ref Text' = VAR rk = IF([Outlook Source Key] = 3, [FYO Default Source Key], 3) VAR rn = IF(rk = 3, "System Base", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], rk)) VAR o = CALCULATE([FYO EBITDA Outlook], REMOVEFILTERS('Outlook Source'), 'Outlook Source'[Source Key] = rk) VAR b = [FYO EBITDA Budget FY] RETURN IF(ISBLANK(o), rn & ": no outlook", rn & ": " & FORMAT(o / 1000000, "€#,##0.00") & "M (" & FORMAT((o - b) / 1000000, "+€#,##0.00""M"";-€#,##0.00""M"";€0.00""M""") & " vs budget)")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 9734819a-8213-4b82-94f8-bd1bcc2dfafd
+
+	/// Tile line: the reference outlook for ARR: System Base while a version is the source, the latest official version while System Base is the source.
+	measure 'FYO ARR Ref Text' = VAR rk = IF([Outlook Source Key] = 3, [FYO Default Source Key], 3) VAR rn = IF(rk = 3, "System Base", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], rk)) VAR o = CALCULATE([FYO ARR Outlook], REMOVEFILTERS('Outlook Source'), 'Outlook Source'[Source Key] = rk) VAR b = [FYO ARR Budget FY] RETURN IF(ISBLANK(o), rn & ": no outlook", rn & ": " & FORMAT(o / 1000000, "€#,##0.0") & "M (" & FORMAT((o - b) / 1000000, "+€#,##0.0""M"";-€#,##0.0""M"";€0.0""M""") & " vs budget)")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: 94690f67-3952-4185-a4f1-072ef0c4b120
+
+	/// Tile line: the reference outlook for Cash: System Base while a version is the source, the latest official version while System Base is the source.
+	measure 'FYO Cash Ref Text' = VAR rk = IF([Outlook Source Key] = 3, [FYO Default Source Key], 3) VAR rn = IF(rk = 3, "System Base", LOOKUPVALUE('Version List'[Version Label], 'Version List'[Version Key], rk)) VAR o = CALCULATE([FYO Cash Outlook], REMOVEFILTERS('Outlook Source'), 'Outlook Source'[Source Key] = rk) VAR b = [FYO Cash Budget FY] RETURN IF(ISBLANK(o), rn & ": no outlook", rn & ": " & FORMAT(o / 1000000, "€#,##0.0") & "M (" & FORMAT((o - b) / 1000000, "+€#,##0.0""M"";-€#,##0.0""M"";€0.0""M""") & " vs budget)")
+		formatString: @
+		displayFolder: Full-year outlook
+		lineageTag: f49ae7a7-f318-4f51-a39f-6af472cbc290
+
+	/// EBITDA bridge: height of the top of each bar. An invisible line through these points carries the data labels (euro thousands) above the bars, because small steps are too thin to hold a label.
+	measure 'FYO Bridge Label Pos' = VAR fy = [Outlook FY Sort] VAR fys = DATE(fy - 1, 10, 1) VAR fye = DATE(fy, 9, 30) VAR la = [Last Actual Date] VAR t = MIN(fye, la) VAR need = IF(la >= fye, 0, DATEDIFF(la, fye, MONTH)) VAR rs = EOMONTH(la, 1) VAR k = [Outlook Source Key] VAR asof = IF(k = 3, la, LOOKUPVALUE('Version List'[As-of Date], 'Version List'[Version Key], k)) VAR cov = need = 0 || k = 3 || (NOT ISBLANK(asof) && asof <= la && EOMONTH(asof, 12) >= fye) VAR ro = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR co = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR so = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR rdo = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR go = (VAR r = IF(need = 0, 0, IF(cov, CALCULATE(SUM('Financials'[Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], rs, fye)))) RETURN IF(ISBLANK(r), BLANK(), CALCULATE([Actual Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, t)) + r)) VAR br = CALCULATE([Budget Amount], 'Account'[Account Group] = "Revenue", DATESBETWEEN('Date'[Date], fys, fye)) VAR bc = CALCULATE([Budget Amount], 'Account'[Account Group] = "Cost of Goods Sold", DATESBETWEEN('Date'[Date], fys, fye)) VAR bs = CALCULATE([Budget Amount], 'Account'[Account Group] = "Sales & Marketing", DATESBETWEEN('Date'[Date], fys, fye)) VAR bd = CALCULATE([Budget Amount], 'Account'[Account Group] = "Research & Development", DATESBETWEEN('Date'[Date], fys, fye)) VAR bg = CALCULATE([Budget Amount], 'Account'[Account Group] = "General & Administrative", DATESBETWEEN('Date'[Date], fys, fye)) VAR l0 = br - (bc + bs + bd + bg) VAR g1 = ro - br VAR g2 = bc - co VAR g3 = bs - so VAR g4 = bd - rdo VAR g5 = bg - go VAR l1 = l0 + g1 VAR l2 = l1 + g2 VAR l3 = l2 + g3 VAR l4 = l3 + g4 VAR l5 = l4 + g5 VAR st = SELECTEDVALUE('EBITDA Bridge Step'[EBITDA Bridge Step]) RETURN IF(ISBLANK(ro) || ISBLANK(co) || ISBLANK(so) || ISBLANK(rdo) || ISBLANK(go), BLANK(), SWITCH(st, "FY budget EBITDA", l0, "Revenue", MAX(l0, l1), "COGS", MAX(l1, l2), "Sales & Marketing", MAX(l2, l3), "R&D", MAX(l3, l4), "G&A", MAX(l4, l5), "Outlook EBITDA", l5))
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 80baa2ad-4f8c-4128-b51e-79f8228eea98
+
+		formatStringDefinition = VAR t = [FYO Bridge Total] VAR v = [FYO Bridge Step Value] RETURN IF(ISBLANK(v), "0", """" & IF(NOT ISBLANK(t), FORMAT((v) / 1000, "€#,##0") & "k", FORMAT((v) / 1000, "+€#,##0;-€#,##0;€0") & "k") & """")
+
+	/// Gap to budget of the month for the chosen metric (actual or outlook minus budget). For ARR and cash it is the gap of the month-end balance.
+	measure 'FYO Phase Gap' = VAR o = [FYO Phase Month Outlook] VAR b = [FYO Phase Budget] RETURN IF(ISBLANK(o) || ISBLANK(b), BLANK(), o - b)
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 05c86c42-a413-425f-9c1e-e8da806a26dd
+
+	/// Monthly gap above budget (green columns).
+	measure 'FYO Phase Gap Above' = VAR g = [FYO Phase Gap] RETURN IF(g > 0, g)
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Full-year outlook
+		lineageTag: 1a4ac6b1-2312-4d7b-a1c0-030a909dcc03
+
+	/// Monthly gap below budget (red columns).
+	measure 'FYO Phase Gap Below' = VAR g = [FYO Phase Gap] RETURN IF(g < 0, g)
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Full-year outlook
+		lineageTag: 67ab650d-e0d0-4d5b-850c-0e9dc4515b53
+
+	/// Cumulative gap to budget from the start of the fiscal year (revenue and EBITDA only: balances such as ARR and cash have no running total).
+	measure 'FYO Phase Cum Gap' = VAR o = [FYO Phase Cum Outlook] VAR b = [FYO Phase Cum Budget] RETURN IF(ISBLANK(o) || ISBLANK(b), BLANK(), o - b)
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Full-year outlook
+		lineageTag: 182fc206-1ee5-4e7d-a0e1-7b440561df4b
+
+	/// Subtitle of the gap-by-month chart: what the colours and the line mean (a balance has no running total); for ARR it says the outlook starts from the last actual position.
+	measure 'FYO Gap By Month Subtitle' = IF([Chart Metric Name] = "ARR", "Month-end balance vs budget, EUR k • green above, red below • no running total" & IF([FYO Months Remaining] > 0, " • " & [FYO Rebase Note], ""), "Columns: gap of the month, EUR k, green = above budget, red = below • line: cumulative gap (right axis)")
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: cff4e78b-4272-4448-b0c4-b8e8c973bb32
+
+	/// Title of the gap-by-month chart.
+	measure 'FYO Gap By Month Title' = "Gap to budget by month · " & [Chart Metric Name]
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b0042db7-96ba-4760-a580-0ccec68ae555
+
+	/// Title of the monthly phasing chart.
+	measure 'FYO Phasing Title' = "Monthly phasing: October to September · " & [Chart Metric Name]
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: ebc92be3-43fd-44db-b659-ebd7da3624ed
+
+	/// Outlook minus full-year budget for the chosen metric. Cash is held at company level, so it has no split by region or product (blank).
+	measure 'FYO Metric Gap' = SWITCH([Chart Metric Name], "Revenue", [FYO Revenue Gap], "EBITDA", [FYO EBITDA Gap], "ARR", [FYO ARR Gap], "Cash", BLANK())
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fda91578-6b60-4ec0-bed9-771cb212b048
+
+	/// The gap of the chosen metric in percent of its full-year budget.
+	measure 'FYO Metric Gap %' = SWITCH([Chart Metric Name], "Revenue", [FYO Revenue Gap %], "EBITDA", [FYO EBITDA Gap %], "ARR", [FYO ARR Gap %], "Cash", BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 8e0ff59e-912a-4427-9cf6-65ec767db1f0
+
+	/// Gap above budget (green bars); the label shows euro thousands and the percentage of budget.
+	measure 'FYO Gap Above' = VAR g = [FYO Metric Gap] RETURN IF(g > 0, g)
+		displayFolder: Full-year outlook
+		lineageTag: 8e75325d-ab1b-4bc2-b5c8-0de131867287
+
+		formatStringDefinition = VAR g = [FYO Metric Gap] VAR p = [FYO Metric Gap %] VAR txt = FORMAT((g) / 1000, "+€#,##0;-€#,##0;€0") & "k" & IF(ISBLANK(p), "", " (" & FORMAT(p, "+0.0%;-0.0%;0.0%") & ")") RETURN IF(ISBLANK(g), "0", """" & txt & """" & ";" & """" & txt & """")
+
+	/// Gap below budget (red bars); the label shows euro thousands and the percentage of budget.
+	measure 'FYO Gap Below' = VAR g = [FYO Metric Gap] RETURN IF(g < 0, g)
+		displayFolder: Full-year outlook
+		lineageTag: 25fe39e2-a5e4-4933-9f2c-77e3fe6b749d
+
+		formatStringDefinition = VAR g = [FYO Metric Gap] VAR p = [FYO Metric Gap %] VAR txt = FORMAT((g) / 1000, "+€#,##0;-€#,##0;€0") & "k" & IF(ISBLANK(p), "", " (" & FORMAT(p, "+0.0%;-0.0%;0.0%") & ")") RETURN IF(ISBLANK(g), "0", """" & txt & """" & ";" & """" & txt & """")
+
+	/// Title of the region gap chart.
+	measure 'FYO Region Gap Title' = "Gap to budget by region · " & [Chart Metric Name]
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 36c7a5c7-29bf-4bbc-b1ca-500df9641bb2
+
+	/// Title of the product gap chart.
+	measure 'FYO Product Gap Title' = "Gap to budget by product · " & [Chart Metric Name]
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1392351c-9634-45b8-8701-8000ad7a26b8
+
+	/// Subtitle of the region and product gap charts; for ARR it says the outlook starts from the last actual position.
+	measure 'FYO Gap Split Subtitle' = IF([Chart Metric Name] = "Cash", "Cash is held at company level: no split by region or product", "Outlook minus full-year budget, EUR k and % of budget • green = above budget, red = below" & IF(AND([Chart Metric Name] = "ARR", [FYO Months Remaining] > 0), " • " & [FYO Rebase Note], ""))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 6706bc48-c42c-47a2-a7ce-f116bc4a2421
+
+	/// Full-year variance of one account, positive = favourable (revenue above budget, cost below budget).
+	measure 'FYO Account Var' = VAR isRev = SELECTEDVALUE('Account'[Account Group]) = "Revenue" VAR o = IF(isRev, [FYO Revenue Outlook], [FYO Costs Outlook]) VAR b = IF(isRev, [FYO Revenue Budget FY], [FYO Costs Budget FY]) RETURN IF(ISBLANK(o) || ISBLANK(b), BLANK(), IF(isRev, o - b, b - o))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: d56c4cee-3e89-4f4e-947a-51b0e841458a
+
+	/// Full-year variance of one account in percent of its budget.
+	measure 'FYO Account Var %' = VAR isRev = SELECTEDVALUE('Account'[Account Group]) = "Revenue" VAR o = IF(isRev, [FYO Revenue Outlook], [FYO Costs Outlook]) VAR b = IF(isRev, [FYO Revenue Budget FY], [FYO Costs Budget FY]) RETURN IF(ISBLANK(o) || ISBLANK(b), BLANK(), DIVIDE(IF(isRev, o - b, b - o), ABS(b)))
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0373c16e-18de-465a-8f00-15a79a1e0f66
+
+	/// Rank of the account by the absolute size of its full-year variance (1 = largest).
+	measure 'FYO Account Rank' = VAR v = [FYO Account Var] VAR sz = ABS(v) RETURN IF(ISBLANK(v), BLANK(), 1 + COUNTROWS(FILTER(ADDCOLUMNS(ALL('Account'), "@s", ABS([FYO Account Var])), [@s] > sz)))
+		formatString: 0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fb9f6761-f0bf-41ac-bd68-c6eaf68eb366
+
+	/// Top-10 account variances that help (green); blank for every other account.
+	measure 'FYO Account Top10 Favourable' = VAR v = [FYO Account Var] RETURN IF(NOT ISBLANK([FYO Account Rank]) && [FYO Account Rank] <= 10 && v > 0, v)
+		displayFolder: Full-year outlook
+		lineageTag: 409455aa-fde9-4e20-b7c6-ae0156a76e03
+
+		formatStringDefinition = VAR v = [FYO Account Var] VAR p = [FYO Account Var %] VAR txt = FORMAT((v) / 1000, "+€#,##0;-€#,##0;€0") & "k" & IF(ISBLANK(p), "", " (" & FORMAT(p, "+0.0%;-0.0%;0.0%") & ")") RETURN IF(ISBLANK(v), "0", """" & txt & """" & ";" & """" & txt & """")
+
+	/// Top-10 account variances that hurt (red); blank for every other account.
+	measure 'FYO Account Top10 Unfavourable' = VAR v = [FYO Account Var] RETURN IF(NOT ISBLANK([FYO Account Rank]) && [FYO Account Rank] <= 10 && v < 0, v)
+		displayFolder: Full-year outlook
+		lineageTag: 07966352-1a93-45cc-ae1f-6e0160bb4ea2
+
+		formatStringDefinition = VAR v = [FYO Account Var] VAR p = [FYO Account Var %] VAR txt = FORMAT((v) / 1000, "+€#,##0;-€#,##0;€0") & "k" & IF(ISBLANK(p), "", " (" & FORMAT(p, "+0.0%;-0.0%;0.0%") & ")") RETURN IF(ISBLANK(v), "0", """" & txt & """" & ";" & """" & txt & """")
+
+	/// Absolute size of the top-10 account variances (sort key).
+	measure 'FYO Account Top10 Size' = VAR v = [FYO Account Var] RETURN IF(NOT ISBLANK([FYO Account Rank]) && [FYO Account Rank] <= 10, ABS(v))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0ef80571-2dbd-4d3c-a663-531895889658
+
+	/// Outlook of the System Base today (reference bar at the end of the evolution chart).
+	measure 'FYO Evolution Reference' = VAR k = SELECTEDVALUE('Outlook Evolution'[Version Key]) RETURN IF(k = 3, SWITCH([Chart Metric Name], "Revenue", [FYO Evo Revenue], "EBITDA", [FYO Evo EBITDA], "ARR", [FYO Evo ARR], "Cash", [FYO Evo Cash]))
+		formatString: €#,##0
+		displayFolder: Full-year outlook
+		lineageTag: 854f0fb3-f00a-4684-bb72-6c7575b6c876
+
+	/// Total costs over the period basis chosen in the Period basis slicer of the P&L Analysis page (month, quarter or year to date, or rolling 12 months), ending at the last month of the current selection. Same basis as the P&L statement.
+	measure 'Total Costs (basis)' = VAR b = [P&L Basis] RETURN SWITCH(b, "Month to date", CALCULATE([Total Costs], DATESMTD('Date'[Date])), "Quarter to date", CALCULATE([Total Costs], DATESQTD('Date'[Date])), "Rolling 12 months", CALCULATE([Total Costs], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)), CALCULATE([Total Costs], DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date])))
+		formatString: €#,##0
+		displayFolder: Costs
+		lineageTag: 61c23a7f-a6c6-4eda-b0a7-56b4f2ea4684
+
+	/// Subtitle of the cost breakdown chart: names the period basis in force.
+	measure 'Cost Basis Subtitle' = [P&L Basis] & ", EUR M • follows the Period basis slicer • right-click an account to drill through"
+		formatString: @
+		isHidden
+		displayFolder: Costs
+		lineageTag: aadf704e-2da9-46ef-9214-6836466232d1
+
+	/// Year-to-date revenue of each customer segment of the donut. Ignores the Customer segment slicer (all segments stay visible) and obeys every other filter.
+	measure 'Revenue (ytd) by segment' = VAR seg = SELECTEDVALUE('Segment Mix'[Segment]) RETURN CALCULATE([Revenue (ytd)], REMOVEFILTERS('Customer Segment'), 'Customer Segment'[Customer Segment] = seg)
+		formatString: €#,##0
+		displayFolder: Revenue
+		lineageTag: d6f0776f-14e1-4d27-af16-e2a30aec1e93
+
+	/// Slice colour of the segment donut: the segment's own colour, or a pale tint of it for a segment that is not chosen in the Customer segment slicer.
+	measure 'Segment Slice Color' = VAR seg = SELECTEDVALUE('Segment Mix'[Segment]) VAR own = SWITCH(seg, "Enterprise", "#1E4E8C", "Mid-Market", "#12A6A6", "#8D9AB0") VAR pale = SWITCH(seg, "Enterprise", "#C9D6EA", "Mid-Market", "#C3E8E8", "#E3E7EE") RETURN IF(ISFILTERED('Customer Segment'[Customer Segment]) && NOT (seg IN VALUES('Customer Segment'[Customer Segment])), pale, own)
+		formatString: @
+		isHidden
+		displayFolder: Revenue
+		lineageTag: 3560d6d2-f3d4-4f33-a93a-3cd465ecdf09
+
+	/// How far the actual closing ARR of the last actual month is from what the source had forecast for that month (0 when the source starts after it). Added to the source's later balances, so the outlook starts from the actual position, like the revenue and EBITDA outlooks do.
+	measure 'FYO ARR Drift' = VAR k = [Outlook Source Key] VAR la = [Last Actual Date] RETURN IF([FYO Months Remaining] = 0, 0, VAR v = CALCULATE(SUM('Recurring Revenue'[Closing ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = la) RETURN IF(ISBLANK(v), 0, CALCULATE([ARR], 'Date'[Date] = la) - v))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 57ab0bed-4f4d-4947-b6da-3fdb0d538a3f
+
+	/// How far the actual closing cash of the last actual month is from what the source had forecast for that month (0 when the source starts after it). Added to the source's later balances.
+	measure 'FYO Cash Drift' = VAR k = [Outlook Source Key] VAR la = [Last Actual Date] RETURN IF([FYO Months Remaining] = 0, 0, VAR v = CALCULATE(SUM('Cash Flow'[Closing Cash Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, 'Date'[Date] = la) RETURN IF(ISBLANK(v), 0, CALCULATE([Cash Balance], 'Date'[Date] = la) - v))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 955f31cc-ec7a-473c-ae9a-10d6427e69b5
+
+	/// Gap to budget of one step of the ARR bridge: the opening ARR gap carried in from the prior fiscal year, then outlook minus budget for new business, expansion, contraction and churn (negative = worse than budget).
+	measure 'FYO ARRG Step Delta' = VAR step = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step]) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] VAR bnb = CALCULATE(SUM('Recurring Revenue'[New Business ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR bex = CALCULATE(SUM('Recurring Revenue'[Expansion ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR bco = CALCULATE(SUM('Recurring Revenue'[Contraction ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR bch = CALCULATE(SUM('Recurring Revenue'[Churned ARR Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR bop = CALCULATE([ARR (budget)], 'Date'[Date] = EOMONTH(fys, -1)) RETURN SWITCH(step, "Opening gap", [FYO ARR Opening Outlook] - bop, "New business", [FYO ARR New business Outlook] - bnb, "Expansion", [FYO ARR Expansion Outlook] - bex, "Contraction", [FYO ARR Contraction Outlook] + bco, "Churn", [FYO ARR Churn Outlook] + bch)
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1630b5a5-6f5a-48ab-b178-e8fad559d9d2
+
+	/// Running total of the ARR gap after the step. The last step (Total ARR gap) is the outlook closing ARR minus the full-year budget closing ARR, computed on its own, so the bridge can be checked against it.
+	measure 'FYO ARRG Level' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) RETURN IF(ISBLANK([FYO ARR Outlook]), BLANK(), IF(o = 6, [FYO ARR Outlook] - [FYO ARR Budget FY], SUMX(FILTER(ALL('ARR Gap Bridge Step'), 'ARR Gap Bridge Step'[ARR Gap Bridge Step Order] <= o), VAR cur = 'ARR Gap Bridge Step'[ARR Gap Bridge Step Order] RETURN CALCULATE([FYO ARRG Step Delta], REMOVEFILTERS('ARR Gap Bridge Step'), 'ARR Gap Bridge Step'[ARR Gap Bridge Step Order] = cur))))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: dcda4460-688f-4c99-9575-5df243d180de
+
+	/// Upper end of the bar of the step (the higher of the running totals before and after it; a total bar starts at 0).
+	measure 'FYO ARRG Hi' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR l1 = [FYO ARRG Level] VAR l0 = IF(o = 6, 0, l1 - [FYO ARRG Step Delta]) RETURN IF(ISBLANK(l1), BLANK(), MAX(l0, l1))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c119df02-197e-49ef-bf85-7f1e4e454e54
+
+	/// Lower end of the bar of the step.
+	measure 'FYO ARRG Lo' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR l1 = [FYO ARRG Level] VAR l0 = IF(o = 6, 0, l1 - [FYO ARRG Step Delta]) RETURN IF(ISBLANK(l1), BLANK(), MIN(l0, l1))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b1f37f25-29ba-46dc-8b16-7a71bd37444c
+
+	/// Invisible part under (or over) the floating bar of a step, so the bar sits at its running total.
+	measure 'FYO ARRG Base' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR hi = [FYO ARRG Hi] VAR lo = [FYO ARRG Lo] RETURN IF(ISBLANK(hi), BLANK(), IF(o = 6, 0, IF(hi <= 0, hi, IF(lo >= 0, lo, 0))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 4d140fac-9d8f-4872-808e-23dbca137607
+
+	/// Bar of the last step: the total ARR gap, drawn from 0.
+	measure 'FYO ARRG Total' = IF(SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) = 6, [FYO ARRG Level])
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 0e5c95b0-7dd6-4897-afd5-4efa10565e0c
+
+	/// Part of an improving step (better than budget) that lies below zero.
+	measure 'FYO ARRG Up Neg' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR hi = [FYO ARRG Hi] VAR lo = [FYO ARRG Lo] RETURN IF(o < 6 && [FYO ARRG Step Delta] > 0, IF(hi <= 0, lo - hi, IF(lo < 0, lo, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7f225da3-b4d1-4cd0-a785-50318ceb2fc2
+
+	/// Part of an improving step (better than budget) that lies above zero.
+	measure 'FYO ARRG Up Pos' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR hi = [FYO ARRG Hi] VAR lo = [FYO ARRG Lo] RETURN IF(o < 6 && [FYO ARRG Step Delta] > 0, IF(lo >= 0, hi - lo, IF(hi > 0, hi, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 2f3312ab-1e99-4104-ba78-16cd221b0160
+
+	/// Part of a worsening step (worse than budget) that lies below zero.
+	measure 'FYO ARRG Down Neg' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR hi = [FYO ARRG Hi] VAR lo = [FYO ARRG Lo] RETURN IF(o < 6 && [FYO ARRG Step Delta] < 0, IF(hi <= 0, lo - hi, IF(lo < 0, lo, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7175d001-517f-4391-b212-802b276523de
+
+	/// Part of a worsening step (worse than budget) that lies above zero.
+	measure 'FYO ARRG Down Pos' = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR hi = [FYO ARRG Hi] VAR lo = [FYO ARRG Lo] RETURN IF(o < 6 && [FYO ARRG Step Delta] < 0, IF(lo >= 0, hi - lo, IF(hi > 0, hi, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 5d2c2840-52d6-4808-a03f-00db66d3dbff
+
+	/// Invisible line at the upper end of every bar; its data labels print the step's gap in EUR k (dynamic format string).
+	measure 'FYO ARRG Label Pos' = [FYO ARRG Hi]
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 6df1d6fc-829f-45ab-b9a3-03dbff0d4c9a
+
+		formatStringDefinition = VAR o = SELECTEDVALUE('ARR Gap Bridge Step'[ARR Gap Bridge Step Order]) VAR v = IF(o = 6, [FYO ARRG Level], [FYO ARRG Step Delta]) VAR txt = FORMAT(v / 1000, "+€#,##0;-€#,##0;€0") & "k" RETURN IF(ISBLANK(v), "0", """" & txt & """" & ";" & """" & txt & """")
+
+	/// Control: the running total after the five steps minus the total ARR gap (must be 0).
+	measure 'FYO ARRG Check' = IF(ISBLANK([FYO ARR Outlook]), BLANK(), CALCULATE([FYO ARRG Level], REMOVEFILTERS('ARR Gap Bridge Step'), 'ARR Gap Bridge Step'[ARR Gap Bridge Step Order] = 5) - CALCULATE([FYO ARRG Level], REMOVEFILTERS('ARR Gap Bridge Step'), 'ARR Gap Bridge Step'[ARR Gap Bridge Step Order] = 6))
+		formatString: €#,##0.00
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 46f985b8-4e82-4db2-a819-aa16d4ca83e2
+
+	/// Subtitle of the ARR gap bridge.
+	measure 'FYO ARRG Subtitle' = IF(ISBLANK([FYO ARR Outlook]), "no outlook from this source for the chosen fiscal year", "ARR only • EUR k • step = outlook movement minus budget movement • red = worse than budget" & IF([FYO Months Remaining] > 0, " • " & [FYO Rebase Note], ""))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 8a850d5a-336c-4c8b-b1e1-4fb05abbf5d5
+
+	/// Gap to budget of one step of the cash bridge: the opening cash gap carried in from the prior fiscal year, then (actual to date + the source's remaining months) minus the budget for EBITDA, cash taxes, interest income, change in working capital and capital expenditure (negative = worse than budget; taxes and capex as cash outflows).
+	measure 'FYO CASHG Step Delta' = VAR step = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step]) VAR fys = [Outlook FY Start] VAR fye = [Outlook FY End] VAR t = [FYO Through] VAR k = [Outlook Source Key] VAR rs = EOMONTH([Last Actual Date], 1) VAR op = EOMONTH(fys, -1) VAR actE = CALCULATE(SUM('Cash Flow'[EBITDA Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR remE = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Cash Flow'[EBITDA Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) VAR budE = CALCULATE(SUM('Cash Flow'[EBITDA Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR actT = CALCULATE(SUM('Cash Flow'[Cash Taxes Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR remT = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Cash Flow'[Cash Taxes Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) VAR budT = CALCULATE(SUM('Cash Flow'[Cash Taxes Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR actI = CALCULATE(SUM('Cash Flow'[Interest Income Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR remI = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Cash Flow'[Interest Income Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) VAR budI = CALCULATE(SUM('Cash Flow'[Interest Income Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR actW = CALCULATE(SUM('Cash Flow'[Working Capital Change Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR remW = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Cash Flow'[Working Capital Change Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) VAR budW = CALCULATE(SUM('Cash Flow'[Working Capital Change Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) VAR actC = CALCULATE(SUM('Cash Flow'[Capital Expenditure Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Actual", DATESBETWEEN('Date'[Date], fys, t)) VAR remC = IF([FYO Months Remaining] = 0, 0, IF([FYO Covered] = 1, CALCULATE(SUM('Cash Flow'[Capital Expenditure Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario Key] = k, DATESBETWEEN('Date'[Date], rs, fye)))) VAR budC = CALCULATE(SUM('Cash Flow'[Capital Expenditure Amount]), REMOVEFILTERS('Scenario'), 'Scenario'[Scenario] = "Budget", DATESBETWEEN('Date'[Date], fys, fye)) RETURN SWITCH(step, "Opening gap", CALCULATE([Cash Balance], 'Date'[Date] = op) - CALCULATE([Cash Balance (budget)], 'Date'[Date] = op), "EBITDA", IF(ISBLANK(remE), BLANK(), actE + remE - budE), "Taxes", IF(ISBLANK(remT), BLANK(), actT + remT - budT), "Interest", IF(ISBLANK(remI), BLANK(), actI + remI - budI), "Working capital", IF(ISBLANK(remW), BLANK(), actW + remW - budW), "Capex", IF(ISBLANK(remC), BLANK(), -((actC + remC) - budC)))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: b58e6684-b41e-4029-8dcb-6f69bf3cb518
+
+	/// Running total of the cash gap after the step. The last step (Total cash gap) is the outlook closing cash minus the full-year budget closing cash, computed on its own, so the bridge can be checked against it.
+	measure 'FYO CASHG Level' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) RETURN IF(ISBLANK([FYO Cash Outlook]), BLANK(), IF(o = 7, [FYO Cash Outlook] - [FYO Cash Budget FY], SUMX(FILTER(ALL('Cash Gap Bridge Step'), 'Cash Gap Bridge Step'[Cash Gap Bridge Step Order] <= o), VAR cur = 'Cash Gap Bridge Step'[Cash Gap Bridge Step Order] RETURN CALCULATE([FYO CASHG Step Delta], REMOVEFILTERS('Cash Gap Bridge Step'), 'Cash Gap Bridge Step'[Cash Gap Bridge Step Order] = cur))))
+		formatString: +€#,##0;-€#,##0;€0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1ac289de-c378-4a0e-ad96-e0175af4f45c
+
+	/// Upper end of the bar of the step (the higher of the running totals before and after it; a total bar starts at 0).
+	measure 'FYO CASHG Hi' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR l1 = [FYO CASHG Level] VAR l0 = IF(o = 7, 0, l1 - [FYO CASHG Step Delta]) RETURN IF(ISBLANK(l1), BLANK(), MAX(l0, l1))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 60fff408-a8e3-43f3-b4a6-83b6f4c94c39
+
+	/// Lower end of the bar of the step.
+	measure 'FYO CASHG Lo' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR l1 = [FYO CASHG Level] VAR l0 = IF(o = 7, 0, l1 - [FYO CASHG Step Delta]) RETURN IF(ISBLANK(l1), BLANK(), MIN(l0, l1))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: fe6f647c-e23f-4886-ac0d-4ca5970cc4c0
+
+	/// Invisible part under (or over) the floating bar of a step, so the bar sits at its running total.
+	measure 'FYO CASHG Base' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR hi = [FYO CASHG Hi] VAR lo = [FYO CASHG Lo] RETURN IF(ISBLANK(hi), BLANK(), IF(o = 7, 0, IF(hi <= 0, hi, IF(lo >= 0, lo, 0))))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 052f0db7-1ad3-496b-b9cd-c57255dcf7d6
+
+	/// Bar of the last step: the total cash gap, drawn from 0.
+	measure 'FYO CASHG Total' = IF(SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) = 7, [FYO CASHG Level])
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 1138ff50-8046-4592-aebc-fab713e54126
+
+	/// Part of an improving step (better than budget) that lies below zero.
+	measure 'FYO CASHG Up Neg' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR hi = [FYO CASHG Hi] VAR lo = [FYO CASHG Lo] RETURN IF(o < 7 && [FYO CASHG Step Delta] > 0, IF(hi <= 0, lo - hi, IF(lo < 0, lo, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: a5a2e25c-dac3-4fa0-834a-03dbdccc3286
+
+	/// Part of an improving step (better than budget) that lies above zero.
+	measure 'FYO CASHG Up Pos' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR hi = [FYO CASHG Hi] VAR lo = [FYO CASHG Lo] RETURN IF(o < 7 && [FYO CASHG Step Delta] > 0, IF(lo >= 0, hi - lo, IF(hi > 0, hi, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7701987d-1997-403b-80fe-e60597dbd8fc
+
+	/// Part of a worsening step (worse than budget) that lies below zero.
+	measure 'FYO CASHG Down Neg' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR hi = [FYO CASHG Hi] VAR lo = [FYO CASHG Lo] RETURN IF(o < 7 && [FYO CASHG Step Delta] < 0, IF(hi <= 0, lo - hi, IF(lo < 0, lo, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 3b5d4cb6-ce79-46e6-abba-3ec6a69b39b1
+
+	/// Part of a worsening step (worse than budget) that lies above zero.
+	measure 'FYO CASHG Down Pos' = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR hi = [FYO CASHG Hi] VAR lo = [FYO CASHG Lo] RETURN IF(o < 7 && [FYO CASHG Step Delta] < 0, IF(lo >= 0, hi - lo, IF(hi > 0, hi, BLANK())))
+		formatString: €#,##0
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 7dc12b1b-c63b-4350-952f-74e18bf4ec89
+
+	/// Invisible line at the upper end of every bar; its data labels print the step's gap in EUR k (dynamic format string).
+	measure 'FYO CASHG Label Pos' = [FYO CASHG Hi]
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: a1b1f1d6-d58a-4dcb-a679-253a3eeac943
+
+		formatStringDefinition = VAR o = SELECTEDVALUE('Cash Gap Bridge Step'[Cash Gap Bridge Step Order]) VAR v = IF(o = 7, [FYO CASHG Level], [FYO CASHG Step Delta]) VAR txt = FORMAT(v / 1000, "+€#,##0;-€#,##0;€0") & "k" RETURN IF(ISBLANK(v), "0", """" & txt & """" & ";" & """" & txt & """")
+
+	/// Control: the running total after the five steps minus the total cash gap (must be 0).
+	measure 'FYO CASHG Check' = IF(ISBLANK([FYO Cash Outlook]), BLANK(), CALCULATE([FYO CASHG Level], REMOVEFILTERS('Cash Gap Bridge Step'), 'Cash Gap Bridge Step'[Cash Gap Bridge Step Order] = 6) - CALCULATE([FYO CASHG Level], REMOVEFILTERS('Cash Gap Bridge Step'), 'Cash Gap Bridge Step'[Cash Gap Bridge Step Order] = 7))
+		formatString: €#,##0.00
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 803f264a-8761-412e-b128-ff7889b00afd
+
+	/// Subtitle of the cash gap bridge.
+	measure 'FYO CASHG Subtitle' = IF(ISBLANK([FYO Cash Outlook]), "no outlook from this source for the chosen fiscal year", "Cash only • EUR k • step = outlook flow minus budget flow • red = worse than budget" & IF([FYO Months Remaining] > 0, " • " & [FYO Rebase Note], ""))
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 03195770-fbd2-4751-a827-c4875651ccc0
+
+	/// Revenue of the month on the trend axis (see Trend In Window).
+	measure 'Revenue (trend)' = IF([Trend In Window] = 1, CALCULATE([Revenue], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: b79795cf-7a83-4f5e-9ad3-6b353fc8e0b4
+
+	/// Budget revenue of the month on the trend axis.
+	measure 'Revenue (budget) (trend)' = IF([Trend In Window] = 1, CALCULATE([Revenue (budget)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: d1c1c289-d59d-4c4a-b9ec-d548addc8478
+
+	/// Revenue of the same month one year earlier, for the month on the trend axis.
+	measure 'Revenue (ly) (trend)' = IF([Trend In Window] = 1, CALCULATE([Revenue (ly)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: c39e0637-955b-4df2-bdba-0cbd3a406d9f
+
+	/// EBITDA of the month on the trend axis.
+	measure 'EBITDA (trend)' = IF([Trend In Window] = 1, CALCULATE([EBITDA], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 714172ad-445a-4803-b320-697e12b539cb
+
+	/// Budget EBITDA of the month on the trend axis.
+	measure 'EBITDA (budget) (trend)' = IF([Trend In Window] = 1, CALCULATE([EBITDA (budget)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 6e34667a-2476-40b0-9bef-69e8523a64e1
+
+	/// EBITDA minus budget of the month on the trend axis (tooltip).
+	measure 'EBITDA variance to budget (trend)' = IF([Trend In Window] = 1, CALCULATE([EBITDA variance to budget], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Trend charts
+		lineageTag: 904987f6-e0eb-4f35-a48c-239d991bd063
+
+	/// EBITDA variance in percent of budget, for the month on the trend axis (tooltip).
+	measure 'EBITDA variance to budget (%) (trend)' = IF([Trend In Window] = 1, CALCULATE([EBITDA variance to budget (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Trend charts
+		lineageTag: dcde2354-5c94-4a3c-b45b-035587887742
+
+	/// Total costs of the month on the trend axis.
+	measure 'Total Costs (trend)' = IF([Trend In Window] = 1, CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] <> "Revenue")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 036f993a-fcc0-49d1-b139-0b82070ae9e4
+
+	/// Budget total costs of the month on the trend axis.
+	measure 'Total Costs (budget) (trend)' = IF([Trend In Window] = 1, CALCULATE(CALCULATE([Budget Amount], KEEPFILTERS('Account'[Account Group] <> "Revenue")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 8b6c9d56-1cb6-4184-9b26-06acbaea774c
+
+	/// Total costs of the month chosen in the Month slicer, blank for every other month: draws the marker of the chosen month.
+	measure 'Total Costs (selected month)' = IF([Trend Selected Month] = 1, [Total Costs (trend)])
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 14119954-bf23-47f8-a242-688f92865af8
+
+	/// Gross margin of the chosen month only (marker).
+	measure 'Gross Margin (selected month)' = IF([Trend Selected Month] = 1, [Gross Margin (trend)])
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: 5c63b663-596d-4221-b584-95515e5e0513
+
+	/// EBITDA margin of the chosen month only (marker).
+	measure 'EBITDA Margin (selected month)' = IF([Trend Selected Month] = 1, [EBITDA Margin (trend)])
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: 7b1e22b6-f1fe-464f-8fb2-e24d3d1dfdad
+
+	/// Subtitle of the cost structure chart of P&L Analysis: the grain and the months or quarters shown.
+	measure 'P&L Cost Structure Subtitle' = IF([Trend Quarter Mode] = 1, "EUR M per quarter and cost type • " & [Trend Axis Text] & " • ignores Period basis", "Total cost by P&L section, EUR M per month • " & [Trend Axis Text] & " • not affected by Period basis")
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: ae4a81d6-eb02-4963-9794-6183af130a6d
+
+	/// Subtitle of the two margin charts of P&L Analysis: the months shown.
+	measure 'P&L Margin Subtitle' = "% of revenue • solid = actual, dashed = budget, gold marker = chosen month • " & [Trend Window Text (selection)] & " • not affected by Period basis"
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: 595c3b71-c4a0-4c53-9937-60cb51bde47e
+
+	/// Subtitle of the revenue trend chart of the Executive Overview.
+	measure 'Exec Revenue Trend Subtitle' = "EUR M per month • " & [Trend Window Text (selection)]
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: daac4589-fc5c-4d9c-b05a-975876a70e6a
+
+	/// Subtitle of the EBITDA chart of the Executive Overview.
+	measure 'Exec EBITDA Trend Subtitle' = "EUR M per " & IF([Trend Quarter Mode] = 1, "quarter • hover for variance", "month • hover for actual, budget and variance") & " • " & [Trend Axis Text]
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: 5c84f2a1-05ff-4d7c-a5cf-b43b564e97fd
+
+	/// Subtitle of the cost structure trend chart of Cost & Profitability.
+	measure 'Cost Trend Subtitle' = "Total cost by P&L section, EUR M per month • " & [Trend Window Text (selection)]
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: 4721db3b-789d-47d9-b622-0f0cedf78d83
+
+	/// Subtitle of the monthly cost chart of the Account detail page.
+	measure 'Account Monthly Subtitle' = "EUR thousands per month • " & [Trend Window Text (selection)]
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: 4e5a0e99-8573-4d06-94a7-e54bcfd0524d
+
+	/// Gross margin of the month on the trend axis.
+	measure 'Gross Margin (trend)' = IF([Trend In Window] = 1, CALCULATE([Gross Margin (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: b40ea4d0-c9b9-4961-9187-11e5697c6815
+
+	/// Budget gross margin of the month on the trend axis.
+	measure 'Gross Margin (budget) (trend)' = IF([Trend In Window] = 1, CALCULATE([Gross Margin (budget) (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: bfd1c9c4-38f3-417c-93dc-700083829f27
+
+	/// EBITDA margin of the month on the trend axis.
+	measure 'EBITDA Margin (trend)' = IF([Trend In Window] = 1, CALCULATE([EBITDA Margin (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: 988b0676-5abd-44c7-90de-11c2dcb5ee18
+
+	/// Budget EBITDA margin of the month on the trend axis.
+	measure 'EBITDA Margin (budget) (trend)' = IF([Trend In Window] = 1, CALCULATE([EBITDA Margin (budget) (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Month'[Month Sort])))
+		formatString: 0.0%
+		displayFolder: Trend charts
+		lineageTag: d2aba5c8-e3e9-4fbe-99bd-af5039865e46
+
+	/// Short note for the subtitles of the ARR and cash outlooks: they start from the actual position of the last actual month (empty when the fiscal year is finished).
+	measure 'FYO Rebase Note' = IF([FYO Months Remaining] = 0, "", "outlook starts from the " & [Actuals Through] & " actual")
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: c899cbcd-b900-45be-b8fa-143a6d2dd686
+
+	/// Line under the four outlook tiles: how each outlook is built, including the rebasing of ARR and cash on the last actual position.
+	measure 'FYO Tiles Note' = IF([FYO Months Remaining] = 0, "Finished fiscal year: every value is an actual", "Revenue and EBITDA = actuals to date + the source's forecast for the remaining months • ARR and cash = the actual position of " & [Actuals Through] & " + the source's forecast movements")
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: 6e56ebae-5430-4f4b-8673-1d57078e9f4e
+
+	/// Subtitle of the monthly phasing chart; for ARR and cash it says the forecast balances start from the last actual position.
+	measure 'FYO Phasing Subtitle' = "Solid = actual • lighter = forecast • dashed line = budget • metric from the slicer above" & IF(AND([Chart Metric Name] IN {"ARR", "Cash"}, [FYO Months Remaining] > 0), " • " & [FYO Rebase Note], "")
+		formatString: @
+		isHidden
+		displayFolder: Full-year outlook
+		lineageTag: bb6cd655-1211-4da7-b728-86ba304093b8
+
+	/// EBITDA of the month or quarter on the combined axis.
+	measure 'EBITDA (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE([EBITDA], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE([EBITDA], REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: a866875c-7b04-4f8a-b4f2-aa2aafe7e5c2
+
+	/// Budget EBITDA of the month or quarter on the combined axis (a part quarter: its actual months only).
+	measure 'EBITDA (budget) (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE([EBITDA (budget)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE([EBITDA (budget)], REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 2dbd6973-5dbf-46b7-bf89-25b9b1befd49
+
+	/// EBITDA minus budget of the month or quarter on the combined axis (tooltip).
+	measure 'EBITDA variance to budget (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE([EBITDA variance to budget], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE([EBITDA variance to budget], REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: +€#,##0;-€#,##0;€0
+		displayFolder: Trend charts
+		lineageTag: ddabc219-a841-4e03-802b-a9906f52f186
+
+	/// EBITDA variance in percent of budget, month or quarter on the combined axis (tooltip).
+	measure 'EBITDA variance to budget (%) (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE([EBITDA variance to budget (%)], REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE([EBITDA variance to budget (%)], REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Trend charts
+		lineageTag: b08e76b8-d318-4b54-af15-5b130b63b864
+
+	/// Total costs of the month or quarter on the combined axis.
+	measure 'Total Costs (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] <> "Revenue")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] <> "Revenue")), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 9fd4af7d-99e8-4850-83d8-0136ce2f9756
+
+	/// Text for the subtitle of the charts that switch to quarters: the quarters shown, or the months shown.
+	measure 'Trend Axis Text' = IF([Trend Quarter Mode] = 1, "up to " & LOOKUPVALUE('Date'[Fiscal Year Quarter], 'Date'[Fiscal Year Quarter Sort], MAX('Date'[Fiscal Year Quarter Sort])) & " • part quarter = actual months only", [Trend Window Text (selection)])
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: edd01e34-7cc4-44eb-9a7b-259a4d27a301
+
+	/// Title of the EBITDA chart of the Executive Overview.
+	measure 'Exec EBITDA Trend Title' = IF([Trend Quarter Mode] = 1, "EBITDA by quarter", "EBITDA by month")
+		formatString: @
+		isHidden
+		displayFolder: Trend charts
+		lineageTag: 68de36c0-3f01-42b9-b808-7357d5ec272c
+
+	/// Cost of Goods Sold costs of the month or quarter on the combined axis (one stacked segment of the cost structure chart).
+	measure 'Costs COGS (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "Cost of Goods Sold")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "Cost of Goods Sold")), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: cfd99a02-5927-433a-9fb1-e4d52afec2d3
+
+	/// Sales & Marketing costs of the month or quarter on the combined axis (one stacked segment of the cost structure chart).
+	measure 'Costs S&M (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "Sales & Marketing")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "Sales & Marketing")), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 84a4b98d-128b-4f53-9d7f-c86ab35aaedd
+
+	/// Research & Development costs of the month or quarter on the combined axis (one stacked segment of the cost structure chart).
+	measure 'Costs R&D (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "Research & Development")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "Research & Development")), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: 2f8e24b3-0d91-41b0-8dd3-a7ce0d7f351e
+
+	/// General & Administrative costs of the month or quarter on the combined axis (one stacked segment of the cost structure chart).
+	measure 'Costs G&A (axis)' = IF([Trend Axis In View] = 1, IF(SELECTEDVALUE('Trend Axis'[Grain]) = "Month", CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "General & Administrative")), REMOVEFILTERS('Date'), 'Date'[Year Month Sort] = SELECTEDVALUE('Trend Axis'[Sort])), CALCULATE(CALCULATE([Actual Amount], KEEPFILTERS('Account'[Account Group] = "General & Administrative")), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = SELECTEDVALUE('Trend Axis'[Sort]))))
+		formatString: €#,##0
+		displayFolder: Trend charts
+		lineageTag: e904b192-ef90-47c3-8828-5f880c89a1c6
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4d1a58df-44b5-45f9-a8b8-fbf493d67426
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c5248fe-057c-4ce0-9c7a-89e868bc50a6
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e5c1b891-ed44-48fc-963a-c2ea0dfec058
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09db1e8f-ad1a-47a8-8c49-d2796c013fe7
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7e6eca91-bb96-4e15-be2c-53c4d840ffb5
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b6210125-e1fd-4fe2-b886-f992fc223223
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1bed7797-a9f1-45f8-91ac-cbc4e10ace34
+		summarizeBy: none
+		sourceColumn: SegmentKey
+
+	/// Monthly amount in EUR (positive for revenue and for costs). Use the explicit measures.
+	column Amount
+		dataType: double
+		isHidden
+		formatString: #,##0.00
+		lineageTag: f56a88ed-1124-43bc-8030-28ae65b78c9d
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition Financials = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Financials"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"DateKey", "ScenarioKey", "AccountKey", "DepartmentKey", "RegionKey", "ProductKey", "SegmentKey", "Amount"})
+				in
+				    Selected
+

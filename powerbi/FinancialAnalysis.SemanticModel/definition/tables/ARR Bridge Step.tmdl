@@ -1,0 +1,28 @@
+/// Steps of the ARR bridge (waterfall): opening ARR and the four movements. Disconnected: the ARR bridge amount measure picks the movement for each step.
+table 'ARR Bridge Step'
+	lineageTag: f7e723ce-e571-41a7-a5f0-4986fb0a595a
+
+	/// Opening ARR, New business, Expansion, Contraction or Churn.
+	column 'ARR Bridge Step'
+		dataType: string
+		lineageTag: b2240768-374d-423a-863f-8c1707f76452
+		summarizeBy: none
+		sourceColumn: Step
+		sortByColumn: 'ARR Bridge Step Order'
+
+	column 'ARR Bridge Step Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 22c15765-5e85-4e9b-81b7-c2d049be5f28
+		summarizeBy: none
+		sourceColumn: Step Order
+
+	partition 'ARR Bridge Step' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Step = text, #"Step Order" = Int64.Type], {{"Opening ARR", 1}, {"New business", 2}, {"Expansion", 3}, {"Contraction", 4}, {"Churn", 5}, {"Closing ARR", 6}})
+				in
+				    Source
+

@@ -1,0 +1,170 @@
+/// SYNTHETIC. For each official published version: the months that have since become actual, with the naive, statistical, drivers-only and published forecast and the actual, by metric (Revenue, EBITDA, ARR). One row per version, month and metric.
+table 'Forecast Accuracy'
+	lineageTag: 24c35c3b-7de0-4f02-96e0-14f1c9b97bed
+
+	/// Metric the accuracy is measured on (Revenue unless the Metric slicer chooses EBITDA or ARR).
+	measure 'Accuracy Metric' = SELECTEDVALUE('Forecast Accuracy'[Metric], "Revenue")
+		formatString: @
+		isHidden
+		displayFolder: Forecast accuracy
+		lineageTag: 2a8524dd-b9a7-4949-8fdc-5776d4d3f4a7
+
+	/// Weighted absolute percentage error (WAPE) of the Naive benchmark (the last actual month carried forward), over the months of the official versions that have since become actual. Lower is better.
+	measure 'Naive WAPE' = VAR mt = [Accuracy Metric] VAR r = FILTER('Forecast Accuracy', 'Forecast Accuracy'[Metric] = mt) RETURN DIVIDE(SUMX(r, ABS('Forecast Accuracy'[Naive Value] - 'Forecast Accuracy'[Actual Value])), SUMX(r, ABS('Forecast Accuracy'[Actual Value])))
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+		lineageTag: f2e593f2-76d3-4dd5-85ad-baaef500a722
+
+	/// Weighted absolute percentage error (WAPE) of the Statistical model forecast, over the months of the official versions that have since become actual. Lower is better.
+	measure 'Statistical WAPE' = VAR mt = [Accuracy Metric] VAR r = FILTER('Forecast Accuracy', 'Forecast Accuracy'[Metric] = mt) RETURN DIVIDE(SUMX(r, ABS('Forecast Accuracy'[Statistical Value] - 'Forecast Accuracy'[Actual Value])), SUMX(r, ABS('Forecast Accuracy'[Actual Value])))
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+		lineageTag: 2aa0a785-7375-442c-af47-f873fbbc8e2e
+
+	/// Weighted absolute percentage error (WAPE) of the Forecast from the driver assumptions alone, over the months of the official versions that have since become actual. Lower is better.
+	measure 'Drivers Only WAPE' = VAR mt = [Accuracy Metric] VAR r = FILTER('Forecast Accuracy', 'Forecast Accuracy'[Metric] = mt) RETURN DIVIDE(SUMX(r, ABS('Forecast Accuracy'[Drivers Only Value] - 'Forecast Accuracy'[Actual Value])), SUMX(r, ABS('Forecast Accuracy'[Actual Value])))
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+		lineageTag: 806856b2-7c35-46ca-b624-5a50c29aa978
+
+	/// Weighted absolute percentage error (WAPE) of the Published forecast (the version as published), over the months of the official versions that have since become actual. Lower is better.
+	measure 'Version WAPE' = VAR mt = [Accuracy Metric] VAR r = FILTER('Forecast Accuracy', 'Forecast Accuracy'[Metric] = mt) RETURN DIVIDE(SUMX(r, ABS('Forecast Accuracy'[Forecast Value] - 'Forecast Accuracy'[Actual Value])), SUMX(r, ABS('Forecast Accuracy'[Actual Value])))
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+		lineageTag: 00ce027e-909d-4e3b-ab89-cb8bcd550b6c
+
+	/// Forecast value added by human judgement, in percentage points: statistical WAPE minus published WAPE. Positive = the published forecast was more accurate than the statistical one.
+	measure 'Forecast Value Added (pp)' = IF(ISBLANK([Version WAPE]) || ISBLANK([Statistical WAPE]), BLANK(), ([Statistical WAPE] - [Version WAPE]) * 100)
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: Forecast accuracy
+		lineageTag: d1f943bb-84ee-4060-987c-2cd834e7b039
+
+	/// Number of version-months behind the accuracy figures.
+	measure 'Accuracy Months Scored' = VAR mt = [Accuracy Metric] RETURN COUNTROWS(FILTER('Forecast Accuracy', 'Forecast Accuracy'[Metric] = mt))
+		formatString: 0
+		displayFolder: Forecast accuracy
+		lineageTag: f398fb78-f219-416a-85a7-5b4cf9f7f73a
+
+	/// Subtitle of the forecast error chart: the accuracy metric in force and how to read the highlight.
+	measure 'Accuracy Subtitle' = "Metric: " & [Accuracy Metric] & " • strong bar = chosen version"
+		formatString: @
+		isHidden
+		displayFolder: Forecast accuracy
+		lineageTag: 3edf806d-6bdd-44a0-a919-b5927beba71b
+
+	/// True for the bar of the version highlighted in the forecast error charts (see Accuracy Highlight Key).
+	measure 'Accuracy Is Selected Version' = SELECTEDVALUE('Scenario'[Scenario Key]) = [Accuracy Highlight Key]
+		formatString: TRUE;TRUE;FALSE
+		isHidden
+		displayFolder: Highlight
+		lineageTag: 6c128ff2-3ff8-4ca6-889c-7794a8beac83
+
+	/// Bar colour of the forecast value added: strong for the chosen version, pale for the others.
+	measure 'Value Added Bar Color' = IF([Accuracy Is Selected Version], "#2E9E6B", "#C4E5D5")
+		formatString: @
+		isHidden
+		displayFolder: Highlight
+		lineageTag: 0bbdd7d6-b96d-458f-b2ea-5d2dabe3f830
+
+	/// Forecast error (WAPE) of the method of the row of the Accuracy Method list, for the accuracy metric chosen in the slicer. Its number format hides the label of every version except the chosen one.
+	measure 'WAPE by method' = SWITCH(SELECTEDVALUE('Accuracy Method'[Method]), "Naive", [Naive WAPE], "Statistical", [Statistical WAPE], "Published", [Version WAPE])
+		displayFolder: Highlight
+		lineageTag: 4a3e628b-b34f-4516-a235-e7670da02a44
+
+		formatStringDefinition = IF(ISINSCOPE('Scenario'[Scenario]) && NOT [Accuracy Is Selected Version], ";;;", "0.0%")
+
+	/// Colour of the bars of one version in the forecast error chart: strong for the version chosen in the Version selector, pale for the others.
+	measure 'WAPE Version Color' = IF([Accuracy Is Selected Version], "#1E4E8C", "#C3CFE2")
+		formatString: @
+		isHidden
+		displayFolder: Highlight
+		lineageTag: 86072702-9e1b-4b63-a139-7d4fb074a2e6
+
+	/// Colour of the data labels in the forecast error chart: dark for the version chosen in the Version selector, white (invisible on the card) for the others, so only one set of numbers is printed.
+	measure 'WAPE Label Color' = IF([Accuracy Is Selected Version], "#1D2939", "#FFFFFF")
+		formatString: @
+		isHidden
+		displayFolder: Highlight
+		lineageTag: c0e86620-1941-4892-8e78-48c449bc4c98
+
+	/// Key of the version highlighted in the forecast error charts: the version chosen in the Version selector (the newest when none is chosen), or the newest version that has scored months when that one has none yet.
+	measure 'Accuracy Highlight Key' = VAR k = [Selected Version Key] VAR n = COUNTROWS(FILTER(ALL('Forecast Accuracy'), 'Forecast Accuracy'[Scenario Key] = k)) RETURN IF(n > 0, k, MAXX(ALL('Forecast Accuracy'), 'Forecast Accuracy'[Scenario Key]))
+		formatString: 0
+		isHidden
+		displayFolder: Highlight
+		lineageTag: 47082b94-9c13-4e25-8494-bf04990f8965
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 368a7ac7-6ea3-4957-a805-9fddca8de03d
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b3d48365-be7f-43d4-9ba1-122a5f808988
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	/// Revenue, EBITDA or ARR.
+	column Metric
+		dataType: string
+		lineageTag: 00dea95e-e3d0-491e-81a3-f557856b1faa
+		summarizeBy: none
+		sourceColumn: Metric
+
+	/// Benchmark: the last actual month before the version was published, carried forward.
+	column 'Naive Value'
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: b2ebd8e4-3123-40fd-9657-2aa920fed352
+		summarizeBy: none
+		sourceColumn: NaiveValue
+
+	/// The statistical model forecast stored with the version.
+	column 'Statistical Value'
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: d3148535-89eb-48f5-8c38-26102b971c34
+		summarizeBy: none
+		sourceColumn: StatisticalValue
+
+	/// The forecast from the driver assumptions alone, before judgemental adjustments.
+	column 'Drivers Only Value'
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 219f700d-79dc-44a5-b229-96dbf3e3ab33
+		summarizeBy: none
+		sourceColumn: DriversOnlyValue
+
+	/// The published forecast (the version as published).
+	column 'Forecast Value'
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 479d5abd-5427-4ef8-923e-cf467237d1df
+		summarizeBy: none
+		sourceColumn: ForecastValue
+
+	/// What actually happened in that month.
+	column 'Actual Value'
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 87f271df-e8c0-44a7-b202-554eec51bc9a
+		summarizeBy: none
+		sourceColumn: ActualValue
+
+	partition 'Forecast Accuracy' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "ForecastAccuracy"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"ScenarioKey", "DateKey", "Metric", "NaiveValue", "StatisticalValue", "DriversOnlyValue", "ForecastValue", "ActualValue"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"NaiveValue", Currency.Type}, {"StatisticalValue", Currency.Type}, {"DriversOnlyValue", Currency.Type}, {"ForecastValue", Currency.Type}, {"ActualValue", Currency.Type}})
+				in
+				    Typed
+

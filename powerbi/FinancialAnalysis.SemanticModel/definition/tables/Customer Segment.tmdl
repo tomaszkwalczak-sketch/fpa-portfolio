@@ -1,0 +1,38 @@
+/// Customer size segments. SYNTHETIC.
+table 'Customer Segment'
+	lineageTag: 6f1ccbf9-2d67-4621-a555-b20704e2933f
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ddfc8d81-0435-4483-a1f4-edafaf321a10
+		summarizeBy: none
+		sourceColumn: SegmentKey
+
+	/// Enterprise, Mid-Market or SMB.
+	column 'Customer Segment'
+		dataType: string
+		lineageTag: a61274d1-61bb-4dde-9695-9572428b1f70
+		summarizeBy: none
+		sourceColumn: CustomerSegment
+		sortByColumn: 'Segment Sort'
+
+	column 'Segment Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07328bc0-517d-4e4f-aca7-5fba2118e9c9
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition 'Customer Segment' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "CustomerSegment"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"SegmentKey", "CustomerSegment", "SortOrder"})
+				in
+				    Selected
+

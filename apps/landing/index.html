@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FP&amp;A Portfolio · Tomasz Walczak, Finance Manager</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A finance portfolio built as working tools: a Power BI management report and a forecasting studio on one synthetic company.">
+  <meta name="theme-color" content="#05070D">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body class="nojs">
+<div id="bar"></div>
+
+<nav aria-label="Page sections">
+  <span></span>
+  <div class="links" id="nav-links"></div>
+  <span></span>
+</nav>
+
+<main>
+  <!-- 1 HERO -->
+  <section id="hero">
+    <div class="hero-text">
+      <span class="mono hero-tag">Finance Manager · FP&amp;A · Financial reporting</span>
+      <div class="hero-name">Tomasz Walczak, ACCA</div>
+      <h1>My CV, as <span>working tools.</span></h1>
+      <p>Reliable, automated reporting and quick access to data let finance support decisions as conditions change. This portfolio accompanies my CV: four finance tools you can click through, built on one synthetic company.</p>
+      <div class="cta" id="hero-cta"></div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <div class="fan-card" data-ui="report"></div>
+      <div class="fan-card" data-ui="studio"></div>
+      <div class="fan-card" data-ui="invoice"></div>
+      <div class="fan-card" data-ui="reconciliation"></div>
+    </div>
+    <span class="mono scroll-cue">Scroll ↓</span>
+  </section>
+
+  <!-- 2 HOW IT FITS -->
+  <section id="data" class="layer">
+    <div class="wrap">
+      <span class="mono reveal">How it fits together</span>
+      <h2 class="reveal">One company. One database. Four tools.</h2>
+      <p class="sub reveal">Everything reads from the same synthetic SaaS company. Publish a forecast in Forecast Studio and it shows up as a scenario in the Power BI report.</p>
+      <!-- Each line runs in the direction the data moves: the dashes travel along it. Forecast Studio and AI Invoice Studio write to the
+           database, Power BI and the reconciliation workbook read from it. -->
+      <svg id="dia" class="dia reveal" viewBox="0 0 960 330" role="img" aria-label="Diagram: Forecast Studio and AI Invoice Studio write to one Azure SQL database; the Power BI report and the Excel bank reconciliation read from it">
+        <path class="flow" data-tool="report" d="M420 160 C 360 150, 330 65, 200 65"/>
+        <path class="flow" data-tool="studio" d="M200 265 C 330 265, 360 180, 420 170"/>
+        <path class="flow" data-tool="invoice" d="M760 65 C 630 65, 600 150, 540 160"/>
+        <path class="flow" data-tool="reconciliation" d="M540 170 C 600 180, 630 265, 760 265"/>
+        <g class="tool" data-tool="report"><rect class="node" x="40" y="30" width="200" height="70" rx="16"/><text x="140" y="62" text-anchor="middle" font-size="16" font-weight="600">Power BI</text><text class="small" x="140" y="82" text-anchor="middle">Management report</text></g>
+        <g class="tool" data-tool="studio"><rect class="node" x="40" y="230" width="200" height="70" rx="16"/><text x="140" y="262" text-anchor="middle" font-size="16" font-weight="600">Forecast Studio</text><text class="small" x="140" y="282" text-anchor="middle">Drivers · scenarios · cash</text></g>
+        <g class="tool" data-tool="invoice"><rect class="node" x="720" y="30" width="200" height="70" rx="16"/><text x="820" y="62" text-anchor="middle" font-size="16" font-weight="600">AI Invoice Studio</text><text class="small" x="820" y="82" text-anchor="middle">AI coding · ledger</text></g>
+        <g class="tool" data-tool="reconciliation"><rect class="node" x="720" y="230" width="200" height="70" rx="16"/><text x="820" y="262" text-anchor="middle" font-size="16" font-weight="600">Bank reconciliation</text><text class="small" x="820" y="282" text-anchor="middle">Excel 365 workbook</text></g>
+        <g><circle class="core" cx="480" cy="165" r="62"/><text x="480" y="160" text-anchor="middle" font-size="16" font-weight="600">Azure SQL</text><text class="small" x="480" y="180" text-anchor="middle">Synthetic SaaS co.</text></g>
+      </svg>
+      <!-- The same diagram, upright, for a phone held upright (phone.css shows one or the other): the tools that write sit above the database,
+           the ones that read sit below it, and every line runs in the same direction as above. -->
+      <svg id="dia-phone" class="dia reveal" viewBox="0 0 360 440" role="img" aria-label="Diagram: Forecast Studio and AI Invoice Studio write to one Azure SQL database; the Power BI report and the Excel bank reconciliation read from it">
+        <path class="flow" data-tool="report" d="M142 266 C 128 305, 91 310, 91 358"/>
+        <path class="flow" data-tool="studio" d="M91 82 C 91 128, 128 132, 142 164"/>
+        <path class="flow" data-tool="invoice" d="M269 82 C 269 128, 232 132, 218 164"/>
+        <path class="flow" data-tool="reconciliation" d="M218 266 C 232 305, 269 310, 269 358"/>
+        <g class="tool" data-tool="studio"><rect class="node" x="6" y="12" width="170" height="70" rx="16"/><text x="91" y="44" text-anchor="middle" font-size="15" font-weight="600">Forecast Studio</text><text class="small" x="91" y="65" text-anchor="middle">Drivers · scenarios · cash</text></g>
+        <g class="tool" data-tool="invoice"><rect class="node" x="184" y="12" width="170" height="70" rx="16"/><text x="269" y="44" text-anchor="middle" font-size="15" font-weight="600">AI Invoice Studio</text><text class="small" x="269" y="65" text-anchor="middle">AI coding · ledger</text></g>
+        <g class="tool" data-tool="report"><rect class="node" x="6" y="358" width="170" height="70" rx="16"/><text x="91" y="390" text-anchor="middle" font-size="15" font-weight="600">Power BI</text><text class="small" x="91" y="411" text-anchor="middle">Management report</text></g>
+        <g class="tool" data-tool="reconciliation"><rect class="node" x="184" y="358" width="170" height="70" rx="16"/><text x="269" y="390" text-anchor="middle" font-size="15" font-weight="600">Bank reconciliation</text><text class="small" x="269" y="411" text-anchor="middle">Excel 365 workbook</text></g>
+        <g><circle class="core" cx="180" cy="215" r="62"/><text x="180" y="210" text-anchor="middle" font-size="16" font-weight="600">Azure SQL</text><text class="small" x="180" y="230" text-anchor="middle">Synthetic SaaS co.</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <div class="dwell" aria-hidden="true"></div>
+
+  <!-- 3 TOUR (the video) -->
+  <section id="tour" class="layer">
+    <div class="pin">
+      <div class="wrap tour-wrap">
+        <div class="tour-head"><span class="mono">The tour</span><h2>See how the four tools connect.</h2></div>
+        <!-- the video (or, while src/content/video.ts has none, a placeholder) is put here by src/tour.ts -->
+        <div class="frame" id="frame"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 TOOLS (the tiles are built from src/content/tools.ts) -->
+  <section id="tools" class="layer">
+    <div class="wrap">
+      <div class="tools-head"><span class="mono reveal">The tools</span><h2 class="reveal">Open them.</h2></div>
+      <div class="grid" id="tool-grid"></div>
+      <p class="closing">All data is synthetic &middot; no real company or client data</p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/src/main.ts"></script>
+<script src="/prewarm.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+// keys: 2
+// Raw fact sums by scenario and year (version scenarios excluded: they are new, not legacy)
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        Scenario[Scenario], 'Date'[Year],
+        "Amount", SUM(Financials[Amount]),
+        "Rows", COUNTROWS(Financials),
+        "ClosingARR", SUM('Recurring Revenue'[Closing ARR Amount]),
+        "Employees", SUM(Headcount[Employee Count]),
+        "ClosingCash", SUM('Cash Flow'[Closing Cash Amount])
+    ),
+    Scenario[Scenario Type] <> "Version"
+)

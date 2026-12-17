@@ -1,0 +1,37 @@
+/// Disconnected list of the forecast sources of the full-year outlook: the official versions (newest first), then the visitor versions, then System Base - so the first entry is always the latest official forecast. The slicer shows only the sources that reach the end of the chosen fiscal year.
+table 'Outlook Source'
+	lineageTag: f35d2d92-42de-489c-85cd-8cf9f19dd434
+
+	column Source
+		lineageTag: e22b1c5c-140b-4810-b725-de8fa2123557
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Source]
+		sortByColumn: 'Source Order'
+
+	column 'Source Order'
+		isHidden
+		lineageTag: d88c93b9-7d07-4452-88f0-bed34b5c1753
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Source Order]
+
+	column 'Source Key'
+		isHidden
+		lineageTag: e8ebe733-160a-4570-9849-85328579177e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Source Key]
+
+	partition 'Outlook Source' = calculated
+		source =
+				VAR v =
+				    ADDCOLUMNS(
+				        SELECTCOLUMNS('Version List', "Source", 'Version List'[Version Label], "Source Key", 'Version List'[Version Key], "Official", 'Version List'[Official], "AsOf", 'Version List'[As-of Date]),
+				        "Score", IF([Official], 1000000000000, 0) + INT([AsOf]) * 1000000 + [Source Key]
+				    )
+				RETURN
+				UNION(
+				    ROW("Source", "System Base", "Source Order", 99999, "Source Key", 3),
+				    SELECTCOLUMNS(v, "Source", [Source], "Source Order", RANKX(v, [Score], , DESC, DENSE), "Source Key", [Source Key])
+				)

@@ -1,0 +1,21 @@
+/// Disconnected list of the three ways a forecast is scored in the forecast error chart: naive, statistical, published.
+table 'Accuracy Method'
+	lineageTag: 56a61877-06e8-4340-9e17-4a381dbafccb
+
+	column Method
+		lineageTag: e9442487-172c-4dc4-b498-80386d0f396f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Method]
+		sortByColumn: 'Method Order'
+
+	column 'Method Order'
+		isHidden
+		lineageTag: 03e5a744-6974-48e3-ad2f-51dce8531575
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Method Order]
+
+	partition 'Accuracy Method' = calculated
+		source = DATATABLE("Method", STRING, "Method Order", INTEGER, {{"Naive", 1}, {"Statistical", 2}, {"Published", 3}})
+

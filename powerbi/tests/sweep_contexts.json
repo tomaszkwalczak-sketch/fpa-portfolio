@@ -1,0 +1,15 @@
+{
+  "_note": "Every measure in measure_list.json is evaluated once per context below (a DAX filter list for CALCULATETABLE). Text measures are compared separately. Contexts mar25_no_prior_year and oct26_fy27_start were added in milestone 2.2 (empty prior-year window; first month of a fiscal year); the legacy baseline does not have them.",
+  "contexts": {
+    "all": "",
+    "sep26": "'Date'[Year Month] = \"Sep 2026\"",
+    "year2025": "'Date'[Year] = 2025",
+    "year2026": "'Date'[Year] = 2026",
+    "q_fy2026_q3": "'Date'[Year Quarter] = \"FY2026 Q3\"",
+    "emea_sep26": "Region[Region] = \"EMEA\", 'Date'[Year Month] = \"Sep 2026\"",
+    "forecast_months": "'Date'[Period Type] = \"Forecast\"",
+    "mar27_downside": "'Date'[Year Month] = \"Mar 2027\", Scenario[Scenario Case] = \"Downside\"",
+    "mar25_no_prior_year": "'Date'[Year Month] = \"Mar 2025\"",
+    "oct26_fy27_start": "'Date'[Year Month] = \"Oct 2026\""
+  }
+}

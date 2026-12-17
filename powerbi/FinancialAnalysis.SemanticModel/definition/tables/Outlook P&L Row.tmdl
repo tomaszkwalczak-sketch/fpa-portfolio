@@ -1,0 +1,91 @@
+/// Rows of the profit and loss outlook matrix: every line, and the accounts of the five lines that have accounts, in one flat list (Row Label, ordered by Row Order). The accounts of a line show only when the line is chosen in the Show accounts for slicer.
+table 'Outlook P&L Row'
+	lineageTag: 06dad9d9-98c9-4174-8ab6-bbf348047364
+
+	column 'Line Code'
+		isHidden
+		lineageTag: f05bbab4-07d5-4ac1-a6e7-35ab488fa034
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line Code]
+
+	column Line
+		isHidden
+		lineageTag: 8c4ea0c6-9b01-4ab4-ba49-27216a71b1ac
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line]
+		sortByColumn: 'Line Order'
+
+	column 'Line Order'
+		isHidden
+		lineageTag: 1d29e0c0-3bfa-4548-b520-06f3072b542e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line Order]
+
+	column 'Line Type'
+		isHidden
+		lineageTag: bd6e1961-9978-4627-a31e-aec5101459ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line Type]
+
+	column Account
+		isHidden
+		lineageTag: 914b95c2-9263-4325-8ca9-213d19f9d8ab
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Account]
+		sortByColumn: 'Account Order'
+
+	column 'Account Order'
+		isHidden
+		lineageTag: 111e4ac2-0a58-417f-b346-c5772db2cce0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Account Order]
+
+	column 'Row Label'
+		lineageTag: 3e02d478-5f8b-443d-93bc-f7603222c006
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Row Label]
+		sortByColumn: 'Row Order'
+
+	column 'Row Order'
+		isHidden
+		lineageTag: 4dcfdbb0-269c-44aa-a93f-ac94adbba0ae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Row Order]
+
+	partition 'Outlook P&L Row' = calculated
+		source =
+				VAR Acc =
+				    SELECTCOLUMNS(
+				        'Account',
+				        "Account", 'Account'[Account],
+				        "Account Order", VALUE('Account'[Account Code]),
+				        "Line Code", SWITCH('Account'[Account Group], "Revenue", "REV", "Cost of Goods Sold", "COGS", "Sales & Marketing", "SM", "Research & Development", "RD", "General & Administrative", "GA")
+				    )
+				VAR LineRows =
+				    SELECTCOLUMNS(
+				        'Profit and Loss Line',
+				        "Account", BLANK(),
+				        "Account Order", 0,
+				        "Line Code", 'Profit and Loss Line'[Line Code]
+				    )
+				RETURN
+				    SELECTCOLUMNS(
+				        UNION(Acc, LineRows),
+				        "Line Code", [Line Code],
+				        "Line", LOOKUPVALUE('Profit and Loss Line'[Profit and Loss Line], 'Profit and Loss Line'[Line Code], [Line Code]),
+				        "Line Order", LOOKUPVALUE('Profit and Loss Line'[Line Order], 'Profit and Loss Line'[Line Code], [Line Code]),
+				        "Line Type", LOOKUPVALUE('Profit and Loss Line'[Line Type], 'Profit and Loss Line'[Line Code], [Line Code]),
+				        "Account", [Account],
+				        "Account Order", [Account Order],
+				        "Row Label", IF(ISBLANK([Account]), LOOKUPVALUE('Profit and Loss Line'[Profit and Loss Line], 'Profit and Loss Line'[Line Code], [Line Code]), REPT(UNICHAR(160), 6) & [Account]),
+				        "Row Order", LOOKUPVALUE('Profit and Loss Line'[Line Order], 'Profit and Loss Line'[Line Code], [Line Code]) * 10000 + [Account Order]
+				    )
+

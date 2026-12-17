@@ -1,0 +1,341 @@
+/// Daily calendar from 1 Oct 2024 to 12 months after the last actual month (SYNTHETIC demo calendar). Years and quarters follow the calendar year (the budget fiscal year runs Oct-Sep). Period Type separates actual months (up to the last actual month) from forecast months (after it). Financial facts are stored at month-end dates.
+table Date
+	lineageTag: 269410ac-87bc-4b2e-89cf-65d64800e0f4
+	dataCategory: Time
+
+	/// Label of the last actual month, for example Sep 2026.
+	measure 'Actuals Through' = LOOKUPVALUE('Date'[Year Month], 'Date'[Date], CALCULATE(MAX('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual"))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 889708e6-174e-4d84-8954-a2f6b9ae6e7d
+
+	/// Month and year of the last date in the current selection, for example Sep 2026. Used in card subtitles.
+	measure 'Period End Label' = LOOKUPVALUE('Date'[Year Month], 'Date'[Date], MAX('Date'[Date]))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 29f169da-4dfc-4a76-b693-e0c2e7c13d7d
+
+	/// Subtitle text such as YTD to Sep 2026.
+	measure 'YTD Label' = "YTD to " & [Period End Label]
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 49868c8a-085b-4b93-becb-3a401b510131
+
+	/// Subtitle text such as Rolling 12 months to Sep 2026.
+	measure 'R12M Label' = "Rolling 12 months to " & [Period End Label]
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 4a0efefa-a5f3-496c-af6f-89b5521a1b88
+
+	/// Plain-language definition of the MTD, QTD, YTD and rolling-12-month windows for the last month in the current selection (fiscal year = October to September; fiscal quarters hold the same months as calendar quarters).
+	measure 'Reporting Period' = VAR d = MAX('Date'[Date]) VAR e = LOOKUPVALUE('Date'[Year Month], 'Date'[Date], d) VAR qs = CALCULATE(MIN('Date'[Date]), DATESQTD('Date'[Date])) VAR ys = CALCULATE(MIN('Date'[Date]), DATESBETWEEN('Date'[Date], [Fiscal Year Start Date], [Selection End Date])) VAR rs = CALCULATE(MIN('Date'[Date]), DATESINPERIOD('Date'[Date], d, -12, MONTH)) RETURN "MTD " & e & "  •  QTD " & LOOKUPVALUE('Date'[Month], 'Date'[Date], qs) & "–" & e & "  •  YTD " & LOOKUPVALUE('Date'[Month], 'Date'[Date], ys) & "–" & e & "  •  R12M " & LOOKUPVALUE('Date'[Year Month], 'Date'[Date], rs) & "–" & e
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 55fb8a00-7009-4131-8401-d13d43b512ab
+
+	/// Label of the ARR tile at the end of the forecast horizon, for example ARR · SEP 2027.
+	measure 'ARR Tile Label' = "ARR · " & UPPER([Forecast End Label])
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 45592e93-9e73-489e-86c5-6483699d3d60
+
+	/// Label of the cash tile at the end of the forecast horizon, for example CASH · SEP 2027.
+	measure 'Cash Tile Label' = "CASH · " & UPPER([Forecast End Label])
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 6544d867-6537-4704-9933-153979f631e3
+
+	/// Chart subtitle on the Forecasting & Scenarios page: the window of the two history-versus-forecast charts (last 12 actual months and the 12 forecast months).
+	measure 'Forecast Chart Subtitle' = "EUR M per month • last 12 actual months (to " & [Actuals Through] & ") and the 12 forecast months (from " & [Forecast Start Label] & ")"
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 5fc0e674-df84-4208-9fb6-0ec7c3a60069
+
+	/// Label of the last month of the 12-month forecast horizon (12 months after the last actual month), for example Sep 2027. Ignores the Date selection.
+	measure 'Forecast End Label' = LOOKUPVALUE('Date'[Year Month], 'Date'[Date], EOMONTH(CALCULATE(MAX('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual"), 12))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 726ef8cc-47d7-4030-bd85-ac699d0dfae2
+
+	/// Subtitle of the Forecasting & Scenarios page: the 12 forecast months, taken from the last actual month.
+	measure 'Forecast Horizon Label' = "Twelve-month outlook (" & [Forecast Start Label] & " - " & [Forecast End Label] & ") in three cases, with revenue and cost sensitivity"
+		formatString: @
+		displayFolder: Labels
+		lineageTag: 738350d8-58ea-4ba8-af08-8cd8ec99487e
+
+	/// Label of the first forecast month (the month after the last actual month), for example Oct 2026. Ignores the Date selection.
+	measure 'Forecast Start Label' = LOOKUPVALUE('Date'[Year Month], 'Date'[Date], EOMONTH(CALCULATE(MAX('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual"), 1))
+		formatString: @
+		displayFolder: Labels
+		lineageTag: cf87c518-0cdf-488d-a5b7-4f486a64b0ae
+
+	/// Subtitle of the rolling 12-month chart on the Forecasting & Scenarios page: what the columns, the line and its labels show.
+	measure 'R12M Chart Subtitle' = "Columns = revenue R12M (left axis, EUR M) • line = EBITDA R12M (right axis, own scale), labelled with its margin % (EBITDA R12M ÷ revenue R12M) • " & [Forecast Start Label] & " onward = forecast"
+		formatString: @
+		displayFolder: Labels
+		lineageTag: e53f2011-c1c1-4c11-a58f-f6d0f1adc93b
+
+	/// First day (1 October) of the fiscal year of the last date in the current selection; a date far in the future when the selection is empty. Start of the fiscal year-to-date window used by every (ytd) measure.
+	measure 'Fiscal Year Start Date' = IF(ISBLANK(MAX('Date'[Date])), DATE(2999, 12, 31), CALCULATE(MAX('Date'[Fiscal Year Start]), 'Date'[Date] = MAX('Date'[Date])))
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Labels
+		lineageTag: c7656c74-9419-443a-b60d-95ff6b1a2f9a
+
+	/// Last date of the current selection; a date far in the future when the selection is empty, so a fiscal year-to-date window over an empty selection stays empty (DATESBETWEEN with blank dates would return every date).
+	measure 'Selection End Date' = IF(ISBLANK(MAX('Date'[Date])), DATE(2999, 12, 31), MAX('Date'[Date]))
+		formatString: yyyy-MM-dd
+		isHidden
+		displayFolder: Labels
+		lineageTag: 51347da0-1904-4447-984c-ba4dc391bdc0
+
+	/// Month-end of the last actual month (the as-of month). Ignores the Date selection.
+	measure 'Last Actual Date' = CALCULATE(MAX('Date'[Date]), ALL('Date'), 'Date'[Period Type] = "Actual")
+		formatString: yyyy-MM-dd
+		displayFolder: Labels
+		lineageTag: c9d3fde2-5482-48f6-b86b-5254d8beb265
+
+	/// Sort key (yyyymm) of the month chosen in the Month slicer when exactly one month is in the selection, or of the last actual month of the quarter chosen in the Quarter slicer; otherwise blank. The end of the 12-month window of the monthly trend charts.
+	measure 'Trend Anchor Sort' = IF(COUNTROWS(VALUES('Date'[Year Month Sort])) = 1 || ([Trend Quarter Mode] = 1 && COUNTROWS(VALUES('Date'[Fiscal Year Quarter Sort])) = 1), MAX('Date'[Year Month Sort]))
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: 577f2882-3cc2-4ce9-afbc-541adb8e4f76
+
+	/// 1 for the months a trend chart shows: the 12 months ending at the month chosen in the Month slicer, or, when no single month is chosen, the months of the current selection. Used as a visual filter on the trend charts.
+	measure 'Trend In Window' = VAR mo = SELECTEDVALUE('Trend Month'[Month Sort]) VAR idx = SELECTEDVALUE('Trend Month'[Month Index]) VAR a = [Trend Anchor Sort] VAR ai = IF(ISBLANK(a), BLANK(), LOOKUPVALUE('Trend Month'[Month Index], 'Trend Month'[Month Sort], a)) RETURN IF(ISBLANK(mo), BLANK(), IF(NOT ISBLANK(ai), IF(idx > ai - 12 && idx <= ai, 1), IF(mo IN VALUES('Date'[Year Month Sort]), 1)))
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: c7805241-2d27-46ed-a98f-faf7daad4d5d
+
+	/// 1 for the last 12 actual months and the 12 forecast months after the last actual month. Used as a visual filter on the two history-versus-forecast line charts so they need no scrollbar.
+	measure 'Chart Window 24M' = VAR a = [Last Actual Date] VAR d = MAX('Date'[Date]) RETURN IF(d > EOMONTH(a, -12) && d <= EOMONTH(a, 12), 1)
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: 8f7f6a21-e685-4e2c-aa6d-d95ce37909aa
+
+	/// 1 for the month on the trend axis that is the single month chosen in the Month slicer (the highlighted month), otherwise blank.
+	measure 'Trend Selected Month' = VAR a = IF(COUNTROWS(VALUES('Date'[Year Month Sort])) = 1, MAX('Date'[Year Month Sort])) RETURN IF(NOT ISBLANK(a) && SELECTEDVALUE('Trend Month'[Month Sort]) = a, 1)
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: 229b0562-1e89-4a91-a7dd-13f8cb213d9d
+
+	/// Text for the subtitle of a trend chart that shows all months of the selection, or the 12 months ending at the chosen month.
+	measure 'Trend Window Text (selection)' = VAR a = [Trend Anchor Sort] RETURN IF(ISBLANK(a), "all months of the selection", "12 months ending " & LOOKUPVALUE('Trend Month'[Month], 'Trend Month'[Month Sort], a))
+		formatString: @
+		isHidden
+		displayFolder: Trend window
+		lineageTag: 68d34033-43e5-4d39-9ef3-ca5409547d2e
+
+	/// 1 when a quarter is chosen in the Quarter slicer and no month is chosen: the quarter charts then show the history by quarter up to that quarter.
+	measure 'Trend Quarter Mode' = IF(ISFILTERED('Date'[Fiscal Year Quarter]) && NOT (ISFILTERED('Date'[Year Month]) || ISFILTERED('Date'[Year Month Sort])), 1)
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: 7f1eb2d4-1ef2-4f55-b0e8-cd100884ee5b
+
+	/// 1 for the rows of the combined axis that a chart shows: the quarters up to the chosen quarter when a quarter is chosen, otherwise the months (the months of the selection, or the 12 months ending at the chosen month). Visual filter.
+	measure 'Trend Axis In View' = VAR g = SELECTEDVALUE('Trend Axis'[Grain]) VAR s = SELECTEDVALUE('Trend Axis'[Sort]) VAR idx = SELECTEDVALUE('Trend Axis'[Index]) VAR a = [Trend Anchor Sort] VAR ai = IF(ISBLANK(a), BLANK(), LOOKUPVALUE('Trend Axis'[Index], 'Trend Axis'[Sort], a, 'Trend Axis'[Grain], "Month")) RETURN IF(ISBLANK(g), BLANK(), IF([Trend Quarter Mode] = 1, IF(g = "Quarter", VAR qsel = MAX('Date'[Fiscal Year Quarter Sort]) RETURN IF(s <= qsel && CALCULATE(COUNTROWS('Date'), REMOVEFILTERS('Date'), 'Date'[Period Type] = "Actual", 'Date'[Fiscal Year Quarter Sort] = s) > 0, 1)), IF(g = "Month", IF(NOT ISBLANK(ai), IF(idx > ai - 12 && idx <= ai, 1), IF(s IN VALUES('Date'[Year Month Sort]), 1)))))
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: dd287fa7-b70a-4c23-95b0-62e934ada8f6
+
+	/// 1 when the trend charts show months (no quarter chosen), blank when a quarter is chosen. Visual filter of the monthly twin of the cost structure chart.
+	measure 'Trend Month Mode' = IF([Trend Quarter Mode] = 1, BLANK(), 1)
+		formatString: 0
+		isHidden
+		displayFolder: Trend window
+		lineageTag: 5a1b71a3-2fb9-4c8d-9737-65d6dd853b3a
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 370b7cd2-34c1-45af-a351-c53ba50ad9cb
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	/// Calendar date. Use Year Month for monthly reporting.
+	column Date
+		dataType: dateTime
+		isUnique
+		formatString: dd mmm yyyy
+		lineageTag: 2299f64d-6793-4208-bf30-5ed2c1876a12
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar year. Hidden from report use: the report works on fiscal years (Fiscal Year). Kept for compatibility.
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68e9df5b-58a0-4a93-ade9-4162ece59731
+		summarizeBy: none
+		sourceColumn: Year
+
+	/// Calendar quarter label (Q1-Q4).
+	column Quarter
+		dataType: string
+		lineageTag: b6f62ce4-fb7e-4fa3-a5bc-9588c8a52712
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	/// Calendar quarter labelled FY (for example FY2024 Q4 for Oct-Dec 2024). Hidden from report use because the label contradicts the fiscal naming; use Fiscal Year Quarter. Kept for compatibility.
+	column 'Year Quarter'
+		dataType: string
+		isHidden
+		lineageTag: fe8d57bf-bbe1-4f48-9dfb-531ac43c03ab
+		summarizeBy: none
+		sourceColumn: YearQuarter
+		sortByColumn: 'Year Quarter Sort'
+
+	column 'Year Quarter Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f746d3bf-67a2-4d6a-9776-1d5755b5ae37
+		summarizeBy: none
+		sourceColumn: YearQuarterSort
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5ecebe4d-05ed-43fd-94e5-cbed130b2bb8
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	/// Full month name.
+	column 'Month Name'
+		dataType: string
+		lineageTag: ce563c7c-6acd-4598-89d8-12187a3279fa
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: 'Month Number'
+
+	/// Three-letter month abbreviation.
+	column Month
+		dataType: string
+		lineageTag: f500b2e8-e12d-4b87-9257-d65d4c31a8d9
+		summarizeBy: none
+		sourceColumn: MonthShort
+		sortByColumn: 'Month Number'
+
+	/// Month and year label, for example Mar 2026.
+	column 'Year Month'
+		dataType: string
+		lineageTag: 13159dce-50b2-41d7-9d41-401b92874deb
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: 'Year Month Sort'
+
+	column 'Year Month Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5aa05d94-a692-444c-b20a-7596f1ac2f16
+		summarizeBy: none
+		sourceColumn: YearMonthSort
+
+	column 'Day of Month'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3aa8111b-1ab7-4c39-a3c8-37ee093c6be5
+		summarizeBy: none
+		sourceColumn: DayOfMonth
+
+	column 'Is Month End'
+		dataType: boolean
+		isHidden
+		lineageTag: fe528b07-dc1a-4b67-80b3-d5a5b33d482c
+		summarizeBy: none
+		sourceColumn: IsMonthEnd
+
+	/// Actual for months up to the last actual month, Forecast afterwards.
+	column 'Period Type'
+		dataType: string
+		lineageTag: 0118f962-7c8d-4318-ad03-f9a7e1a9a4ab
+		summarizeBy: none
+		sourceColumn: PeriodType
+
+	/// Fiscal year, October to September, named after the year it ends in (Oct 2026 to Sep 2027 is FY27). Use this instead of Year.
+	column 'Fiscal Year'
+		dataType: string
+		lineageTag: a9fef91e-bbc2-4bac-b14d-ea5a4dae4556
+		summarizeBy: none
+		sourceColumn: FiscalYear
+		sortByColumn: 'Fiscal Year Sort'
+
+	/// Sort key of Fiscal Year (the year the fiscal year ends in).
+	column 'Fiscal Year Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 501a6600-8171-434e-a37f-61efbff00e6d
+		summarizeBy: none
+		sourceColumn: FiscalYearSort
+
+	/// First day of the fiscal year the date belongs to (1 October). Used by the fiscal year-to-date measures.
+	column 'Fiscal Year Start'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd
+		lineageTag: 99be3aeb-df90-4ca2-ab5f-fa86e84e2a68
+		summarizeBy: none
+		sourceColumn: FiscalYearStart
+
+	/// Fiscal quarter, Q1 (Oct-Dec) to Q4 (Jul-Sep). Holds the same months as the calendar quarter.
+	column 'Fiscal Quarter'
+		dataType: string
+		lineageTag: b1e79ac3-e02d-4862-bb70-740ce1ca8473
+		summarizeBy: none
+		sourceColumn: FiscalQuarter
+
+	/// Fiscal year and quarter, for example FY27 Q1 (Oct-Dec 2026). Use this instead of Year Quarter.
+	column 'Fiscal Year Quarter'
+		dataType: string
+		lineageTag: 0af549e3-8301-4342-96c0-44a5d53f975f
+		summarizeBy: none
+		sourceColumn: FiscalYearQuarter
+		sortByColumn: 'Fiscal Year Quarter Sort'
+
+	/// Sort key of Fiscal Year Quarter.
+	column 'Fiscal Year Quarter Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 20233b95-6ee5-4c3d-a93b-af032534c2ac
+		summarizeBy: none
+		sourceColumn: FiscalYearQuarterSort
+
+	/// Month of the fiscal year, 1 (October) to 12 (September).
+	column 'Fiscal Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: fad7b199-8794-4759-98cc-fbf865cffea7
+		summarizeBy: none
+		sourceColumn: FiscalMonthNumber
+
+	/// Fiscal year and quarter for chart axes. A quarter with fewer than three actual months is marked, for example FY27 Q1 (1 of 3 months), so a part quarter does not look like a drop. Recalculated at every refresh.
+	column 'Fiscal Year Quarter Label' = VAR q = 'Date'[Fiscal Year Quarter] VAR n = CALCULATE(DISTINCTCOUNT('Date'[Year Month]), ALLEXCEPT('Date', 'Date'[Fiscal Year Quarter]), 'Date'[Period Type] = "Actual") RETURN q & IF(n < 3, " (" & n & " of 3 months)", "")
+		dataType: string
+		lineageTag: a6f3b5ed-5b40-4afa-b62e-bb2824da0343
+		summarizeBy: none
+		sortByColumn: 'Fiscal Year Quarter Sort'
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Date"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"DateKey", "Date", "Year", "Quarter", "YearQuarter", "YearQuarterSort", "MonthNumber", "MonthName", "MonthShort", "YearMonth", "YearMonthSort", "DayOfMonth", "IsMonthEnd", "PeriodType", "FiscalYear", "FiscalYearSort", "FiscalYearStart", "FiscalQuarter", "FiscalYearQuarter", "FiscalYearQuarterSort", "FiscalMonthNumber"})
+				in
+				    Selected
+

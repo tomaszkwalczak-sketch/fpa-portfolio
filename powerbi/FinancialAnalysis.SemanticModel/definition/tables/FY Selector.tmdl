@@ -1,0 +1,29 @@
+/// Disconnected list of the fiscal years that have started (up to the fiscal year of the last actual month) for the full-year outlook.
+table 'FY Selector'
+	lineageTag: f8b67d4a-3a58-4547-9c96-f021ed07d790
+
+	column 'Fiscal Year'
+		lineageTag: a5fa47fa-4f79-4056-99fc-ad717b781f4a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Date[Fiscal Year]
+		sortByColumn: 'Fiscal Year Sort'
+
+	column 'Fiscal Year Sort'
+		isHidden
+		lineageTag: 1d634364-3b78-46fc-9c7e-1ef3b69198ab
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Date[Fiscal Year Sort]
+
+	column 'Fiscal Year Start'
+		isHidden
+		lineageTag: b56ad972-4457-42c7-962f-c25e8cef015a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Date[Fiscal Year Start]
+
+	partition 'FY Selector' = calculated
+		mode: import
+		source = VAR asof = CALCULATE(MAX('Date'[Date]), ALL('Date'), 'Date'[Period Type] = "Actual") RETURN FILTER(SUMMARIZE('Date', 'Date'[Fiscal Year], 'Date'[Fiscal Year Sort], 'Date'[Fiscal Year Start]), 'Date'[Fiscal Year Start] <= asof)
+

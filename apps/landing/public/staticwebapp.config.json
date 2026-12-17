@@ -1,0 +1,25 @@
+{
+  "routes": [
+    {
+      "route": "/powerbi*",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; frame-src https://app.powerbi.com; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+      }
+    }
+  ],
+  "navigationFallback": {
+    "rewrite": "/forecast/index.html",
+    "exclude": [
+      "/forecast/assets/*",
+      "/assets/*",
+      "/*.{css,js,ico,png,svg,txt,xml,json,webmanifest,woff,woff2,jpg,jpeg,webp,avif,mp4,webm,vtt}"
+    ]
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "X-Robots-Tag": "noindex",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' __API_ORIGIN__; img-src 'self' data:; font-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+  }
+}

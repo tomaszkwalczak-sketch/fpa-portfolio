@@ -1,0 +1,4 @@
+// keys: 2
+// EBITDA sensitivity grid
+EVALUATE
+SUMMARIZECOLUMNS('Revenue Sensitivity'[Revenue Sensitivity], 'Cost Sensitivity'[Cost Sensitivity], "EBITDA (sensitivity)", [EBITDA (sensitivity)])

@@ -1,0 +1,54 @@
+/* The drawn mini product UIs (em-based, they scale with their container). Ported from the mockup; only the data is new (src/previews.ts).
+   Values that depend on data (slider position, progress width) arrive as CSS variables set from JS, never as inline style attributes. */
+.ui-wrap{container-type:inline-size;width:100%}
+.ui{font-size:2.15cqw;background:var(--card);border:1px solid var(--line);border-radius:1.3em;overflow:hidden;aspect-ratio:3/2;color:var(--text);box-shadow:0 30px 70px -22px rgba(0,0,0,.7);display:flex;flex-direction:column;text-align:left;line-height:1.35}
+.ui-bar{display:flex;align-items:center;gap:.5em;padding:.8em 1em;border-bottom:1px solid var(--line);font-size:.9em;color:var(--muted);white-space:nowrap}
+.ui-bar i{width:.7em;height:.7em;border-radius:50%;background:rgba(255,255,255,.14)}
+.ui-bar span{margin-left:.5em}
+.ui-bar .tag{margin-left:auto;color:var(--amber);font:500 .78em 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.ui-body{flex:1;padding:1em;display:flex;flex-direction:column;gap:.9em;min-height:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}
+.kpi{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:.7em;padding:.55em .7em}
+.kpi small{display:block;color:var(--muted);font-size:.8em}
+.kpi b{font-size:1.45em;font-weight:600;letter-spacing:-.02em}
+.kpi em{font-style:normal;font-size:.8em;color:var(--ok);margin-left:.3em}
+.kpi em.dn{color:#f08a8a}
+.ui svg.ch{flex:1;min-height:0;width:100%}
+.ba{fill:var(--accent)}
+.bf{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:2 2}
+.bl{fill:none;stroke:var(--amber);stroke-width:1.4}
+.band{fill:var(--accent-soft)}
+.hist{fill:none;stroke:#fff;stroke-width:1.6}
+.fcl{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 3}
+.split{stroke:var(--line);stroke-dasharray:2 3}
+.fs{display:grid;grid-template-columns:3.2em 1fr;flex:1;min-height:0}
+.fs .side{border-right:1px solid var(--line);padding:.8em 0;display:flex;flex-direction:column;align-items:center;gap:.7em}
+.fs .side i{width:1.5em;height:1.5em;border-radius:.4em;background:rgba(255,255,255,.07)}
+.fs .side i:first-child,.fs .side i.cur{background:var(--accent-soft);outline:1px solid var(--accent)}
+.fs .main{padding:.9em 1em;display:flex;flex-direction:column;gap:.7em;min-height:0}
+.chips{display:flex;gap:.5em}
+.chips span{padding:.25em .8em;border-radius:999px;border:1px solid var(--line);font-size:.85em;color:var(--muted)}
+.chips span.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.drv{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
+.drv div{font-size:.8em;color:var(--muted)}
+.drv div b{display:block;color:var(--text);font-weight:500}
+.sl{height:.3em;background:rgba(255,255,255,.1);border-radius:1em;margin-top:.5em;position:relative}
+.sl::after{content:"";position:absolute;top:-.3em;left:var(--k,50%);width:.9em;height:.9em;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
+.inv{display:grid;grid-template-columns:1fr 1fr;gap:1em;flex:1;min-height:0}
+.doc{background:#e8ecf6;border-radius:.6em;padding:.9em;color:#1b2440;font-size:.85em}
+.doc b{display:block;font-size:1.15em;margin-bottom:.4em}
+.ln{height:.45em;background:#c3cbe0;border-radius:3px;margin:.55em 0}
+.ln.w60{width:60%}.ln.w80{width:80%}.ln.right{margin-left:40%}
+.hl{background:#b4cdfc;outline:2px solid var(--accent)}
+.fields{display:flex;flex-direction:column;gap:.45em;font-size:.88em}
+.fld{display:flex;justify-content:space-between;gap:.6em;padding:.4em .6em;background:rgba(255,255,255,.035);border-radius:.4em}
+.fld span{color:var(--muted)}
+.fld.ai{outline:1px solid var(--accent);background:var(--accent-soft)}
+.postbtn{margin-top:auto;align-self:flex-start;padding:.4em 1em;background:var(--accent);color:#04101f;border-radius:.5em;font-weight:600}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:.9em;flex:1;min-height:0}
+.rec h5{font-size:.8em;font-weight:500;color:var(--muted);margin-bottom:.5em;text-transform:uppercase;letter-spacing:.08em}
+.rrow{display:flex;justify-content:space-between;gap:.5em;padding:.42em .6em;margin-bottom:.35em;background:rgba(255,255,255,.035);border-radius:.4em;border-left:3px solid var(--ok);font-size:.88em}
+.rrow.fz{border-color:var(--amber)}
+.rrow.no{border-color:#f08a8a;opacity:.8}
+.prog{height:.35em;background:rgba(255,255,255,.1);border-radius:1em;overflow:hidden}
+.prog i{display:block;height:100%;width:var(--w,0%);background:var(--ok)}

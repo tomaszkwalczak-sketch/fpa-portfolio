@@ -1,0 +1,45 @@
+/// Product lines. SYNTHETIC.
+table Product
+	lineageTag: 496f48fc-1022-4726-85c9-154c97083e6e
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4e17f383-fc3c-4c76-ab60-59daed46cde7
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	/// Product line.
+	column Product
+		dataType: string
+		lineageTag: b10b5ccb-66a5-4bda-a7d6-588db2630d7d
+		summarizeBy: none
+		sourceColumn: Product
+		sortByColumn: 'Product Sort'
+
+	/// Platform or Add-ons.
+	column 'Product Family'
+		dataType: string
+		lineageTag: 60aee740-ec30-479a-b446-ee60bc588f5b
+		summarizeBy: none
+		sourceColumn: ProductFamily
+
+	column 'Product Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 50ec6c29-3995-4d4d-9f91-b8eb5ad1ee99
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "Product"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"ProductKey", "Product", "ProductFamily", "SortOrder"})
+				in
+				    Selected
+

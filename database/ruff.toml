@@ -1,0 +1,12 @@
+extend-exclude = ["legacy", ".venv"]
+line-length = 130
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[lint.per-file-ignores]
+"seed/load_samples.py" = ["E501"]  # long SQL statements
+"tests/*.py" = ["E501"]  # long SQL statements
+"jobs/*.py" = ["E501"]  # long SQL statements and explanatory docstrings
+"tools/build_seed_db.py" = ["E501"]

@@ -1,0 +1,188 @@
+/// SYNTHETIC. One row per invoice line, with the account, department and region the AI proposed (and the user kept or changed). Lines of visitor uploads are masked in the import: the description and the AI reason read 'hidden for privacy'. Net amounts in EUR, excluding VAT.
+table 'AP Invoice Line'
+	lineageTag: eb649a73-c0dd-43c6-9936-32dc21938439
+
+	/// Number of invoice lines of processed invoices (posted or reversed).
+	measure 'AP Lines Total' = COUNTROWS('AP Invoice Line')
+		formatString: #,0
+		displayFolder: AP & Automation
+		lineageTag: 3d453c1f-4ec6-49e2-b91a-fd41489f1b61
+
+	/// Number of invoice lines whose AI coding (account, department, region) the user kept.
+	measure 'AP Lines Kept' = CALCULATE(COUNTROWS('AP Invoice Line'), 'AP Invoice Line'[Coding Changed By User] = FALSE())
+		formatString: #,0
+		displayFolder: AP & Automation
+		lineageTag: b4b1cfec-b1f5-4d72-b1bf-9af5c153a9ae
+
+	/// Auto-coding accuracy = lines whose AI coding the user kept / all lines. Blank when there are no lines.
+	measure 'AP Auto-Coding Accuracy' = DIVIDE(COALESCE([AP Lines Kept], 0), [AP Lines Total])
+		formatString: 0.0%
+		displayFolder: AP & Automation
+		lineageTag: ce77bdd4-dd1a-4484-bc67-bfb024c860ae
+
+	/// Subtitle of the auto-coding accuracy tile.
+	measure 'AP Auto-Coding Subtitle' = IF(ISBLANK([AP Lines Total]), "no lines", FORMAT(COALESCE([AP Lines Kept], 0), "#,0") & " of " & FORMAT([AP Lines Total], "#,0") & " lines kept")
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 7e7e1631-eba3-4814-95c0-932654d3e0fe
+
+	/// Spend in EUR, net of VAT: the sum of the line amounts of posted invoices. Reversed invoices are excluded.
+	measure 'AP Spend (net)' = CALCULATE(SUM('AP Invoice Line'[Net Amount]), 'AP Invoice'[Status] = "Posted")
+		formatString: €#,0
+		displayFolder: AP & Automation
+		lineageTag: 0ee4fdcf-2aac-4993-adb7-fedfc5d8e566
+
+	/// Subtitle of the net spend tile.
+	measure 'AP Spend Subtitle' = IF(ISBLANK([AP Spend (net)]), "no posted invoices", "net, excl. VAT")
+		formatString: @
+		isHidden
+		displayFolder: AP & Automation
+		lineageTag: 83e39b7e-0452-4741-8c5f-272b1fe24147
+
+	/// Net spend of a vendor when it is one of the 10 largest in the selection, otherwise blank (the other vendors drop out of the chart). Visitor uploads are all one 'Visitor upload' entry.
+	measure 'AP Vendor Spend (top 10)' = VAR s = [AP Spend (net)] VAR r = RANKX(ALLSELECTED('AP Invoice'[Vendor Name]), [AP Spend (net)], , DESC, Dense) RETURN IF(ISBLANK(s), BLANK(), IF(r <= 10, s))
+		formatString: €#,0
+		displayFolder: AP & Automation
+		lineageTag: 89d1e3cb-58ff-4337-b3f8-47f2751d1feb
+
+	/// Sum of the line amounts in EUR, excluding VAT, whatever the invoice status. Used on the Invoice detail page and for the invoices coded to an account.
+	measure 'AP Line Net Total' = SUM('AP Invoice Line'[Net Amount])
+		formatString: €#,0.00
+		displayFolder: AP Invoice detail
+		lineageTag: ec533604-d172-4bfa-8d90-92efbab0d1da
+
+	/// Number of processed invoices (posted or reversed) that have at least one line coded to the account in context. Ignores date filters, so the Account detail page (which only keeps actual months) still counts invoices posted after the last actual month. Blank when the account has no AP lines.
+	measure 'AP Account Invoices' = CALCULATE(DISTINCTCOUNT('AP Invoice Line'[Invoice Key]), REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: AP Invoice detail
+		lineageTag: 25612a91-a544-4f24-8966-00aef3ef4896
+
+	/// Net spend (excluding VAT) of posted invoices on the account in context, ignoring date filters.
+	measure 'AP Account Net Spend' = CALCULATE([AP Spend (net)], REMOVEFILTERS('Date'))
+		formatString: €#,0
+		displayFolder: AP Invoice detail
+		lineageTag: 36da94ae-2020-4e4c-9468-c53a367b2647
+
+	column 'Invoice Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e307434a-3cf0-4761-9aa2-2745cf7e5ecd
+		summarizeBy: none
+		sourceColumn: InvoiceKey
+
+	column 'Line Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: a444c98e-213b-4e37-9ee1-20864646ec37
+		summarizeBy: none
+		sourceColumn: LineNumber
+
+	/// Line description; 'hidden for privacy' on visitor uploads.
+	column Description
+		dataType: string
+		lineageTag: 665b19f9-018f-4f42-8906-73153f33e50a
+		summarizeBy: none
+		sourceColumn: Description
+
+	column Quantity
+		dataType: decimal
+		formatString: #,0.##
+		lineageTag: 030c460b-f25b-4a19-b4df-758ccd381c0e
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column 'Unit Price (local currency)'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 1abc7abb-adbd-4b43-b876-98b9023d27f3
+		summarizeBy: none
+		sourceColumn: UnitPriceLcy
+
+	/// Line amount in EUR, excluding VAT.
+	column 'Net Amount'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 0524dee2-88eb-4355-96cc-cc3c1951344c
+		summarizeBy: none
+		sourceColumn: NetAmount
+
+	column 'Tax Rate'
+		dataType: decimal
+		formatString: 0%
+		lineageTag: 6f8f626f-823a-4fc9-acd4-0260257fc187
+		summarizeBy: none
+		sourceColumn: TaxRate
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3e36e99-ac02-4cd6-b236-ad351a41a446
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d2e00506-800c-4215-bf5b-962fad64c1f6
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b0a108f0-ea7a-4caf-8dbb-e6f0d34c8c51
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column 'Coding Confidence'
+		dataType: decimal
+		formatString: 0%
+		lineageTag: 842d001b-bf96-47be-9f6f-2747b3fddc9c
+		summarizeBy: none
+		sourceColumn: CodingConfidence
+
+	/// The AI's reason for the account it proposed; 'hidden for privacy' on visitor uploads.
+	column 'Coding Reason'
+		dataType: string
+		lineageTag: e743db21-de44-4d52-9de1-13b0788c1392
+		summarizeBy: none
+		sourceColumn: CodingReason
+
+	column 'Coding Changed By User'
+		dataType: boolean
+		isHidden
+		lineageTag: 19674ef7-65f6-4936-955c-4377639baf5d
+		summarizeBy: none
+		sourceColumn: CodingChangedByUser
+
+	/// Kept = the user accepted the AI coding; Changed by user = the user recoded the line.
+	column 'Coding Outcome'
+		dataType: string
+		lineageTag: 194e67cd-51c6-4660-804e-7a0343f98906
+		summarizeBy: none
+		sourceColumn: CodingOutcome
+
+	partition 'AP Invoice Line' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "rpt", Item = "ApInvoiceLine"]}[Data],
+				    Invoices = Table.SelectColumns(Source{[Schema = "rpt", Item = "ApInvoice"]}[Data], {"InvoiceKey", "Source"}),
+				    Joined = Table.NestedJoin(Data, {"InvoiceKey"}, Invoices, {"InvoiceKey"}, "I", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "I", {"Source"}, {"InvoiceSource"}),
+				    WithDescription = Table.AddColumn(Expanded, "DescriptionShown", each if [InvoiceSource] = "Upload" then "hidden for privacy" else [Description], type text),
+				    WithReason = Table.AddColumn(WithDescription, "CodingReasonShown", each if [InvoiceSource] = "Upload" then "hidden for privacy" else [CodingReason], type text),
+				    WithOutcome = Table.AddColumn(WithReason, "CodingOutcome", each if [CodingChangedByUser] then "Changed by user" else "Kept", type text),
+				    Cleaned = Table.RemoveColumns(WithOutcome, {"Description", "CodingReason", "InvoiceSource"}),
+				    Renamed = Table.RenameColumns(Cleaned, {{"DescriptionShown", "Description"}, {"CodingReasonShown", "CodingReason"}}),
+				    Selected = Table.SelectColumns(Renamed, {"InvoiceKey", "LineNumber", "Description", "Quantity", "UnitPriceLcy", "NetAmount", "TaxRate", "AccountKey", "DepartmentKey", "RegionKey", "CodingConfidence", "CodingReason", "CodingChangedByUser", "CodingOutcome"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Quantity", Currency.Type}, {"UnitPriceLcy", Currency.Type}, {"NetAmount", Currency.Type}, {"TaxRate", Currency.Type}, {"CodingConfidence", Currency.Type}})
+				in
+				    Typed
+

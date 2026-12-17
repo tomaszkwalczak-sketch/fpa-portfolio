@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FP&amp;A Portfolio · Management report</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="The Management report of the FP&amp;A portfolio: a Power BI report on one synthetic SaaS company.">
+  <meta name="theme-color" content="#05070D">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body class="nojs" data-page="powerbi">
+<nav aria-label="Page sections">
+  <a class="home" href="/" aria-label="Portfolio home">← <span>Portfolio</span></a>
+  <div class="links" id="nav-links"></div>
+  <span></span>
+</nav>
+
+<main class="report-page">
+  <header class="wrap report-head">
+    <div>
+      <span class="mono">The tool · Power BI</span>
+      <h1>Management report</h1>
+      <p>Budget against actual, forecast versions and the full-year outlook, on one synthetic company.</p>
+    </div>
+    <a class="btn" data-report-link target="_blank" rel="noopener" href="/powerbi/">Open in a new tab ↗</a>
+  </header>
+
+  <!-- laptop: the report itself, in a frame (its address is set in src/report.ts, only where it is shown) -->
+  <div class="report-frame">
+    <iframe id="report-frame" title="Management report (Power BI)" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <span class="mono report-wait">Loading the report…</span>
+  </div>
+
+  <!-- phone: four pictures of the report's pages instead of the frame (a phone browser shows the report's laptop layout, too small to use) -->
+  <section class="wrap shots" aria-label="Pages of the Management report">
+    <div id="shots"></div>
+    <p class="mono" id="shots-note"></p>
+    <a class="btn primary open-big" data-report-link target="_blank" rel="noopener" href="/powerbi/">Open the interactive report — best on a laptop or turned sideways ↗</a>
+  </section>
+
+  <p class="wrap closing">All data is synthetic &middot; no real company or client data</p>
+</main>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
