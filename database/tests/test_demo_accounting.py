@@ -73,13 +73,52 @@ def test_forecast_opening_arr_equals_last_actual_closing_arr(conn, as_of_key, mo
         assert opening == last_actual, name
 
 
-def test_subscription_revenue_equals_average_arr_over_12(conn):
+def test_subscription_revenue_equals_average_arr_over_12_in_actual_and_budget(conn):
+    """The seed scenarios (Actual, Budget): revenue is the average ARR over 12, with the tolerance these files were built with.
+
+    The forecast cases are checked by the next test, because from milestone 5.0 their rows come from the engine, which adds a currency
+    effect that this plain identity does not have."""
     sql = ("WITH rev AS (SELECT DateKey, ScenarioKey, SUM(Amount) Sub FROM demo.Financials WHERE AccountKey = 1 "
            "GROUP BY DateKey, ScenarioKey), arr AS (SELECT DateKey, ScenarioKey, "
            "SUM((OpeningARR + ClosingARR) / 2.0 / 12.0) Implied FROM demo.RecurringRevenue GROUP BY DateKey, ScenarioKey) "
            "SELECT COUNT(*) FROM rev JOIN arr ON arr.DateKey = rev.DateKey AND arr.ScenarioKey = rev.ScenarioKey "
+           "JOIN demo.Scenario s ON s.ScenarioKey = rev.ScenarioKey AND s.ScenarioType IN ('Actual', 'Budget') "
            "WHERE ABS(rev.Sub - arr.Implied) > 18.0")
     assert count(conn, sql) == 0  # within EUR 0.50 per cell, 36 cells
+
+
+# The forecast cases (Base, Upside, Downside) are written by job-official from the engine (milestone 5.0, app/case_sync.py). The engine's rule
+# for subscription revenue (apps/forecast-studio/api/engine/core.py, docs/FORECAST_STUDIO.md section 4): per month, (opening + closing ARR) / 24
+# per cell, and the North America part is billed in USD, so it is translated at the case's rate:
+#     rate(m)   = ref + (end - ref) * m / 11          m = 0 for the month after the as-of month, 11 for the last month of the window
+#     revenue   = other regions' (open + close) / 24  +  North America (open + close) / 24 * ((1 - usd) + usd * ref / rate(m))
+# ref = the USD rate of the as-of month (demo.FxRate), usd = plan.Setting "Fx.NaUsdPct" / 100. Base and Upside leave the dollar where it is
+# (end = ref, factor 1, so revenue = average ARR / 12); Downside sets end = 1.20 (engine/calculate.py, PRESETS), so revenue is lower than
+# the ARR says by the currency effect: up to about EUR 107,000 a month in Nov-27. That gap is intended, not a rounding difference.
+FORECAST_USD_END_RATE = {"Base": None, "Upside": None, "Downside": 1.20}  # None = no dollar move
+FORECAST_TOLERANCE = 0.05  # EUR per cell: rounding only (the stored rows are rounded to the cent)
+
+
+def test_forecast_subscription_revenue_follows_the_engine_rule(conn, as_of_key):
+    ref = float(fetch_all(conn, "SELECT RateToEur FROM demo.FxRate WHERE DateKey = ? AND Currency = 'USD'", as_of_key)[0][0])
+    usd = float(fetch_all(conn, "SELECT SettingValue FROM [plan].[Setting] WHERE SettingKey = 'Fx.NaUsdPct'")[0][0]) / 100
+    for case, end in FORECAST_USD_END_RATE.items():
+        end = ref if end is None else end
+        key = fetch_all(conn, "SELECT ScenarioKey FROM demo.Scenario WHERE ScenarioType = 'Forecast' AND ScenarioCase = ?", case)[0][0]
+        months = [r[0] for r in fetch_all(conn, "SELECT DISTINCT DateKey FROM demo.RecurringRevenue WHERE ScenarioKey = ? ORDER BY DateKey", key)]
+        assert len(months) == 12, case  # the formula's m / 11 is the 12-month window
+        for m, month in enumerate(months):
+            factor = (1 - usd) + usd * ref / (ref + (end - ref) * m / 11)
+            na, other = fetch_all(
+                conn,
+                "SELECT SUM(CASE WHEN g.Region = N'North America' THEN r.OpeningARR + r.ClosingARR ELSE 0 END), "
+                "SUM(CASE WHEN g.Region <> N'North America' THEN r.OpeningARR + r.ClosingARR ELSE 0 END) "
+                "FROM demo.RecurringRevenue r JOIN demo.Region g ON g.RegionKey = r.RegionKey "
+                "WHERE r.ScenarioKey = ? AND r.DateKey = ?", key, month)[0]
+            expected = (float(other) + float(na) * factor) / 24
+            stored = float(fetch_all(conn, "SELECT SUM(Amount) FROM demo.Financials WHERE AccountKey = 1 AND ScenarioKey = ? AND DateKey = ?",
+                                     key, month)[0][0])
+            assert abs(stored - expected) <= FORECAST_TOLERANCE, (case, month, stored, expected)
 
 
 # --- P&L against cash flow, and the cash roll-forward
@@ -91,7 +130,10 @@ def test_ebitda_equals_revenue_minus_cogs_minus_opex(conn):
            "N'General & Administrative') THEN f.Amount ELSE 0 END) Opex "
            "FROM demo.Financials f JOIN demo.Account a ON a.AccountKey = f.AccountKey GROUP BY f.DateKey, f.ScenarioKey) "
            "SELECT COUNT(*) FROM pl JOIN demo.CashFlow c ON c.DateKey = pl.DateKey AND c.ScenarioKey = pl.ScenarioKey "
-           "WHERE c.EBITDA <> pl.Revenue - pl.Cogs - pl.Opex")
+           "JOIN demo.Scenario s ON s.ScenarioKey = pl.ScenarioKey "
+           "WHERE ABS(c.EBITDA - (pl.Revenue - pl.Cogs - pl.Opex)) > CASE WHEN s.ScenarioType = 'Forecast' THEN 0.05 ELSE 0 END")
+    # Actual and Budget are exact. The forecast cases come from the engine (milestone 5.0), which rounds the P&L rows and the cash flow
+    # separately, so they may differ by a cent or two per month (seen: at most EUR 0.03): rounding only, EUR 0.05 at most.
     assert count(conn, sql) == 0
 
 
