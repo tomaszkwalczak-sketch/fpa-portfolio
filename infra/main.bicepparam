@@ -5,7 +5,14 @@ using './main.bicep'
 param location = 'swedencentral'
 param suffix = 'e6054'
 // The OIDC token of this repository names it with the owner and repository IDs (immutable subject format).
-param githubSubjectRepository = 'tomaszkwalczak-sketch@348963220/fpa-portfolio@1477790722'
+param githubSubjectRepository = 'tomaszkwalczak-sketch@348963220/fpa-portfolio@1500832202'
+// Release step 7: the repository was replaced by a new one (one clean snapshot), so the repository ID in the line above is the
+// new one. The owner ID is unchanged.
+// Custom domains that may call the API from a browser (CORS), next to the Static Web App's default host, which hosting.bicep adds itself.
+param corsExtraOrigins = [
+  'https://www.fpa-portfolio.com'
+  'https://fpa-portfolio.com'
+]
 // Only main may log in to Azure. The temporary credentials of the milestone 4.0 to 4.2a branches were removed after their merges
 // (docs/DEPLOYMENT.md sections 13 to 15 and 18). An incremental deployment never deletes a credential: that is a command by hand.
 param deployBranches = [

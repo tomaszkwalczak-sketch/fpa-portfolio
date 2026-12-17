@@ -288,3 +288,6 @@ fetch('https://ca-forecast-api.wittymeadow-57933c12.swedencentral.azurecontainer
 Expected: `available: true`, `runsLeft: 10`.
 
 **Switching the AI off in a hurry:** disable the key in the Anthropic Console (the pages go on with their template text). A new key is a new version of the same secret, then a new revision of the app (`az containerapp update --name ca-forecast-api --resource-group rg-fpa-portfolio --revision-suffix key<date>`).
+
+## Release step 7: the repository moved, and the custom domains in CORS
+The public repository is a new one (one clean snapshot), so its ID is new: `githubSubjectRepository` in `main.bicepparam` carries it (the owner ID is unchanged), and the federated credential `gh-main` of `id-gh-deploy` trusts the new repository after the next infrastructure deploy. The same deploy writes the API's `CORS_ORIGINS` as the Static Web App's default host plus `corsExtraOrigins` (`https://www.fpa-portfolio.com`, `https://fpa-portfolio.com`). Expected what-if: no create, no delete; two real changes (the `gh-main` subject, and the `CORS_ORIGINS` value of `ca-forecast-api`) plus the known noise of `docs/DEPLOYMENT.md` section 13.

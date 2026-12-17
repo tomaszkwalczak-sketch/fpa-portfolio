@@ -86,7 +86,7 @@ Rules:
 | `TURNSTILE_SECRET` | Cloudflare test secret `1x0000000000000000000000000000000AA` (always passes; it is public, so it may be in `.env.example`) | Key Vault secret `turnstile-secret`, read by the Container App with its own identity (as built in 4.1a: section 14) |
 | `AI_MODEL_<FEATURE>` (`SCENARIO`, `COMMENTARY`, `BRIDGE`) | not set = `claude-sonnet-5-5` | not set = `claude-sonnet-5-5` (owner, 2026-12-11) |
 | `LIMIT_AI_PER_SESSION_PER_HOUR`, `LIMIT_AI_PER_NETWORK_PER_DAY` | not set = 10 and 20 | the same. The daily caps for everybody are in the database: `plan.Setting` `AiDailyCap` (60 runs) and `AiDailyBudgetUsd` (0.60); set either to 0 to switch the AI off |
-| `CORS_ORIGINS` | `http://localhost:5173` | `https://portfolio.<your-domain>`, plus the Static Web Apps default host |
+| `CORS_ORIGINS` | `http://localhost:5173` | the Static Web Apps default host plus the `corsExtraOrigins` parameter of `infra/main.bicepparam` (`https://www.fpa-portfolio.com`, `https://fpa-portfolio.com`), comma separated |
 | `POWERBI_PUBLIC_URL`, `REFRESH_TIMES` | placeholders | The real link and schedule |
 
 ## 6. Power BI service setup (Phase 3, milestone 3.2; as built in section 11)
