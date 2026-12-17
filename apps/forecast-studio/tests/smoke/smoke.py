@@ -15,7 +15,8 @@ Site checks (--site):  /forecast/ serves the app root
                        with assets under /forecast/assets/; /forecast/pl (a deep link) serves it too; the Content-Security-Policy header
                        has every directive and this API's address; the bundle holds the address of this API; / still shows the landing page
                        and its pre-warm script calls this API;
-                       robots.txt allows indexing, the pages carry no noindex meta tag, no X-Robots-Tag header is sent, and / and /forecast/ name their canonical link.
+                       robots.txt allows indexing, the pages carry no noindex meta tag, no X-Robots-Tag header is sent,
+                       and / and /forecast/ name their canonical link.
 The whole run is limited to --max-seconds (owner rule: no waiting step longer than 5 minutes). Exit code 0 = all passed.
 """
 
@@ -275,7 +276,8 @@ def site_checks(api: str, site: str, max_seconds: float) -> None:
             scripts = re.findall(r'src="(/forecast/assets/[^"]+\.js)"', html)
             assert scripts, "no script under /forecast/assets/"
             assert 'name="robots"' not in html, "a robots meta tag is still on /forecast/"
-            assert '<link rel="canonical" href="https://www.fpa-portfolio.com/forecast/"' in html, "the canonical link is missing on /forecast/"
+            canonical = '<link rel="canonical" href="https://www.fpa-portfolio.com/forecast/"'
+            assert canonical in html, "the canonical link is missing on /forecast/"
             return scripts[0], headers
 
         return retry("/forecast/", probe, max_seconds, wait=10)

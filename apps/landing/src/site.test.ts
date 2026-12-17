@@ -58,8 +58,9 @@ describe('index.html', () => {
 
 describe('no outside resources', () => {
   it('mentions no web address that the page would load from', () => {
-    // the one exception is the Power BI report's public address, which is only ever a link the visitor follows (src/content/tools.ts)
-    for (const text of sources) expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org|app\.powerbi\.com\/view\?r=)/)
+    // the exceptions: the Power BI report's public address, which is only ever a link the visitor follows (src/content/tools.ts),
+    // and the site's own canonical address
+    for (const text of sources) expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org|www\.fpa-portfolio\.com\/|app\.powerbi\.com\/view\?r=)/)
   })
   it('imports no stylesheet by address', () => {
     for (const text of css) expect(text).not.toMatch(/@import|url\(\s*['"]?https?:/)
@@ -123,7 +124,7 @@ describe('static web app settings', () => {
     expect(policy['img-src']).toBe("'self' data:")
   })
   it('sends no header that keeps search engines out, and keeps the /forecast/ fallback', () => {
-    expect(config.globalHeaders['X-Robots-Tag']).toBeUndefined()
+    expect(Object.keys(config.globalHeaders)).not.toContain('X-Robots-Tag')
     expect(config.navigationFallback.rewrite).toBe('/forecast/index.html')
   })
 })
