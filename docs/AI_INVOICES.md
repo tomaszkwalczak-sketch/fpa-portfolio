@@ -1,13 +1,14 @@
 # AI Invoice Studio: plan (Phase 5)
 
-Status: **plan for approval. No code, migration or Azure change exists yet.** Design source: `docs/mockups/ai-invoice-studio-v3.html`
+Status: **plan approved by the owner on 2026-12-20 (PR 8 decisions); no code, migration or Azure change exists yet.** Design source: `docs/mockups/ai-invoice-studio-v3.html`
 (accepted 2026-12-16). Decisions already taken: `docs/ARCHITECTURE.md` section 9 (2026-12-16 and 2026-12-20 rows).
 The milestones are called **I1 to I7** so they are not confused with the earlier "polish round 5.0 to 5.4".
 
 ## 1. Scope (from mockup v3)
 
 A visitor can:
-1. **Upload** a PDF or image of a purchase invoice or receipt, or click one of **five samples**: team dinner receipt (paid by an
+1. **Upload** a PDF or image of a purchase invoice or receipt, or click one of **five samples** (a sample never calls the AI: it shows a
+   stored AI result, recorded once in I3 and labelled with its date, so it works at any time and costs nothing): team dinner receipt (paid by an
    employee), Polish vendor invoice (VAT 23%), duplicate, EU reverse-charge invoice, invoice with missing data.
 2. **AI extraction:** Claude reads the header (vendor, tax id, number, dates, currency, totals) and the lines.
 3. **Code checks** (no AI): lines add up to the totals, duplicate (vendor + number + amount), period is open, billed to us,
@@ -29,7 +30,7 @@ Out of scope: sales invoices, payment, bank matching (the Excel workbook does th
 | Posting date = today (UTC), inside the open period | Already in `ap.usp_PostInvoice` (after the as-of month). |
 | Retention | Visitor invoices 30 days, newest about 300, seed rows (40) kept: `ap.usp_Cleanup` + nightly `job-cleanup` (exist). |
 | Files | Private blob container `invoices` (exists); lifecycle rule deletes after 30 days (exists). |
-| Abuse | Turnstile session, rate limits, daily AI spend cap, same pattern and tables as Forecast Studio (`app.Session`, `app.RateLimit`, `app.AiUsage`, `plan.Setting`). |
+| Abuse | Turnstile session, rate limits, daily AI spend cap, same pattern and tables as Forecast Studio (`app.Session`, `app.RateLimit`, `app.AiUsage`, `plan.Setting`). **Owner decision 2026-12-20:** real uploads only: 5 a session an hour, 15 a network a day, **20 invoices and USD 0.60 a day in total** (about USD 19 a month at most). All limits are `plan.Setting` rows (`Ap.AiDailyCap`, `Ap.AiDailyBudgetUsd`, plus the per-session and per-network ones), so they can be raised without a deploy. Samples are not counted. |
 | **Approval limit** | Net above **EUR 50,000** (EUR at the invoice-date rate, from `demo.FxRate`): message "Invoices above EUR 50,000 require management board sign-off", Post disabled. Enforced in the API **and** in `ap.usp_PostInvoice` (new error, setting `Ap.ApprovalLimitEur` in `plan.Setting`). Seed invoices are exempt. |
 | "Code calculates, AI explains" | Amounts, totals, EUR conversion, balance and the limit are computed by code. The AI proposes text and accounts only; a verifier rejects any AI sentence quoting a number the code did not compute (same module idea as Forecast Studio `ai_verify.py`). |
 
@@ -67,7 +68,7 @@ Out of scope: sales invoices, payment, bank matching (the Excel workbook does th
 6. **Model and cost.** Recommend `claude-sonnet-5-5` for extraction and coding (reads PDFs and images, structured output) and the
    same model for the VAT check, set per feature (`AI_MODEL_<FEATURE>`) so a cheaper one can be tried later. Two calls per invoice.
    Forecast Studio's calls cost about $0.005 each; an invoice call carries a document, so I expect **1 to 3 US cents per invoice**.
-   I3 **measures** it on the five samples and writes the real figure into this file. Worst-case cost is reserved before each call.
+   I3 **measures** it (the one-time recording of the five samples, plus one real upload) and writes the real figure into this file. Only real uploads cost money at run time. Worst-case cost is reserved before each call.
    The Anthropic key and the spend-limited workspace already exist for Forecast Studio.
 
 ## 4. How it reaches Power BI and Excel
@@ -82,7 +83,7 @@ Out of scope: sales invoices, payment, bank matching (the Excel workbook does th
   not bank payments to a vendor, so the view must **exclude document type "Receipt"** (additive change to the view's filter, I1;
   mark in the contract change log). The Excel workbook itself is a later phase.
 - **Contract (DATA_CONTRACT.md), every change additive, contract stays v1:** 2 rows in `ap.BalanceSheetAccount`; new columns on
-  `ap.Invoice`; one `plan.Setting` row; `*Shown` columns on three `rpt` views; `usp_PostInvoice` and
+  `ap.Invoice`; one `plan.Setting` rows (approval limit and the AI limits); `*Shown` columns on three `rpt` views; `usp_PostInvoice` and
   `usp_Cleanup` get new behaviour with the **same signatures**; `role_invoices` gets INSERT on `ap.Vendor`. Written in the change log
   in I1. Nothing renamed or removed.
 
@@ -98,32 +99,28 @@ instructions. The five sample files are synthetic and stored in the repository. 
 
 | # | Milestone | Acceptance items | Owner tests by hand |
 |---|---|---|---|
-| **I1** | **Database and contract.** Migration V022: accounts, invoice columns, `usp_PostInvoice` cases and limit, vendor insert and cleanup, `*Shown` columns, `OpenInvoices` filter, setting. Contract change log. Tests against a scratch database. | INV-01 each of the four posting cases balances and credits the right account; INV-02 net above 50,000 is rejected by the procedure (seed exempt); INV-03 cleanup removes visitor vendors with no invoice and keeps seed; INV-04 `*Shown` columns mask uploads, contract tests and guards still pass | Approve the migration on Azure (the existing deploy workflow applies it after merge) |
+| **I1** | **Database and contract.** Migration V022: accounts, invoice columns, `usp_PostInvoice` cases and limit, vendor insert and cleanup, `*Shown` columns, `OpenInvoices` filter, settings (`Ap.ApprovalLimitEur`, `Ap.AiDailyCap`, `Ap.AiDailyBudgetUsd`). Contract change log. Tests against a scratch database. | INV-01 each of the four posting cases balances and credits the right account; INV-02 net above 50,000 is rejected by the procedure (seed exempt); INV-03 cleanup removes visitor vendors with no invoice and keeps seed; INV-04 `*Shown` columns mask uploads, contract tests and guards still pass | Approve the migration on Azure (the existing deploy workflow applies it after merge) |
 | **I2** | **API and Azure foundation.** Session, Turnstile, rate limits, AI budget, blob upload, `ca-invoices-api`, `id-invoices` storage role, deploy workflow, health. No AI yet. | INV-05 session and limits work; INV-06 file type, size and page checks; INV-07 identity has no password and only the `invoices` container role (review as CLD-07) | Create nothing by hand if you approve the `az` commands; otherwise follow my click steps. Add the Turnstile hostname if needed |
-| **I3** | **Extraction and code checks.** Claude extraction (structured, cached prompt, refusals), the five samples, checks (totals, duplicate, period, missing data), cost measured. | INV-08 the five samples extract to the expected header and lines; INV-09 totals, duplicate, period and missing data each caught by code; INV-10 real cost per invoice recorded; INV-11 a prompt-injection file changes nothing | Upload one real PDF of your own (AI-generated) and see the extraction |
-| **I4** | **Coding, VAT check and verifier.** Journal proposal with reasons and AICR, Polish VAT check, subaccounts, approval limit in the API, verifier of AI text. | INV-12 each sample gives the journal in the mockup; INV-13 amounts equal code, an AI sentence with an invented number is rejected; INV-14 limit message and Post disabled above EUR 50,000 net, also via a direct API call; INV-15 daily cap and "AI is resting" fallback | Try an invoice above EUR 50,000 and the daily cap message |
+| **I3** | **Extraction and code checks.** Claude extraction (structured, cached prompt, refusals), the five samples **recorded once** (stored extraction, VAT check and journal proposal with the recording date, kept in the repository; nothing calls the AI for a sample), checks (totals, duplicate, period, missing data), cost measured. | INV-08 the five stored sample results match the expected header and lines and a sample makes no AI call (not counted in `app.AiUsage`); INV-09 totals, duplicate, period and missing data each caught by code; INV-10 real cost per invoice recorded; INV-11 a prompt-injection file changes nothing | Upload one real PDF of your own (AI-generated) and see the extraction |
+| **I4** | **Coding, VAT check and verifier.** Journal proposal with reasons and AICR, Polish VAT check, subaccounts, approval limit in the API, verifier of AI text. | INV-12 each sample gives the journal in the mockup; INV-13 amounts equal code, an AI sentence with an invented number is rejected; INV-14 limit message and Post disabled above EUR 50,000 net, also via a direct API call; INV-15 when the daily cap is reached a real upload shows "AI is resting for today" while the samples still work | Try an invoice above EUR 50,000; check that a sample works when the cap is 0 |
 | **I5** | **Web app.** Upload and samples, review screen, warnings, Post, Ledger, entry detail, reversal, masking for other visitors, colour mode, phone, e2e test. | INV-16 post then see it in Ledger; INV-17 reverse and the mirror entry; INV-18 other visitors see masked text; INV-19 phone and colour mode; INV-20 end-to-end test passes on every PR | Click test on the live site, laptop and iPhone |
 | **I6** | **Power BI and Excel feed.** Model switches to `*Shown` columns, new accounts in the journal visual, publish, **PBI-24 re-check with a real upload on Azure**. | INV-21 AP & Automation and Invoice detail show the new entry after refresh, masked; INV-22 reverse charge and reimbursement entries display correctly; INV-23 a receipt is absent from `rpt.OpenInvoices` | Press Refresh in Desktop, Publish, then open the public report |
 | **I7** | **Go live.** `apps/landing/src/content/tools.ts` line 42 `status: 'live'`, README section "AI Invoice Studio" rewritten (no "in progress"), PROGRESS and this file updated, 30-day retention checked. | INV-24 landing tile is live and opens `/invoices/`; INV-25 retention: a visitor invoice and its file disappear after 30 days (cleanup run on a test copy); INV-26 README matches what exists | Click the tile on the live site; check the page in search later |
 
-Tests stay light: the database tests use a scratch database as before; AI tests use recorded responses, with **at most 10 real Claude
-calls per milestone** (the five samples twice), logged in PROGRESS like milestone 4.8.
+Tests stay light: the database tests use a scratch database as before; AI tests use recorded responses, with **at most 12 real Claude
+calls per milestone** (I3: the five samples recorded once, two calls each, plus one real upload), logged in PROGRESS like milestone 4.8.
 
-## 7. Decisions I need from you (my recommendation first)
+## 7. Decisions (owner, 2026-12-20, on PR 8)
 
-1. **Plan approval**, including the order I1 to I7. Recommend: yes.
-2. **Model:** `claude-sonnet-5-5` for extraction, coding and VAT. Recommend: yes; a cheaper model only if I3 shows the cost is too high.
-3. **AI limits:** per session 5 invoices an hour (each is two AI calls), per network 15 a day, global **30 invoices a day and USD 1.00 a day**
-   (about USD 31 a month at most). Recommend: yes. Lower cap if credits are tight (USD 0.50 and 15 a day).
-4. **Masking:** additive `*Shown` columns on the `rpt` views (section 3, item 3). Recommend: yes, instead of new versioned views.
-5. **Others' uploads in the Ledger:** visible but masked (vendor "Visitor upload", number last 4, description hidden), real text only
-   for the uploader's own session, as in the mockup. Recommend: yes.
-6. **Editing scope:** the visitor edits expense accounts, departments and header fields; the VAT and payable lines are derived by code
-   (they cannot be typed). Recommend: yes; it is what keeps every posted entry balanced and explainable.
-7. **Employee payables:** no employee table; `2310-nnnn` is a number per uploaded receipt and the employee name is shown only to the
-   uploader (others see "Employee"), so no real name is ever shown. Recommend: yes.
-8. **Turnstile:** reuse the Forecast Studio widget with the same site. Recommend: yes (the invoice app lives at the same address); you
-   add nothing unless Cloudflare asks for a new hostname.
-9. **Receipts and the Excel feed:** receipts paid by an employee stay out of `rpt.OpenInvoices`. Recommend: yes.
-10. **Azure changes in I1 and I2** (migration through the existing workflow, one Container App, one storage role, about EUR 0.1 a month
-    more): I ask again at the start of each, with the exact commands. Recommend: yes.
+| # | Decision |
+|---|---|
+| 1 | Plan and order I1 to I7 approved. |
+| 2 | Model `claude-sonnet-5-5` for extraction, coding and VAT (per-feature setting, so it can change). |
+| 3 | **Changed:** the five samples never call the AI; they show a result recorded once in I3, labelled with its date. Real uploads only: 20 invoices and USD 0.60 a day (about USD 19 a month at most), all limits in `plan.Setting`. |
+| 4 | Masking by added `*Shown` columns on the `rpt` views. |
+| 5 | Other visitors' uploads are visible but masked in the Ledger; real text only for the uploader. |
+| 6 | The visitor edits expense accounts, departments and header fields; VAT and payable lines are derived by code. |
+| 7 | No employee table; others see "Employee". |
+| 8 | Reuse the Forecast Studio Turnstile widget. |
+| 9 | Receipts paid by an employee stay out of `rpt.OpenInvoices`. |
+| 10 | Azure changes in I1 and I2 approved in principle: **always a what-if first, and the owner runs the deploy.** |
