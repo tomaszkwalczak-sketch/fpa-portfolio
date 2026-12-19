@@ -206,6 +206,7 @@ Who does what:
 | 2026-12-16 | The invoice app is "AI Invoice Studio", purchase side only (invoices and employee-paid receipts; no sales invoices) | Fits the existing `ap` schema; a receipt is a purchase whose payable goes to the employee |
 | 2026-12-16 | AI Invoice Studio mockup v3 accepted (`docs/mockups/ai-invoice-studio-v3.html`): one review screen, full double-entry journal with AICR, missing data as warnings the user fills or accepts, AI check of Polish VAT, Forecast Studio colours and colour mode | Owner's review of the first mockups |
 | 2026-12-20 | AI Invoice Studio approval limit: an invoice above EUR 50,000 net (converted to EUR at the invoice-date rate) cannot be posted by anyone; review shows "Invoices above EUR 50,000 require management board sign-off" and Post is disabled. Enforced in the API and in `ap.usp_PostInvoice` (not only in the browser); seed invoices are not affected. Visitor invoices are an AP subledger: they never enter P&L actuals, the monthly roll-forward does not touch them, and they are removed only by the 30-day cleanup | Owner: keeps implausible amounts out of the public AP charts, in finance language |
+| 2026-12-20 | AI Invoice Studio plan approved (`docs/AI_INVOICES.md`). The five samples show a stored AI result and never call the AI; real uploads are capped at 20 invoices and USD 0.60 a day, held in `plan.Setting`. Azure changes: what-if first, the owner runs the deploy | Demo works at any time and costs nothing; spend stays small |
 
 ## 10. Open items
 
