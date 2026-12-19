@@ -34,6 +34,33 @@ Publish a forecast in Forecast Studio and it appears as a scenario in the Power 
 The database is the only thing the tools share, through a written, versioned contract
 ([docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)). Power BI reads only the `rpt` views.
 
+## AI Invoice Studio (in progress)
+The design is accepted: a clickable mockup is in [`docs/mockups/ai-invoice-studio-v3.html`](docs/mockups/ai-invoice-studio-v3.html). The build is next.
+
+**What it does**
+- Upload a purchase invoice or receipt (PDF or image), or use one of five samples: a Polish vendor invoice, an EU
+  reverse-charge invoice, a receipt paid by an employee, a duplicate and an invoice with missing data.
+- Claude reads the header and the lines; code checks the totals, duplicates, the period and missing fields; AI checks
+  the Polish VAT treatment.
+- It proposes a full double-entry journal with a reason for each coding (account, department). A person reviews it,
+  fills in or accepts the warnings, and posts.
+- A Ledger tab shows the posting history and reversals.
+
+**How it connects**
+- Posting writes a balanced entry to the AP subledger in the same Azure SQL database (expense net, 1420 input VAT,
+  2010 payables).
+- Power BI (the "AP & Automation" page and the invoice drill-through) shows it after the next refresh, 8 times a day.
+  Visitor uploads are masked there: the vendor shows as "Visitor upload", the invoice number as its last 4 characters,
+  and descriptions are hidden.
+- It never changes the P&L actuals: closed months stay reconciled, and the monthly roll-forward does not touch invoices.
+- The Excel reconciliation reads the open invoices through the API.
+
+**Data rules**
+- Public and synthetic: upload AI-generated invoices only.
+- Visitor invoices are kept for 30 days (the newest ~300); the 40 seed invoices stay; uploaded files are deleted after
+  30 days.
+- Approval limit: an invoice above EUR 50,000 net cannot be posted. The app says it needs management board sign-off.
+
 ## What is real and what is synthetic
 
 - **Real:** the engineering. Code, tests, the database migrations, the automatic deployments to Azure, and the formulas
