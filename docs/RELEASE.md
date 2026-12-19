@@ -32,6 +32,8 @@ has approved (every cloud action needs the owner's OK first).
 7. **Contact: none on the landing page** (no footer, no e-mail address, no CV link). **The README has a LinkedIn link only.**
 
 ## 0.1 What is left, in order
+**Status 2026-12-20: steps 1 to 17 are done; the site is public at `https://www.fpa-portfolio.com/`. Step 12 left out the baseline job (same code, it deploys with its next change). Only step 18 is open.**
+
 | # | Step | Who | Where it is described |
 |---|---|---|---|
 | 1 | The README as a front page: what it is and for whom, the live link, a screenshot per product, what is real and what is synthetic, the architecture picture, how to run the tests, one contact line (no private address, no phone number). The licence line is already in | [Claude] writes, [Owner] reads and approves | section 5 |
