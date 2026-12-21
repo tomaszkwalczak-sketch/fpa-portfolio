@@ -37,7 +37,7 @@ OBJECT_GRANTS = {
     },
     "role_invoices": {
         **{f"demo.{t}": {SEL} for t in ("Date", "Department", "Account", "Region", "Product", "CustomerSegment", "ProfitAndLossLine", "FxRate")},
-        "ap.Vendor": {SEL}, "ap.BalanceSheetAccount": {SEL},
+        "ap.Vendor": {SEL}, "ap.BalanceSheetAccount": {SEL}, "ap.usp_EnsureVendor": {EXE},  # V022
         # V011: UPDATE on ap.Invoice is limited by column (Status, Source, PostingDateKey, PostedAtUtc are denied); see test_guards.py
         "ap.Invoice": {SEL, INS}, "ap.InvoiceLine": SIU,
         "ap.usp_PostInvoice": {EXE}, "ap.usp_ReverseInvoice": {EXE}, **SESSION_TABLES,

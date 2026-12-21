@@ -185,5 +185,13 @@ Add items only by agreement with the owner, and never weaken one silently.
 | LND-22 | Tour video (7.6): the tour frame holds the film (`/media/tour.mp4`) with its poster; the placeholder text is gone; no autoplay; a click on the play button starts it with sound and the browser's controls; at the end it returns to the poster; `preload="metadata"` | Tests (`src/tour.test.ts`) + browser run in Chrome + the live host |
 | LND-23 | Tour video, live host (7.6): `GET /media/tour.mp4` with `Range: bytes=0-1` returns 206 (iPhone Safari needs byte ranges); the poster loads; no console error; the response headers of `/` are unchanged | `curl` on the default host + browser run; owner on an iPhone |
 
-LND-24 onwards are added with later stages (if any). INV-* (AI invoices) and XL-* (Excel
-reconciliation) are added when their specs are written.
+## Phase 5: AI Invoice Studio (INV)
+
+| ID | Requirement | How |
+|---|---|---|
+| INV-01 | **(I1)** `ap.usp_PostInvoice` posts the four cases and each entry balances: deductible VAT (expense, 1420, 2010), non-deductible VAT (VAT in the cost, rounding rest on the last line, no 1420), EU reverse charge (1420 and 2220 for the same VAT, 2010 for the net), employee payable (2310 instead of 2010); a reverse-charge invoice that shows VAT is rejected; a reversal of a new case nets to zero | `test_ai_invoice_studio.py` |
+| INV-02 | **(I1)** A visitor invoice with a net above `Ap.ApprovalLimitEur` (50,000) is rejected with "Invoices above EUR 50,000 require management board sign-off." and stays a draft; exactly 50,000 posts, also for a USD invoice converted at its own rate; lines that understate the header net do not get under the limit; the limit follows the setting; a seed invoice is exempt | `test_ai_invoice_studio.py` |
+| INV-03 | **(I1)** `ap.usp_Cleanup` removes visitor vendors left without an invoice and keeps seed vendors, vendors with another invoice and vendors that never had one; `role_invoices` creates a visitor vendor only through `ap.usp_EnsureVendor` (no INSERT right) | `test_ai_invoice_studio.py`, `test_permissions.py` |
+| INV-04 | **(I1)** The "...Shown" columns of `rpt.ApVendor`, `ApInvoice`, `ApInvoiceLine` and `OpenInvoices` hide upload text ("Visitor upload", "... 7731", "(hidden)") and show seed text; `OpenInvoices` leaves out employee receipts; 2220 and 2310 reach `rpt.LedgerAccount`; contract and permission tests pass | `test_ai_invoice_studio.py`, `test_contract.py` |
+
+INV-05 onwards are added with milestones I2 to I7 (`docs/AI_INVOICES.md` section 6). XL-* (Excel reconciliation) are added when its spec is written.
