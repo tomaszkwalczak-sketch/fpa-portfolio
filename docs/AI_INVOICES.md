@@ -51,7 +51,7 @@ Out of scope: sales invoices, payment, bank matching (the Excel workbook does th
 
    Subaccounts are derived (`2010-` + vendor id, `2310-` + a number), no new table. New columns on `ap.Invoice`: document type,
    paid by, VAT treatment, accepted-missing list, duplicate reason, VAT check JSON. A visitor vendor is created by the API
-   (`role_invoices` needs INSERT on `ap.Vendor`, today SELECT only) and **`usp_Cleanup` must also delete visitor vendors with no
+   (done in I1 without an INSERT right: the procedure `ap.usp_EnsureVendor`, which can only create `IsSeed = 0` vendors; a trigger was tried and dropped because it breaks `OUTPUT INSERTED` for every caller) and **`usp_Cleanup` must also delete visitor vendors with no
    invoice left** (today it does not). Both in I1.
 3. **Masking at the source.** Today only the Power BI import queries mask uploads. Proposal: **add** columns to the existing
    `rpt` views (additive): `VendorNameShown`, `InvoiceNumberShown`, `DescriptionShown`, `CodingReasonShown` on `ApVendor`,
@@ -84,7 +84,7 @@ Out of scope: sales invoices, payment, bank matching (the Excel workbook does th
   mark in the contract change log). The Excel workbook itself is a later phase.
 - **Contract (DATA_CONTRACT.md), every change additive, contract stays v1:** 2 rows in `ap.BalanceSheetAccount`; new columns on
   `ap.Invoice`; one `plan.Setting` rows (approval limit and the AI limits); `*Shown` columns on three `rpt` views; `usp_PostInvoice` and
-  `usp_Cleanup` get new behaviour with the **same signatures**; `role_invoices` gets INSERT on `ap.Vendor`. Written in the change log
+  `usp_Cleanup` get new behaviour with the **same signatures**; new procedure `ap.usp_EnsureVendor` (EXECUTE for `role_invoices`). Written in the change log
   in I1. Nothing renamed or removed.
 
 ## 5. API and web app (short)

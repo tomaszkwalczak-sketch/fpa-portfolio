@@ -26,10 +26,10 @@ CONTRACT_VIEWS = {
     "Headcount": "DateKey ScenarioKey DepartmentKey Headcount",
     "CashFlow": "DateKey ScenarioKey OpeningCash EBITDA CashTaxes InterestIncome ChangeInWorkingCapital OperatingCashFlow CapitalExpenditure FreeCashFlow ClosingCash",
     "ForecastAccuracy": "ScenarioKey DateKey Metric NaiveValue StatisticalValue DriversOnlyValue ForecastValue ActualValue",
-    "ApVendor": "VendorKey VendorName Country Currency DefaultAccountKey IsSeed",
+    "ApVendor": "VendorKey VendorName Country Currency DefaultAccountKey IsSeed VendorNameShown",
     "ApInvoice": "InvoiceKey InvoiceNumber VendorKey InvoiceDate PostingDateKey DueDate Currency NetAmountLcy TaxAmountLcy GrossAmountLcy FxRate GrossAmount "
-                 "Status Source ExtractionConfidence ProcessingSeconds AiCostUsd CreatedAtUtc PostedAtUtc",
-    "ApInvoiceLine": "InvoiceKey LineNumber Description Quantity UnitPriceLcy NetAmount TaxRate AccountKey DepartmentKey RegionKey CodingConfidence CodingReason CodingChangedByUser",
+                 "Status Source ExtractionConfidence ProcessingSeconds AiCostUsd CreatedAtUtc PostedAtUtc VendorNameShown InvoiceNumberShown DocType PaidBy VatTreatment",
+    "ApInvoiceLine": "InvoiceKey LineNumber Description Quantity UnitPriceLcy NetAmount TaxRate AccountKey DepartmentKey RegionKey CodingConfidence CodingReason CodingChangedByUser DescriptionShown CodingReasonShown",
     "ApJournalLine": "JournalEntryKey InvoiceKey PostingDateKey EntryType LineNumber LedgerAccountCode LedgerAccountName AccountKey DepartmentKey RegionKey Debit Credit PostedAtUtc",
     "LedgerAccount": "LedgerAccountCode LedgerAccountName AccountClass AccountKey",
     "OpenInvoices": None,  # view 19 is read by the Platform API; the contract lists no columns
